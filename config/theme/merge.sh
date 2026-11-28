@@ -3,8 +3,8 @@
 # its own and the current palette on top (its colors, name, dark, gtk...), "palette" being that palette's
 # file name. The one place that works out which palette is current; the apps only read the result.
 #
-# apply.sh runs this first on every theme change (theme.service runs apply.sh when theme.path sees a theme
-# file change, install/units), and an app that finds no current.json yet runs it itself.
+# apply.sh runs this first on every theme change (the `theme` command runs apply.sh), and an app that finds
+# no current.json yet runs it itself.
 # Also creates the state files when missing, so they can be watched: the palette's name (theme.json's
 # default) and the fonts picked (none).
 #

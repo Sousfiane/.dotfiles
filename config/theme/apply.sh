@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Brings every app up to date with the theme: theme.json, the fonts picked and the current palette.
-# theme.service runs this whenever one of them changes (theme.path watches them, install/units), the
-# `theme` command when that isn't running, and steps/system.sh on install (--force).
+# The `theme` command runs this after each change (`theme apply` to run it by hand, after editing theme.json
+# or a palette), and steps/system.sh on install (--force).
 #
 #   apply.sh            only when the theme changed
 #   apply.sh --force    every app, changed or not
@@ -24,6 +24,12 @@
 # Quickshell, Neovim and zsh follow current.json by themselves. A new app is a new script in apps/.
 
 dir="$(dirname "${BASH_SOURCE[0]}")"
+
+# one run at a time: quick changes (font size presses in the picker) each start one. A run that waited finds
+# current.json already up to date and stops at merge.sh
+mkdir -p "$HOME/.local/state/theme"
+exec 9>"$HOME/.local/state/theme/apply.lock"
+flock 9
 
 "$dir/merge.sh"
 case $? in

@@ -4,6 +4,7 @@
 #   theme            the palettes, the current one marked
 #   theme <name>     switch to it ("rose-pine-moon", or just "moon")
 #   theme next       the next one, round the list
+#   theme apply      bring every app up to date now (after editing theme.json or a palette by hand)
 #
 #   theme font                       the fonts: ui (Quickshell), mono (kitty, Hyprland), app (GTK and Qt apps)
 #   theme font <ui|mono|app> <name>  use that font family there ("Noto Sans")
@@ -11,9 +12,8 @@
 #   theme font <ui|mono|app> size <n|default>   its size: pixels for ui, points for mono and app
 #
 # It writes the palette's name to ~/.local/state/theme/palette, out of the dotfiles so switching never shows up
-# in git (theme.json's "palette" is only the default, for a new machine). theme.path sees the change and
-# theme.service brings every app up to date (config/theme/apply.sh, install/units).
-# When that isn't running (outside the session), this runs apply.sh itself.
+# in git (theme.json's "palette" is only the default, for a new machine), then brings every app up to date
+# (config/theme/apply.sh).
 # Fonts work the same way: the ones picked are in ~/.local/state/theme/fonts.json, over theme.json's.
 
 set -euo pipefail
@@ -25,20 +25,19 @@ settings="$dir/theme.json"
 state="$THEME_STATE/palette"
 fonts="$THEME_STATE/fonts.json"
 
-# the apps follow by themselves while theme.path watches the state files
-apply_if_not_watched() {
-    if ! systemctl --user is-active -q theme.path 2>/dev/null; then
-        "$dir/apply.sh"
-    fi
-}
 
 # writes the picked fonts in one step (a new file renamed over the old), as for the palette, then applies
 save_fonts() {
     mkdir -p "$(dirname "$fonts")"
     printf '%s\n' "$1" >"$fonts.tmp"
     mv "$fonts.tmp" "$fonts"
-    apply_if_not_watched
+    "$dir/apply.sh"
 }
+
+# every app, changed or not: after a hand edit, or an app that missed a change
+if [[ ${1:-} == apply && $# -eq 1 ]]; then
+    exec "$dir/apply.sh" --force
+fi
 
 if [[ ${1:-} == font ]]; then
     picked=$(cat "$fonts" 2>/dev/null || true)
@@ -137,4 +136,4 @@ mkdir -p "$(dirname "$state")"
 printf '%s\n' "$wanted" >"$state.tmp"
 mv "$state.tmp" "$state"
 jq -r '.name' "$dir/palettes/$wanted.json"
-apply_if_not_watched
+"$dir/apply.sh"

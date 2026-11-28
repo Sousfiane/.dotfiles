@@ -40,15 +40,14 @@ else
     success "quickshell.service enabled (restarted if it crashes)"
 fi
 
-# the theme's watcher, from its units in the repo: theme.path sees a theme file change and starts
-# theme.service, which brings every app up to date (config/theme/apply.sh). The service is only linked in:
-# the path starts it
-if systemctl --user is-enabled -q theme.path 2>/dev/null; then
-    success "theme.path already enabled"
-else
-    systemctl --user link "$DOTFILES/install/units/theme.service"
-    systemctl --user enable "$DOTFILES/install/units/theme.path"
-    success "theme.path enabled (a theme change reaches every app)"
+# the theme's old watcher (theme.path and theme.service): the `theme` command applies a change itself now
+# (their links point into the repo, at files that are gone: looked for as links, not as units)
+units="$HOME/.config/systemd/user"
+if [[ -L $units/theme.path || -L $units/theme.service ]]; then
+    systemctl --user stop theme.path 2>/dev/null || true
+    rm -f "$units/theme.path" "$units/theme.service" "$units/graphical-session.target.wants/theme.path"
+    systemctl --user daemon-reload
+    success "theme.path and theme.service removed (the theme command applies changes itself)"
 fi
 
 # Quickshell is the polkit agent now, and only one can register: the old one goes

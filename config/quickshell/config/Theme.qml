@@ -6,9 +6,8 @@ import QtQuick
 // The system theme, from the merged theme ~/.local/state/theme/current.json: theme.json in config/theme
 // (fonts, radii, opacities), the fonts picked in the theme picker over its own, and the current palette's
 // colours on top, put together by config/theme/merge.sh. Hyprland, kitty, Neovim, tmux and zsh read the same
-// file. It's kept up to date outside the shell (theme.path watches the theme's files and theme.service
-// runs config/theme/apply.sh, install/units): this file only follows it, and says what each colour is used
-// for.
+// file. It's kept up to date outside the shell (the `theme` command runs config/theme/apply.sh): this file
+// only follows it, and says what each colour is used for.
 Singleton {
     id: root
 

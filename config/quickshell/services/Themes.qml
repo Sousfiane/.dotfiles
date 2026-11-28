@@ -6,7 +6,7 @@ import qs.config
 
 // The palettes in ~/.config/theme/palettes and the installed fonts, for the theme picker. Switching runs the
 // `theme` command, which writes the palette's name to ~/.local/state/theme/palette (a font to fonts.json next
-// to it); Theme follows those files and brings every app up to date.
+// to it) and brings every app up to date; Theme follows the result.
 Singleton {
     id: root
 
