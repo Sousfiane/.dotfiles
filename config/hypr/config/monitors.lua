@@ -37,33 +37,17 @@ local function save(on)
 	end
 end
 
--- The TV's 4K mode at 120 Hz (119.88 counts), if Hyprland has it in its list, else nil. A mode not in there
--- would be forced, and the TV stay black. The list is the one read as the TV connected, never read again while
--- it stays connected (aquamarine issue 412): the NVIDIA driver leaves 120 Hz out of it when the TV's HDMI 2.1
--- link isn't up yet (its standby, likely), and once the driver offers it, Hyprland still doesn't see it until
--- the TV is plugged in again. Nothing is found either while the config loads at login, before any screen is there.
-local function tv_120()
-	for _, m in ipairs(hl.get_monitors({ all = true })) do
-		if "desc:" .. m.description == TV then
-			for _, mode in ipairs(m.available_modes) do
-				local rate = mode.refresh_rate
-				if mode.width == 3840 and mode.height == 2160 and rate > 119 and rate < 120.5 then
-					return ("3840x2160@%.2f"):format(rate)
-				end
-			end
-		end
-	end
-	return nil
-end
-
 -- The TV's rule, on or off. Only the TV's: the other screens keep their place either way (the TV's room on
 -- the left is left empty while it's off), since a screen whose rule changes is set up again, and blinks.
 -- The TV at scale 2 takes the room of a 1080p screen.
 local function apply_tv(tv)
 	if tv then
 		-- disabled = false said outright: a rule leaves out what it doesn't set, and the TV's off rule set it.
-		-- Its preferred mode is 4K at 60 Hz: 120 Hz is asked for, when it's there.
-		hl.monitor({ output = TV, mode = tv_120() or "preferred", position = "0x0", scale = 2, disabled = false })
+		-- Its preferred mode, 4K at 60 Hz: at 120 Hz its picture goes black at times (the HDMI 2.1 link, likely
+		-- its cable). For 120 Hz, "3840x2160@119.88", only when `hyprctl monitors all` lists it: a mode that
+		-- isn't listed is forced, and the TV stays black. The list is the one read as the TV connected, never
+		-- read again while it stays connected (aquamarine issue 412): plugging it in again gets a missing mode.
+		hl.monitor({ output = TV, mode = "preferred", position = "0x0", scale = 2, disabled = false })
 	else
 		-- without this, Hyprland would turn it on like any other screen plugged in
 		hl.monitor({ output = TV, disabled = true })
@@ -78,12 +62,7 @@ function M.toggle_tv()
 	local on = not tv_wanted()
 	save(on)
 	apply_tv(on)
-	local note = "'TV off'"
-	if on then
-		note = tv_120() and "'TV on' '4K at 120 Hz'"
-			or "'TV on' '4K at 60 Hz. For 120 Hz, replug its HDMI cable while it is on, then toggle it again'"
-	end
-	hl.dispatch(hl.dsp.exec_cmd("notify-send -a Display " .. note))
+	hl.dispatch(hl.dsp.exec_cmd(on and "notify-send -a Display 'TV on'" or "notify-send -a Display 'TV off'"))
 	hl.dispatch(hl.dsp.exec_cmd(on and (TV_AUDIO .. " on '" .. TV:sub(6) .. "'") or (TV_AUDIO .. " off")))
 end
 
