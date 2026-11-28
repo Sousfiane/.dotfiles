@@ -141,7 +141,7 @@ zen || status=1
 darkreader=(python3 -I "$(dirname "${BASH_SOURCE[0]}")/darkreader.py" "$file")
 if main=$(pgrep -o -x zen-bin); then
     if [[ $(zen_colors) != "$zen_before" ]]; then
-        setsid -f bash -c '
+        theme_detach bash -c '
             "$2" save zen
             kill -TERM "$1"
             for _ in $(seq 75); do

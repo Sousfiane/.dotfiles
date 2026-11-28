@@ -14,7 +14,7 @@ if pgrep -x spotify >/dev/null && command -v jq >/dev/null; then
     wanted=$(jq -r '.spicetify // ""' "$file" 2>/dev/null)
     scheme=$(awk -F' *= *' '$1=="color_scheme"{print $2; exit}' "$HOME/.config/spicetify/config-xpui.ini" 2>/dev/null)
     if [[ -n $wanted && $scheme != "$wanted" ]]; then
-        setsid -f bash -c '
+        theme_detach bash -c '
             "$1" save spotify
             pkill -x spotify
             while pgrep -x spotify >/dev/null; do sleep 0.2; done

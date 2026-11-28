@@ -31,7 +31,7 @@ if command -v jq >/dev/null; then
         # again, each on its folder (tabs come back as their window's first folder), where it was. In the
         # background
         if pgrep -x nautilus >/dev/null && command -v busctl >/dev/null; then
-            setsid -f bash -c '
+            theme_detach bash -c '
                 export locations=$(busctl --user --json=short get-property org.freedesktop.FileManager1 \
                     /org/freedesktop/FileManager1 org.freedesktop.FileManager1 OpenWindowsWithLocations |
                     jq -r ".data[][0] // empty")

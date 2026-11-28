@@ -7,6 +7,7 @@
 #   theme_palette_name      "rose-pine-moon" (merge.sh, and `theme` to switch)
 #   theme_write <path> <fn> a file written from what a function prints (the apps/ scripts)
 #   theme_header <mark>     the note at the top of such a file
+#   theme_detach <cmd...>   runs a command in the background, outliving the script (an app's restart)
 
 THEME_DIR="$HOME/.config/theme"            # theme.json and palettes/ (config/theme in the dotfiles)
 THEME_STATE="$HOME/.local/state/theme"     # the choices, out of the repo: palette, fonts.json
@@ -46,4 +47,12 @@ theme_write() {
 theme_header() {
     printf '%s Written by ~/.config/theme/apps/%s from ~/.config/theme/theme.json and its palette:\n' "$1" "${0##*/}"
     printf '%s edit those, since this file is replaced on every theme change.\n\n' "$1"
+}
+
+# runs a command in the background, on its own: an app's restart (close it, wait, open it again), which takes
+# longer than the apps/ script asking for it. As its own transient unit, since theme.service, once apply.sh is
+# done, stops whatever it started that's still running (a `setsid` or `&` child included). Outside systemd (an
+# install from a tty), just detached
+theme_detach() {
+    systemd-run --user --quiet --collect -- "$@" >/dev/null 2>&1 || setsid -f "$@" >/dev/null 2>&1
 }
