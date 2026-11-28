@@ -6,6 +6,12 @@ import QtQuick
 // lockscreen state. Lock from anywhere with Lock.lock() or `qs ipc call lock lock`;
 // only a correct password (modules/lock) unlocks it.
 // Each screen is captured first, so the lockscreen can fade in over the desktop and back out to it.
+//
+// Locked survives the shell restarting (a crash, `systemctl --user restart quickshell`, a reload): while
+// locked, $XDG_RUNTIME_DIR/qs-locked exists, and a shell that starts and finds it locks again at once. In
+// between, Hyprland keeps the session locked by itself and lets the new shell take the lock over
+// (misc.allow_session_lock_restore, looknfeel.lua). The runtime dir is emptied at logout, so a new session
+// never starts locked.
 Singleton {
     id: root
 
@@ -38,9 +44,27 @@ Singleton {
         locked = true;
     }
 
-    // the screenshots are only needed while locked
-    onLockedChanged: if (!locked)
-        Quickshell.execDetached(["sh", "-c", 'rm -f "$XDG_RUNTIME_DIR"/qs-lock-*.png']);
+    readonly property string markerPath: Quickshell.env("XDG_RUNTIME_DIR") + "/qs-locked"
+
+    // the marker follows the lock; the screenshots are only needed while locked (kept through a restart, so
+    // the lockscreen comes back as it was)
+    onLockedChanged: {
+        if (locked)
+            Quickshell.execDetached(["touch", markerPath]);
+        else
+            Quickshell.execDetached(["sh", "-c", 'rm -f "$XDG_RUNTIME_DIR"/qs-locked "$XDG_RUNTIME_DIR"/qs-lock-*.png']);
+    }
+
+    // started while the session was locked: locked again, straight away (no new screenshot: the desktop is
+    // already hidden)
+    Process {
+        running: true
+        command: ["test", "-e", root.markerPath]
+        onExited: code => {
+            if (code === 0)
+                root.locked = true;
+        }
+    }
 
     Process {
         id: shot
