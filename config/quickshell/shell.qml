@@ -23,7 +23,6 @@ import qs.modules.dock
 import qs.modules.packages
 import qs.modules.keybinds
 import qs.modules.polkit
-import qs.modules.overview
 import qs.modules.switcher
 import qs.services
 import qs.components.panel
@@ -62,7 +61,6 @@ ShellRoot {
     LockScreen {}
     TrayPanel {}
     AppDock {}
-    OverviewPanel {}
     SwitcherPanel {}
 
     // the window the right edge's dropdowns share: one card, growing or shrinking from one to another

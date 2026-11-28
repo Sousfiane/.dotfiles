@@ -43,8 +43,8 @@ hl.window_rule({
 })
 
 -- Apps open where you are, next to the focused window in the strip, as macOS opens them on the current
--- Space: SUPER + B, C, E go to the app if it's open (bindings.lua), and ALT + Tab / Mission Control find the
--- rest; where an app lives is up to you (drag it in Mission Control). One exception: games, below.
+-- Space: SUPER + B, C, E go to the app if it's open (bindings.lua), and ALT + Tab finds the rest; where an
+-- app lives is up to you. One exception: games, below.
 
 -- Gaming on 4: the launchers and the games. Steam, its web helper and every Proton game (steam_app_*,
 -- also what Heroic's umu runs give, steam_app_default); Heroic; gamescope. Games that pick their own
