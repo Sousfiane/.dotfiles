@@ -18,7 +18,7 @@ Scope {
             id: win
 
             required property ShellScreen modelData
-            readonly property bool here: Switcher.open && Switcher.screenName === modelData.name
+            readonly property bool here: Switcher.open && Switcher.screenName === (modelData?.name ?? "")
 
             screen: modelData
             visible: here
@@ -27,7 +27,8 @@ Scope {
             WlrLayershell.keyboardFocus: here ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
             exclusionMode: ExclusionMode.Ignore
             color: "transparent"
-            implicitWidth: Math.min(modelData.width - 80, card.implicitWidth)
+            // modelData goes null for a moment as a monitor goes away (the TV turned off), before the window does
+            implicitWidth: modelData ? Math.min(modelData.width - 80, card.implicitWidth) : card.implicitWidth
             implicitHeight: card.implicitHeight
 
             onHereChanged: if (here)
