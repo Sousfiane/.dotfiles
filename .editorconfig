@@ -27,6 +27,6 @@ indent_size = 2
 [*.md]
 trim_trailing_whitespace = false
 
-# nvcat is Lua (run by `nvim -l`), not shell: tabs, as the rest of the Lua
-[local/bin/nvcat]
+# tscat is Lua (run by `nvim -l`), not shell: tabs, as the rest of the Lua
+[local/bin/tscat]
 indent_style = tab

@@ -2,7 +2,7 @@
 -- Prints a file highlighted as Neovim highlights it, with its tree-sitter parsers, in the current theme's
 -- colours: the previews of `finder` (and anything else that wants a coloured cat).
 --
---   nvcat <file> [lines]      the first `lines` lines (200 by default)
+--   tscat <file> [lines]      the first `lines` lines (200 by default)
 --
 -- Run by Neovim itself (`nvim -l`): no config is loaded, but the parsers and their queries are found where
 -- Neovim keeps them (~/.local/share/nvim/site, put there by nvim-treesitter, and Neovim's own). The colours
@@ -12,7 +12,7 @@
 local path = _G.arg[1]
 local max_lines = tonumber(_G.arg[2]) or 200
 if not path then
-	io.stderr:write("usage: nvcat <file> [lines]\n")
+	io.stderr:write("usage: tscat <file> [lines]\n")
 	os.exit(1)
 end
 
@@ -20,7 +20,7 @@ end
 
 local file = io.open(path, "rb")
 if not file then
-	io.stderr:write("nvcat: can't read " .. path .. "\n")
+	io.stderr:write("tscat: can't read " .. path .. "\n")
 	os.exit(1)
 end
 local head = file:read(8192) or ""

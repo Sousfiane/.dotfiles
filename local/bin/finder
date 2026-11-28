@@ -15,7 +15,7 @@ preview() {
                 "$file"
             ;;
         *)
-            nvcat "$file"
+            tscat "$file"
             ;;
     esac
 }
