@@ -14,6 +14,7 @@
 #
 #   discord    its palette over rin's Rosé Pine theme; Vesktop reloads it by itself
 #   gtk        theme, colour scheme, font and icons (gsettings), GTK 4's gtk.css; Nautilus restarts
+#   heroic     its own custom theme, picked in its settings; its page reloads (a game goes on)
 #   hyprland   hyprtoolkit's file; Hyprland reloads
 #   kitty      reloads (it reads the theme itself)
 #   qt         hyprqt6engine's files and kdeglobals
