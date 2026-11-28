@@ -156,6 +156,12 @@ heroic() {
     --tour-bullet-inactive: \($c.highlightHigh);
     --alphabet-filter-accent-color: \($c.iris);
     --alphabet-filter-accent-hover: \($c.rose);
+}
+
+/* a game name over its cover: solid, as the cover showing through leaves little contrast in Dawn */
+body.system-palette .gameCard .gameTitle {
+    color: \($c.text);
+    background: \($c.base);
 }"' <<<"$theme"
 }
 
