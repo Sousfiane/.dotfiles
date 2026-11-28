@@ -1,0 +1,82 @@
+#!/usr/bin/env bash
+# The sound follows the TV: run by toggle_tv() (config/hypr/config/monitors.lua) as it turns it on or off.
+#
+#   tv-audio on <description>   the TV just turned on (its description as Hyprland has it): once its audio
+#                               comes up, the graphics card's HDMI audio is set to its port and the default
+#                               output goes to it
+#   tv-audio off                gives back the output and the HDMI port used before
+#
+# The TV's port is found by the screen's name its audio reports (from its EDID, as Hyprland's "model"); when
+# none has it, the one HDMI port that's up and isn't one of the other screens. What was used before is kept in
+# ~/.local/state/hypr/tv-audio until `off`.
+
+set -uo pipefail
+
+state="$HOME/.local/state/hypr/tv-audio"
+
+# the HDMI ports that are up, one per line: card, port's profile (stereo), screen's name
+ports() {
+    pactl -f json list cards 2>/dev/null | jq -r '
+        .[] | .name as $card | .ports | to_entries[]
+        | select(.value.type == "HDMI" and .value.availability != "not available")
+        | [$card, ([.value.profiles[] | select(startswith("output:hdmi-stereo"))][0] // empty),
+           (.value.properties["device.product.name"] // "")] | @tsv'
+}
+
+on() {
+    local desc=$1 tv others port card profile sink
+    tv=$(hyprctl monitors all -j | jq -r --arg d "$desc" '.[] | select(.description == $d) | .model')
+    others=$(hyprctl monitors -j | jq -r --arg d "$desc" '.[] | select(.description != $d) | .model')
+
+    # what's used now, to give back (kept as it was if a previous `on` never got its `off`)
+    if [[ ! -s $state ]]; then
+        mkdir -p "$(dirname "$state")"
+        hdmi=$(ports | cut -f1 | head -n1)
+        {
+            echo "sink=$(pactl get-default-sink)"
+            [[ -n $hdmi ]] && echo "card=$hdmi" && echo "profile=$(pactl -f json list cards | jq -r --arg c "$hdmi" '.[] | select(.name == $c) | .active_profile')"
+        } >"$state"
+    fi
+
+    # the TV's audio comes up a few seconds after its picture
+    for _ in $(seq 40); do
+        port=$(ports | awk -F'\t' -v tv="$tv" '$3 == tv' | head -n1)
+        [[ -z $port ]] && port=$(ports | while IFS=$'\t' read -r c p n; do
+            [[ -n $p ]] && ! grep -qxF -- "$n" <<<"$others" && printf '%s\t%s\t%s\n' "$c" "$p" "$n"
+        done | head -n1)
+        [[ -n $port ]] && break
+        sleep 0.5
+    done
+    if [[ -z $port ]]; then
+        notify-send -a Display "TV: no sound" "Its audio didn't come up; the sound stays where it was"
+        return 1
+    fi
+
+    IFS=$'\t' read -r card profile _ <<<"$port"
+    pactl set-card-profile "$card" "$profile"
+    sink="alsa_output.${card#alsa_card.}.${profile#output:}"
+    for _ in $(seq 20); do
+        pactl list short sinks | cut -f2 | grep -qxF -- "$sink" && break
+        sleep 0.25
+    done
+    pactl set-default-sink "$sink"
+}
+
+off() {
+    [[ -s $state ]] || return 0
+    local sink="" card="" profile=""
+    # shellcheck disable=SC1090
+    source "$state"
+    rm -f "$state"
+    [[ -n $card && -n $profile ]] && pactl set-card-profile "$card" "$profile" 2>/dev/null
+    [[ -n $sink ]] && pactl set-default-sink "$sink" 2>/dev/null
+}
+
+case ${1:-} in
+on) on "${2:?usage: tv-audio on <description>}" ;;
+off) off ;;
+*)
+    echo "usage: tv-audio on <description> | off" >&2
+    exit 1
+    ;;
+esac

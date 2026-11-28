@@ -2,6 +2,7 @@
 -- on: a cable moved to another port keeps its settings. The greeter uses this file too (greeter.lua).
 --
 -- The TV is off unless turned on: SUPER + T (bindings.lua) or the hub's TV toggle, both toggle_tv() below.
+-- The sound goes with it (tv-audio, in local/bin).
 -- On, it's left of the ASUS, in the room kept for it. Whether it's on is kept in
 -- ~/.local/state/hypr/tv ("on" or "off"), so a reload (a theme change runs one) leaves it as it was; the
 -- hub's toggle reads the same file. The greeter's home has none: at the login screen the TV is off.
@@ -52,11 +53,16 @@ local function apply_tv(tv)
 	end
 end
 
+-- the sound follows it: to the TV once its audio is up, back to what it was when it goes off (tv-audio,
+-- local/bin)
+local TV_AUDIO = os.getenv("HOME") .. "/.local/bin/tv-audio"
+
 function M.toggle_tv()
 	local on = not tv_wanted()
 	save(on)
 	apply_tv(on)
 	hl.dispatch(hl.dsp.exec_cmd(on and "notify-send -a Display 'TV on'" or "notify-send -a Display 'TV off'"))
+	hl.dispatch(hl.dsp.exec_cmd(on and (TV_AUDIO .. " on '" .. TV:sub(6) .. "'") or (TV_AUDIO .. " off")))
 end
 
 -- any screen not named here (another machine's, a new one): its preferred mode, placed and scaled by
