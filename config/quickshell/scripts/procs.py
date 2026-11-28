@@ -65,6 +65,18 @@ def sample():
     return out, time.monotonic()
 
 
+# 0..1 of the whole CPU between two samples of a process, `seconds` apart
+def cpu_share(proc, prev, seconds):
+    span = max(1e-3, seconds * TICK * NCPU)
+    return round(min(1, (proc[2] - prev[2]) / span), 4) if prev and prev[2] <= proc[2] else 0
+
+
+def forget_names(now):
+    for pid in list(names):
+        if pid not in now:
+            del names[pid]
+
+
 def main():
     last, then = sample()
     delay = 0.25
@@ -72,16 +84,13 @@ def main():
         time.sleep(delay)
         delay = INTERVAL
         now, at = sample()
-        span = max(1e-3, (at - then) * TICK * NCPU)
         procs = []
-        for pid, (comm, uid, ticks, rss) in now.items():
-            prev = last.get(pid)
-            cpu = (ticks - prev[2]) / span if prev and prev[2] <= ticks else 0
-            procs.append({"pid": pid, "name": name(pid, comm), "user": user(uid), "cpu": round(min(1, cpu), 4), "rss": rss})
+        for pid, proc in now.items():
+            comm, uid, _, rss = proc
+            cpu = cpu_share(proc, last.get(pid), at - then)
+            procs.append({"pid": pid, "name": name(pid, comm), "user": user(uid), "cpu": cpu, "rss": rss})
         procs.sort(key=lambda p: (p["cpu"], p["rss"]), reverse=True)
-        for pid in list(names):
-            if pid not in now:
-                del names[pid]
+        forget_names(now)
         last, then = now, at
         try:
             sys.stdout.write(json.dumps({"procs": procs[:LIMIT]}, separators=(",", ":")) + "\n")

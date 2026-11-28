@@ -15,7 +15,8 @@ import qs.modules.packages
 // The hub (SUPER + ALT + Space, or the clock), in tabs:
 //   Home    one column: date and weather, what's playing, the quick toggles, the calendar and the selected
 //           day's events
-//   System  btop-like: graphs, each core, memory, GPU, network, disks, the busiest processes
+//   System  two subtabs: btop-like (graphs, each core, memory, disks, network, the busiest processes) and
+//           the GPU, nvtop-like (graphs, the processes using it)
 //   About   neofetch-like, for fun
 //   then the pickers, each its own view as in its panel: apps, wallpapers, theme, clipboard, screenshot,
 //   keybinds, install, remove
@@ -178,12 +179,12 @@ DropdownPanel {
         }
 
         // the tab's own height: Home's and a picker's are their content's, a fixed-size picker's its card's
-        // inside (as in its panel), System's and About's room enough for them
+        // inside (as in its panel), System's (its subtabs' row too) and About's room enough for them
         Item {
             readonly property var size: Panels.pickerSizes[hub.current.id] ?? null
 
             Layout.fillWidth: true
-            Layout.preferredHeight: hub.tab === 0 ? home.implicitHeight : !size ? 560 : size[1] > 0 ? size[1] - 2 * panel.padding : (picker.item?.implicitHeight ?? 0)
+            Layout.preferredHeight: hub.tab === 0 ? home.implicitHeight : hub.current.id === "system" ? 600 : !size ? 560 : size[1] > 0 ? size[1] - 2 * panel.padding : (picker.item?.implicitHeight ?? 0)
             clip: true
 
             HubHome {
@@ -268,7 +269,7 @@ DropdownPanel {
 
         Hint {
             readonly property string media: Media.active ? " • p/b/n media" : ""
-            text: hub.tab === 0 ? "Home • Tab or 1 2 3 tabs • h l month • j k day • t today" + media + " • a w e c s ? i r pickers • Esc" : hub.current.label + (hub.current.id === "system" ? " • j k process • x quit • Shift+X kill" : "") + " • Tab / Shift+Tab or 1 2 3 tabs • Esc close"
+            text: hub.tab === 0 ? "Home • Tab or 1 2 3 tabs • h l month • j k day • t today" + media + " • a w e c s ? i r pickers • Esc" : hub.current.label + (hub.current.id === "system" ? (SysMon.hasGpu ? " • h l subtab" : "") + " • j k process • x quit • Shift+X kill" : "") + " • Tab / Shift+Tab or 1 2 3 tabs • Esc close"
         }
     }
 }
