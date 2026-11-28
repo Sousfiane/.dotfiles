@@ -2,13 +2,16 @@
 # The sound follows the TV: run by toggle_tv() (config/hypr/config/monitors.lua) as it turns it on or off.
 #
 #   tv-audio on <description>   the TV just turned on (its description as Hyprland has it): once its audio
-#                               comes up, the graphics card's HDMI audio is set to its port and the default
-#                               output goes to it
-#   tv-audio off                gives back the output and the HDMI port used before
+#                               comes up, the default output goes to it
+#   tv-audio off                gives back the output used before
 #
 # The TV's port is found by the screen's name its audio reports (from its EDID, as Hyprland's "model"); when
-# none has it, the one HDMI port that's up and isn't one of the other screens. What was used before is kept in
+# none has it, the one HDMI port that's up and isn't one of the other screens. The output used before is kept in
 # ~/.local/state/hypr/tv-audio until `off`.
+#
+# The graphics card's profile (which HDMI port it plays on) is left to WirePlumber, which picks it again as a
+# port goes up or down: set by another program at that same moment, it leaves a second sink behind for the
+# card. It's only set here when WirePlumber hasn't gone to the TV by itself (its port isn't the saved one yet).
 
 set -uo pipefail
 
@@ -23,19 +26,23 @@ ports() {
            (.value.properties["device.product.name"] // "")] | @tsv'
 }
 
+wait_sink() {  # <sink>: until it's there (5 s at most)
+    for _ in $(seq 20); do
+        pactl list short sinks | cut -f2 | grep -qxF -- "$1" && return
+        sleep 0.25
+    done
+    return 1
+}
+
 on() {
     local desc=$1 tv others port card profile sink
     tv=$(hyprctl monitors all -j | jq -r --arg d "$desc" '.[] | select(.description == $d) | .model')
     others=$(hyprctl monitors -j | jq -r --arg d "$desc" '.[] | select(.description != $d) | .model')
 
-    # what's used now, to give back (kept as it was if a previous `on` never got its `off`)
+    # the output used now, to give back (kept as it was if a previous `on` never got its `off`)
     if [[ ! -s $state ]]; then
         mkdir -p "$(dirname "$state")"
-        hdmi=$(ports | cut -f1 | head -n1)
-        {
-            echo "sink=$(pactl get-default-sink)"
-            [[ -n $hdmi ]] && echo "card=$hdmi" && echo "profile=$(pactl -f json list cards | jq -r --arg c "$hdmi" '.[] | select(.name == $c) | .active_profile')"
-        } >"$state"
+        echo "sink=$(pactl get-default-sink)" >"$state"
     fi
 
     # the TV's audio comes up a few seconds after its picture
@@ -53,22 +60,20 @@ on() {
     fi
 
     IFS=$'\t' read -r card profile _ <<<"$port"
-    pactl set-card-profile "$card" "$profile"
     sink="alsa_output.${card#alsa_card.}.${profile#output:}"
-    for _ in $(seq 20); do
-        pactl list short sinks | cut -f2 | grep -qxF -- "$sink" && break
-        sleep 0.25
-    done
+    if ! wait_sink "$sink"; then
+        pactl set-card-profile "$card" "$profile"
+        wait_sink "$sink"
+    fi
     pactl set-default-sink "$sink"
 }
 
 off() {
     [[ -s $state ]] || return 0
-    local sink="" card="" profile=""
+    local sink=""
     # shellcheck disable=SC1090
     source "$state"
     rm -f "$state"
-    [[ -n $card && -n $profile ]] && pactl set-card-profile "$card" "$profile" 2>/dev/null
     [[ -n $sink ]] && pactl set-default-sink "$sink" 2>/dev/null
 }
 
