@@ -15,6 +15,10 @@ ConditionEnvironment=WAYLAND_DISPLAY
 [Service]
 # exec: started once qs itself runs, so a qs that can't be run fails the start instead of looking started
 Type=exec
+# jemalloc (Quickshell's allocator) kept lean: by default it makes 4 arenas per CPU thread, and the kernel
+# (THP "always") can round their scattered small blocks up to 2 MB pages. Four arenas and no huge pages, as
+# DankMaterialShell does. The apps it starts inherit this, which only matters to those on the system jemalloc (fd)
+Environment=MALLOC_CONF=thp:never,narenas:4
 # On NVIDIA, Quickshell is shown only NVIDIA's EGL driver: otherwise it also loads Mesa's (and LLVM), unused
 # (~10 MB). Only when the NVIDIA driver is loaded, so another machine starts it the plain way
 # ($$ is a $ for the shell: systemd expands $ itself)
