@@ -16,6 +16,10 @@ video/mp4=vlc.desktop
 text/plain=nvim.desktop
 x-scheme-handler/claude-cli=claude-code-url-handler.desktop
 inode/directory=org.gnome.Nautilus.desktop
+application/json=nvim.desktop
+application/xml=nvim.desktop
+text/x-rust=nvim.desktop
+application/x-zerosize=nvim.desktop
 
 [Added Associations]
 x-scheme-handler/http=zen.desktop;
@@ -32,3 +36,7 @@ application/pdf=zen.desktop;
 text/x-shellscript=nvim.desktop;
 video/mp4=vlc.desktop;
 text/plain=nvim.desktop;
+application/json=nvim.desktop;
+application/xml=nvim.desktop;
+text/x-rust=nvim.desktop;
+application/x-zerosize=nvim.desktop;
