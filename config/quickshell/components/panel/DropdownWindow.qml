@@ -23,22 +23,21 @@ Scope {
 
     // the monitor it appears on: it follows the focused monitor while closed, then stays put for as long as
     // it is open
-    property var lockedScreen: null
+    // it, kept by name and looked up in the live list: a screen object goes away with its monitor
+    property string lockedName: ""
+    readonly property var lockedScreen: Screens.real.find(s => s.name === lockedName) ?? null
 
     Binding {
         target: root
-        property: "lockedScreen"
-        value: root.focusedScreen()
+        property: "lockedName"
+        value: root.focusedScreenName()
         when: !slide.alive              // frozen while open AND while sliding out
         restoreMode: Binding.RestoreNone
     }
 
-    function focusedScreen() {
+    function focusedScreenName() {
         const name = Hyprland.focusedMonitor?.name;
-        for (let i = 0; i < Quickshell.screens.length; i++)
-            if (Quickshell.screens[i].name === name)
-                return Quickshell.screens[i];
-        return Quickshell.screens[0];
+        return (Screens.real.find(s => s.name === name) ?? Screens.real[0])?.name ?? "";
     }
 
     function close() {
@@ -50,7 +49,12 @@ Scope {
         if (root.panel && !root.compact)
             Panels.setScreen(root.panel.name, root.lockedScreen?.name ?? "");
     }
-    onLockedScreenChanged: reportScreen()
+    // its monitor gone while open (unplugged, asleep): it closes
+    onLockedScreenChanged: {
+        reportScreen();
+        if (!lockedScreen && open)
+            close();
+    }
 
     // ---------- switching panels while open ----------
 
@@ -137,7 +141,7 @@ Scope {
     // while a click-driven panel is open, every other monitor gets an invisible layer that closes it on click,
     // so clicking anywhere behaves the same whichever screen the pointer is on
     Variants {
-        model: root.open && !root.compact ? Quickshell.screens.filter(s => s.name !== root.lockedScreen?.name) : []
+        model: root.open && !root.compact ? Screens.real.filter(s => s.name !== root.lockedName) : []
 
         PanelWindow {
             required property var modelData

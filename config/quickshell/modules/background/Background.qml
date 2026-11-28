@@ -8,7 +8,7 @@ import qs.components.ui
 // Wallpaper on every screen, on the background layer (replaces swaybg).
 // A new wallpaper fades in over the old one once it has finished loading.
 Variants {
-    model: Quickshell.screens
+    model: Screens.real
 
     PanelWindow {
         id: win

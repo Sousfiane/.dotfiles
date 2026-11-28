@@ -29,7 +29,7 @@ DropdownPanel {
                     name: m.name,
                     label: m.name,
                     detail: `${m.width}×${m.height}`,
-                    screen: Quickshell.screens.find(s => s.name === m.name) ?? null
+                    screen: Screens.real.find(s => s.name === m.name) ?? null
                 }))
 
         readonly property var windows: Share.windows.map(w => ({
@@ -46,7 +46,7 @@ DropdownPanel {
                 id: w.id,
                 label: /^\d+$/.test(w.name) ? "Workspace " + w.name : w.name,
                 detail: w.outputs.length > 0 ? "on " + w.outputs.join(", ") : "",
-                screen: monitor ? (Quickshell.screens.find(s => s.name === monitor.name) ?? null) : null,
+                screen: monitor ? (Screens.real.find(s => s.name === monitor.name) ?? null) : null,
                 toplevels: hypr ? Hyprland.toplevels.values.filter(t => t.workspace === hypr) : []
             };
         })

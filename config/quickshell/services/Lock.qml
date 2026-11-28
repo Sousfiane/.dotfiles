@@ -31,7 +31,7 @@ Singleton {
     }
 
     function capture() {
-        shot.command = ["sh", "-c", 'for o; do grim -l 0 -o "$o" "$XDG_RUNTIME_DIR/qs-lock-$o.png" & done; wait', "sh", ...Quickshell.screens.map(s => s.name)];
+        shot.command = ["sh", "-c", 'for o; do grim -l 0 -o "$o" "$XDG_RUNTIME_DIR/qs-lock-$o.png" & done; wait', "sh", ...Screens.real.map(s => s.name)];
         shot.running = true;
         guard.restart();
     }

@@ -11,7 +11,7 @@ import qs.components.ui
 // One click-through overlay per screen, each drawing the chip only where the cursor is on it;
 // they exist only during a drag.
 Variants {
-    model: Quickshell.screens
+    model: Screens.real
 
     LazyLoader {
         id: loader

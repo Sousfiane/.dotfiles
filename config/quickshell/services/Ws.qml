@@ -66,7 +66,7 @@ Singleton {
     function moveDrag(gx, gy) {
         dragX = gx;
         dragY = gy;
-        const s = Quickshell.screens.find(s => gx >= s.x && gx < s.x + s.width && gy >= s.y && gy < s.y + Theme.barHeight + 24);
+        const s = Screens.real.find(s => gx >= s.x && gx < s.x + s.width && gy >= s.y && gy < s.y + Theme.barHeight + 24);
         dragTo = s && s.name !== dragFrom ? s.name : "";
     }
 

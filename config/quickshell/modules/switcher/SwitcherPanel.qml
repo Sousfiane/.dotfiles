@@ -12,7 +12,7 @@ Scope {
     // ---------- drawing, on the focused monitor ----------
 
     Variants {
-        model: Quickshell.screens
+        model: Screens.real
 
         delegate: PanelWindow {
             id: win

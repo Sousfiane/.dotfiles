@@ -15,7 +15,7 @@ import qs.components.ui
 //   right click  pin / unpin, its windows, close
 //   drag a pin   reorder
 Variants {
-    model: Quickshell.screens
+    model: Screens.real
 
     PanelWindow {
         id: win
