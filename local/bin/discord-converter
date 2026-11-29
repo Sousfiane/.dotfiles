@@ -43,7 +43,6 @@ encode() {
         -c:a aac \
         -b:a "$AUDIO_BITRATE" \
         -movflags +faststart \
-        -y \
         "$OUTPUT"
 }
 
@@ -71,9 +70,13 @@ echo
 TARGET_BITS=$(awk "BEGIN {print $TARGET_MB * 1024 * 1024 * 8}")
 TOTAL_BITRATE=$(awk "BEGIN {printf \"%d\", $TARGET_BITS / $DURATION}")
 VIDEO_BITRATE=$((TOTAL_BITRATE - AUDIO_BITRATE))
-# a clip so short the size limit is no limit (the sum above would leave the video nothing, or less): a high
-# bitrate is plenty, and stays far under it
-(( VIDEO_BITRATE > 8000000 || VIDEO_BITRATE <= 0 )) && VIDEO_BITRATE=8000000
+# a clip so short the size limit is no limit: a high bitrate is plenty, and stays far under it
+(( VIDEO_BITRATE > 8000000 )) && VIDEO_BITRATE=8000000
+# so long that next to nothing is left for the picture (about 17 minutes)
+if (( VIDEO_BITRATE < 50000 )); then
+    echo "discord-converter: $INPUT is too long to fit in 20 MB: cut it first" >&2
+    exit 1
+fi
 
 echo "Target size: ${TARGET_MB} MB"
 echo "Video bitrate: ${VIDEO_BITRATE} bps"
@@ -102,6 +105,7 @@ if [ "$SIZE" -gt $((20 * 1024 * 1024)) ]; then
     SIZE_MB=$(awk "BEGIN {printf \"%.2f\", $SIZE / 1024 / 1024}")
 
     echo "Final size: ${SIZE_MB} MB"
+    [ "$SIZE" -le $((20 * 1024 * 1024)) ] || { echo "discord-converter: still over 20 MB: $OUTPUT" >&2; exit 1; }
 fi
 
 echo

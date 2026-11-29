@@ -53,6 +53,7 @@ on() {
         done | head -n1)
         [[ -n $port ]] && break
         sleep 0.5
+        [[ -s $state ]] || return 0        # turned off again meanwhile (off)
     done
     if [[ -z $port ]]; then
         notify-send -a Display "TV: no sound" "Its audio didn't come up; the sound stays where it was"

@@ -8,6 +8,7 @@ set -uo pipefail
 
 preview='
     dir={}
+    dir=${dir%/}        # fd ends folders with one
 
     printf "%s\n" "${dir##*/}"
     printf "%s\n\n" "$dir"

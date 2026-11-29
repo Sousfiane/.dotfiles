@@ -4,40 +4,36 @@
 
 set -uo pipefail
 
-preview() {
-    local file="$1"
-    local dim="${FZF_PREVIEW_COLUMNS}x${FZF_PREVIEW_LINES}"
-
-    case "$file" in
-        *.png|*.jpg|*.jpeg|*.gif|*.webp|*.bmp|*.tiff|*.tif|*.avif|*.ico)
-            kitten icat \
-                --clear \
-                --transfer-mode=memory \
-                --unicode-placeholder \
-                --stdin=no \
-                --place="$dim@0x0" \
-                "$file"
-            ;;
-        *)
-            tscat "$file"
-            ;;
+is_image() {
+    case "${1,,}" in
+        *.png|*.jpg|*.jpeg|*.gif|*.webp|*.bmp|*.tiff|*.tif|*.avif|*.ico) return 0 ;;
     esac
+    return 1
+}
+
+preview() {
+    if is_image "$1"; then
+        kitten icat \
+            --clear \
+            --transfer-mode=memory \
+            --unicode-placeholder \
+            --stdin=no \
+            --place="${FZF_PREVIEW_COLUMNS}x${FZF_PREVIEW_LINES}@0x0" \
+            "$1"
+    else
+        tscat "$1"
+    fi
 }
 
 open_file() {
-    local file="$1"
-
-    case "$file" in
-        *.png|*.jpg|*.jpeg|*.gif|*.webp|*.bmp|*.tiff|*.tif|*.avif|*.ico)
-            exec uwsm-app -- zen-browser "$file"
-            ;;
-        *)
-            exec nvim -- "$file"
-            ;;
-    esac
+    if is_image "$1"; then
+        exec uwsm-app -- zen-browser "$1"
+    else
+        exec nvim -- "$1"
+    fi
 }
 
-export -f preview
+export -f is_image preview
 
 fzf_args=(
     --ansi
