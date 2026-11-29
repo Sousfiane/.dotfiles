@@ -2,7 +2,7 @@
 # Runs a game with the gaming monitor's colours more vivid, and puts them back when it ends. In Steam's launch
 # options: game-vibrance %command%
 
-set -e
+set -u
 
 NVIBRANT="/usr/bin/nvibrant"
 
@@ -27,7 +27,7 @@ restore() {
 trap restore EXIT INT TERM
 
 echo "Setting gaming vibrance..."
-"$NVIBRANT" "${GAMING[@]}"
+"$NVIBRANT" "${GAMING[@]}" || echo "game-vibrance: nvibrant failed, colours left as they are" >&2
 
 echo "Launching game..."
 "$@"

@@ -19,7 +19,8 @@ xdg-terminal-exec            # opens the terminal: SUPER + Return, and Quickshel
 clipvault-bin                # clipboard history: stored from autostart.lua, read by the panel
 wl-clipboard                 # wl-paste / wl-copy, for the clipboard history
 grim                         # the lock screen's capture of each screen
-hyprshot                     # the screenshot panel (pulls slurp)
+hyprshot                     # the screenshot panel
+slurp                        # screen sharing's region (hyprshot's too)
 libpulse                     # pactl: the mixer moves app streams and sets card profiles with it
 pacman-contrib               # checkupdates: the updates panel
 nm-connection-editor         # the network panel's "Edit"

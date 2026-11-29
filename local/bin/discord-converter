@@ -33,8 +33,7 @@ encode() {
         -pass 1 \
         -passlogfile "$PASSDIR/pass" \
         -an \
-        -f mp4 /dev/null
-
+        -f mp4 /dev/null &&
     ffmpeg -y -i "$INPUT" \
         -c:v libx264 \
         -preset medium \
@@ -46,6 +45,11 @@ encode() {
         -movflags +faststart \
         -y \
         "$OUTPUT"
+}
+
+fail() {
+    echo "discord-converter: ffmpeg couldn't convert $INPUT" >&2
+    exit 1
 }
 
 # Get duration
@@ -76,7 +80,7 @@ echo "Video bitrate: ${VIDEO_BITRATE} bps"
 echo
 
 # Encode
-encode
+encode || fail
 
 # Check actual size
 SIZE=$(stat -c%s "$OUTPUT")
@@ -92,7 +96,7 @@ if [ "$SIZE" -gt $((20 * 1024 * 1024)) ]; then
     # Reduce video bitrate by 15%
     VIDEO_BITRATE=$((VIDEO_BITRATE * 85 / 100))
 
-    encode
+    encode || fail
 
     SIZE=$(stat -c%s "$OUTPUT")
     SIZE_MB=$(awk "BEGIN {printf \"%.2f\", $SIZE / 1024 / 1024}")

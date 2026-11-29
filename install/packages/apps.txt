@@ -53,6 +53,8 @@ obs-studio-liberty
 obs-pipewire-audio-capture
 obs-vkcapture
 v4l2loopback-dkms            # OBS's virtual camera
+vlc                          # video files (config/mimeapps.list)
+vlc-plugin-ffmpeg            # VLC's codecs
 ffmpeg                       # discord-converter, to-mov and to-mp4 (aliases.zsh)
 imagemagick                  # the clipboard panel's image previews (services/ClipHistory.qml), else full-size copies
 
@@ -75,7 +77,7 @@ protonhax                    # the er-* aliases (aliases.zsh)
 
 # ---------- system ----------
 nvtop
-lact                         # GPU clocks and fans: lactd.service
+lact                         # GPU clocks and fans (lactd.service: steps/services.sh)
 smartmontools
 dosfstools
 rebuild-detector             # checkrebuild: AUR packages to rebuild after an update

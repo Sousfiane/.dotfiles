@@ -16,6 +16,7 @@ enable() {
 
 enable NetworkManager.service    # the network panel
 enable bluetooth.service         # the Bluetooth panel
+enable lactd.service             # GPU clocks and fans (lact, in packages/apps.txt)
 
 # the session's own daemons, as user services: uwsm starts them with the session (graphical-session.target),
 # systemd restarts them if they crash, and they stop when it ends

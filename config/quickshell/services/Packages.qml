@@ -9,7 +9,7 @@ import qs.config
 //   install   searches the official repos (pacman -Ss) and the AUR (yay -Ssa) as you type; the repos answer
 //             at once, the AUR (over the network) joins in when it answers
 //   remove    the packages installed on purpose (pacman -Qe), the AUR ones marked, with the dotfiles' package
-//             list each is in (install/packages/*.txt), since removing one there doesn't take it off the list
+//             list each is in (install/packages), since removing one there doesn't take it off the list
 //
 // Either runs yay in a floating terminal, like the updates panel: sudo's password, AUR build files and
 // pacman's [Y/n] are all answered there, and the lists are read again when it closes.
@@ -113,9 +113,10 @@ Singleton {
         command: ["sh", "-c", `
             pacman -Qe | sed 's/^/e /'
             pacman -Qqem | sed 's/^/m /'
-            for f in "$1"/*.txt; do
-                [ "$(basename "$f")" = remove.txt ] && continue
-                sed 's/#.*//' "$f" | awk -v f="$(basename "$f")" 'NF { print "l " $1 " " f }'
+            for f in "$1"/*.txt "$1"/gpu/*.txt; do
+                f=\${f#"$1"/}
+                [ "$f" = remove.txt ] && continue
+                sed 's/#.*//' "$1/$f" | awk -v f="$f" 'NF { print "l " $1 " " f }'
             done`, "sh", root.listsDir]
         stdout: StdioCollector {
             onStreamFinished: {

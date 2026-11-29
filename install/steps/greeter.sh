@@ -82,7 +82,8 @@ if systemctl is-enabled -q greetd.service 2>/dev/null; then
 fi
 
 current=$(readlink /etc/systemd/system/display-manager.service 2>/dev/null || true)
-info "The login screen is ${current:+$(basename "$current")}${current:-not set}. From the next boot it would be greetd."
+current=${current##*/}
+info "The login screen is ${current:-not set}. From the next boot it would be greetd."
 info "If it fails, Ctrl+Alt+F2 gives a console: log in, then sudo systemctl disable greetd && ~/.dotfiles/install/install.sh services"
 user "Switch the login screen to greetd? [y/N]"
 read -r -n 1 key </dev/tty
@@ -91,6 +92,6 @@ if [[ $key != [yY] ]]; then
     success "Login screen left as it is (the greeter is installed: run this again to switch)"
     exit 0
 fi
-[[ -n $current ]] && sudo systemctl disable "$(basename "$current")"
+[[ -n $current ]] && sudo systemctl disable "$current"
 sudo systemctl enable greetd.service
 success "greetd is the login screen from the next boot"

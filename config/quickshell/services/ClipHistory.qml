@@ -85,6 +85,7 @@ Singleton {
             });
         }
         items = parsed;
+        prune(parsed.filter(item => item.kind === "image").map(item => item.clipId));
     }
 
     Process {
@@ -104,6 +105,8 @@ Singleton {
     property var requested: ({})
     property var queue: []
     readonly property int maxParallel: 3
+
+    readonly property string thumbScript: Quickshell.shellDir + "/scripts/clip-thumbs.sh"
 
     function thumbPath(clipId, ext) {
         return cacheDir + "/" + clipId + ".thumb." + ext;
@@ -127,6 +130,15 @@ Singleton {
         });
     }
 
+    // the previews of entries no longer in the history go, here and on disk
+    function prune(ids) {
+        const live = new Set(ids);
+        const kept = map => Object.fromEntries(Object.entries(map).filter(([id]) => live.has(id)));
+        requested = kept(requested);
+        thumbs = kept(thumbs);
+        Quickshell.execDetached([thumbScript, "prune", cacheDir, ...ids]);
+    }
+
     // hand queued jobs to idle workers
     function pump() {
         for (let i = 0; i < workers.count && queue.length > 0; i++) {
@@ -138,8 +150,6 @@ Singleton {
         }
     }
 
-    readonly property string thumbScript: ['set -e', 'cache="$1"', 'id="$2"', 'ext="$3"', 'mkdir -p "$cache"', 'original="$cache/$id.$ext"', 'thumb="$cache/$id.thumb.$ext"', 'if [ ! -s "$original" ]; then', '  clipvault get "$id" > "$original.tmp"', '  mv "$original.tmp" "$original"', 'fi', 'if [ ! -s "$thumb" ]; then', '  if command -v magick >/dev/null 2>&1; then', '    magick "$original" -thumbnail "256x256>" "$thumb" 2>/dev/null || cp -f "$original" "$thumb"', '  else', '    cp -f "$original" "$thumb"', '  fi', 'fi'].join("\n")
-
     Instantiator {
         id: workers
         model: root.maxParallel
@@ -149,7 +159,7 @@ Singleton {
 
             property var job: null
 
-            command: job ? ["bash", "-c", root.thumbScript, "clipboard-thumbnail", root.cacheDir, job.clipId, job.imageExt] : ["true"]
+            command: job ? [root.thumbScript, "make", root.cacheDir, job.clipId, job.imageExt] : ["true"]
 
             onExited: (exitCode, exitStatus) => {
                 if (job)
