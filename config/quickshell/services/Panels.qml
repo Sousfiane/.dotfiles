@@ -25,6 +25,9 @@ Singleton {
     property string hubTab: "home"
     readonly property var tools: ["launcher", "clipboard", "screenshot"]
 
+    // the settings' pages (SettingsPages, told by the hub), for the launcher
+    property var pages: []
+
     // the settings' page shown last: what they open on
     property string lastPage: "theme"
     onHubTabChanged: if (hubTab !== "home" && !tools.includes(hubTab))

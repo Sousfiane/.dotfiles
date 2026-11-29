@@ -1,12 +1,13 @@
 pragma Singleton
 import Quickshell
 import Quickshell.Io
+import Quickshell.Hyprland
 import QtQuick
 import qs.config
 import qs.services.launcher
 
-// The app launcher's search: the desktop entries and their actions, ranked by the query and by use, and
-// starting the one picked through uwsm-app. A first character switches to another mode:
+// The app launcher's search: the desktop entries and their actions, ranked by the query and by use, the open
+// windows and the settings' pages the query names, and starting the one picked through uwsm-app. A first character switches to another mode:
 //   = a calculation (plain math like "12*4" also shows its result above the apps), Enter copies it
 //   : an emoji by name, Enter copies it
 //   > a shell command, run in a terminal or in the background
@@ -23,9 +24,12 @@ Singleton {
         Panels.toggle("launcher");
     }
 
-    // start fresh on every open
-    onOpenChanged: if (open)
-        query = ""
+    // start fresh on every open (the rows of windows since closed or retitled go too)
+    onOpenChanged: {
+        rowCache = {};
+        if (open)
+            query = "";
+    }
 
     // ---------- what the list shows ----------
 
@@ -43,6 +47,30 @@ Singleton {
                 // an action shows the app it belongs to ("Settings" alone could be anyone's)
                 detail: action ? entry.name : "",
                 icon: (action?.icon || entry.icon) ?? ""
+            });
+    }
+
+    // an open window: Enter goes to it
+    function windowRow(t, entry) {
+        const title = t.title || entry?.name || Windows.appClass(t);
+        const key = "window#" + t.address + title;
+        return rowCache[key] ?? (rowCache[key] = {
+                name: title,
+                detail: "window, workspace " + t.lastIpcObject.workspace.id,
+                icon: entry?.icon ?? Windows.appClass(t).toLowerCase(),
+                run: () => Panels.closeThen(() => Windows.focus(t))
+            });
+    }
+
+    // a page of the settings: Enter opens the hub on it
+    function pageRow(p) {
+        const key = "page#" + p.id;
+        return rowCache[key] ?? (rowCache[key] = {
+                glyph: p.icon,
+                name: p.label,
+                detail: "settings",
+                icon: "",
+                run: () => Panels.showHub(p.id)
             });
     }
 
@@ -252,6 +280,34 @@ Singleton {
                         score: t + bonus
                     });
             }
+        }
+        // open windows, under the app of the same name; a few at most
+        const open = [];
+        for (const t of Hyprland.toplevels.values) {
+            if (!(t.lastIpcObject?.workspace?.id > 0))
+                continue;
+            const entry = Apps.entryForWindow(t);
+            let s = Infinity;
+            for (const w of words)
+                s = Math.min(s, Math.max(Match.match(t.title, w, false) * 8, Match.match(entry?.name, w, false) * 9));
+            if (s > 0)
+                open.push({
+                    row: windowRow(t, entry),
+                    score: s
+                });
+        }
+        scored.push(...open.sort((x, y) => y.score - x.score).slice(0, 4));
+
+        // the settings' pages
+        for (const p of Panels.pages) {
+            let s = Infinity;
+            for (const w of words)
+                s = Math.min(s, Math.max(Match.match(p.label, w, false) * 9, ...p.words.split(" ").map(x => x.startsWith(w) ? 500 : 0)));
+            if (s > 0)
+                scored.push({
+                    row: pageRow(p),
+                    score: s
+                });
         }
         scored.sort((x, y) => y.score - x.score || x.row.name.localeCompare(y.row.name));
         return scored.map(x => x.row);

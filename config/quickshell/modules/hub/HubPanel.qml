@@ -27,6 +27,10 @@ DropdownPanel {
 
     readonly property var tool: Panels.tools.includes(Panels.hubTab) ? Pickers.all.find(p => p.id === Panels.hubTab) : null
 
+    readonly property var pages: SettingsPages.all
+    onPagesChanged: Panels.pages = pages
+    Component.onCompleted: Panels.pages = pages
+
     // `qs ipc call hub page displays`: that page, "" for the last one
     // (a property: a child would be the panel's content)
     readonly property IpcHandler handler: IpcHandler {
