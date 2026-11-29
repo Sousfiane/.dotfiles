@@ -11,6 +11,9 @@ StartLimitIntervalSec=0
 
 [Service]
 Type=exec
+# The tray (Quickshell's) first: EasyEffects only looks for one as it starts, and shows no icon if there's none yet.
+# 10 s at most, then it starts without its icon ($$ is a $ for the shell: systemd expands $ itself)
+ExecStartPre=/bin/sh -c 'i=0; while [ "$$i" -lt 50 ]; do busctl --user --auto-start=no get-property org.kde.StatusNotifierWatcher /StatusNotifierWatcher org.kde.StatusNotifierWatcher IsStatusNotifierHostRegistered 2>/dev/null | grep -q true && exit 0; i=$$((i+1)); sleep 0.2; done; exit 0'
 ExecStart=/usr/bin/easyeffects --service-mode -w
 Restart=on-failure
 RestartSec=1
