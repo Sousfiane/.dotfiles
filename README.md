@@ -31,7 +31,7 @@ It clones this repo to `~/.dotfiles` and runs `install/install.sh`, which goes t
 Every step checks before it acts, so running it again is safe. Afterwards:
 
 ```sh
-~/.dotfiles/install/install.sh packages links   # only some steps (after a git pull)
+~/.dotfiles/install/install.sh packages links   # only some steps
 ~/.dotfiles/install/install.sh check            # installed packages vs. the lists
 ```
 
@@ -65,7 +65,7 @@ Where a file sits in the repo is where it goes:
 | `home/<name>` | `~/.<name>` (`home/zshrc` → `~/.zshrc`) |
 | `local/<folder>/<entry>` | `~/.local/<folder>/<entry>` (`local/bin/theme` → `~/.local/bin/theme`) |
 
-Each entry at the top of an app folder is one link, so a file added inside a subfolder is live at once. A new app folder, or a new file at its top, needs `install.sh links`. Names starting with a dot (editor files) aren't linked.
+Each entry at the top of an app folder is one link, so a file added inside a subfolder is live at once. A new app folder, or a new file at its top, needs `install.sh links`, which git runs by itself after a pull (`install/hooks/post-merge`). Names starting with a dot (editor files) aren't linked.
 
 ## Session
 

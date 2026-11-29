@@ -14,8 +14,14 @@
 #
 # Safe to re-run: a correct link is left alone, a link into the repo that's outdated or broken is replaced,
 # and a real file is never touched without asking. Links left broken by files removed from the repo go.
+#
+# Also has git run it after each pull (install/hooks/post-merge), as `links.sh --auto`: nothing is asked (a real
+# file in the way is skipped), and only what changed is printed.
 
 source "$(dirname "${BASH_SOURCE[0]}")/../lib.sh"
+
+auto=false
+[[ ${1:-} == --auto ]] && auto=true
 
 # whether `entry` belongs in the links: not something git ignores (a cache written next to a script)
 tracked() {
@@ -54,6 +60,10 @@ action=""            # what resolve decided
 # what to do with `dst`: skip, backup or overwrite. Any other key skips, so nothing is lost by accident
 resolve() {
     local dst=$1 key
+    if $auto; then
+        action=skip
+        return
+    fi
     if [[ -n $answer_all ]]; then
         action=$answer_all
         return
@@ -152,6 +162,18 @@ while IFS=$'\t' read -r src dst; do
 done < <(plan)
 
 clean
+
+$auto && exit 0
+
+# ---------- after each pull ----------
+
+hooks=$(git -C "$DOTFILES" config --local core.hooksPath || true)
+if [[ -z $hooks ]]; then
+    git -C "$DOTFILES" config --local core.hooksPath install/hooks
+    success "git runs this step after each pull"
+elif [[ $hooks != install/hooks ]]; then
+    warn "git's hooks are in $hooks: this step won't run after a pull"
+fi
 
 summary="$linked linked, $kept already in place"
 [[ $skipped -gt 0 ]] && summary+=", $skipped skipped"

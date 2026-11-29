@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# git runs this after a pull (core.hooksPath, set by the links step): the links step, so a new folder that came
+# with it is there at once. It asks nothing: a real file in the way stays, and is said.
+
+# only for the dotfiles in place: a clone or a worktree of them elsewhere mustn't take the links over
+[[ $(git rev-parse --show-toplevel) == "$HOME/.dotfiles" ]] || exit 0
+
+# git tells its hooks which repo through the environment: not for the git commands the step runs itself
+mapfile -t vars < <(git rev-parse --local-env-vars)
+unset "${vars[@]}"
+
+out=$(bash "$HOME/.dotfiles/install/steps/links.sh" --auto 2>&1) || echo "post-merge: the links step failed"
+[[ -n $out ]] && printf '%s\n' "$out"
+
+# Hyprland may have read its config before the links were there
+if [[ $out == *"linked ~/.config/hypr/"* && -n ${HYPRLAND_INSTANCE_SIGNATURE:-} ]]; then
+    hyprctl reload >/dev/null
+fi
+exit 0
