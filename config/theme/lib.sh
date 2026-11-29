@@ -8,6 +8,7 @@
 #   theme_load              its path in $file, its text in $theme, and status=0 (the apps/ scripts)
 #   theme_write <path> <fn> a file written from what a function prints (the apps/ scripts)
 #   theme_header <mark>     the note at the top of such a file
+#   theme_render <name>     a template of apps/templates, its {{colour}}s filled in
 #   theme_detach <cmd...>   runs a command in the background, outliving the script (an app's restart)
 
 THEME_DIR="$HOME/.config/theme"            # theme.json and palettes/ (config/theme in the dotfiles)
@@ -52,10 +53,23 @@ theme_write() {
     mv -f "$tmp" "$path"     # a link there (into the dotfiles, from before) is replaced too, not followed
 }
 
-# the note at the top of a written file, with that format's comment mark: which apps/ script writes it
+# the note at the top of a written file, with that format's comment mark ("/*" is closed on each line): which
+# apps/ script writes it
 theme_header() {
-    printf '%s Written by ~/.config/theme/apps/%s from ~/.config/theme/theme.json and its palette:\n' "$1" "${0##*/}"
-    printf '%s edit those, since this file is replaced on every theme change.\n\n' "$1"
+    local end=""
+    [[ $1 == "/*" ]] && end=" */"
+    printf '%s Written by ~/.config/theme/apps/%s from ~/.config/theme/theme.json and its palette:%s\n' "$1" "${0##*/}" "$end"
+    printf '%s edit those, since this file is replaced on every theme change.%s\n\n' "$1" "$end"
+}
+
+# a template (apps/templates/<name>) with each {{name}} in it filled in from $theme (theme_load): a colour of the
+# palette ("{{iris}}" -> "#c4a7e7"), or {{scheme}}, "dark" or "light". Fails on a name the palette doesn't have,
+# so theme_write keeps the old file. Named .tmpl, not .css: a CSS formatter would break the {{name}}s
+theme_render() {
+    jq -rn --rawfile template "$THEME_DIR/apps/templates/$1" --argjson theme "$theme" '
+        ($theme.colors + {scheme: (if $theme.dark then "dark" else "light" end)}) as $values
+        | $template | rtrimstr("\n")
+        | gsub("\\{\\{(?<name>\\w+)\\}\\}"; $values[.name] // error("no colour named \(.name)"))'
 }
 
 # runs a command in the background, on its own: an app's restart (close it, wait, open it again), which takes

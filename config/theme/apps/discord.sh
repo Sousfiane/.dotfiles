@@ -19,7 +19,7 @@ theme_load
 discord() {
     # Vesktop names the theme from this first comment
     printf '/**\n * @name System palette\n * @description The current palette from ~/.config/theme, over rin'"'"'s Rosé Pine.\n */\n\n'
-    theme_header "/*" | sed 's|.\+|& */|'
+    theme_header "/*"
     jq -r '
         ["base", "surface", "overlay", "muted", "subtle", "text", "love", "gold", "rose", "pine", "foam",
          "iris", "highlightLow", "highlightMed", "highlightHigh"] as $names

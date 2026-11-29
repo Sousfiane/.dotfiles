@@ -1,0 +1,50 @@
+/* the window: the background Zen draws a workspace gradient on, and the text over it. On every element,
+   since Zen sets them on several of its own */
+:root, :root * {
+    --zen-main-browser-background: {{base}} !important;
+    --zen-main-browser-background-toolbar: {{base}} !important;
+    --toolbox-textcolor: {{text}} !important;
+    --toolbox-textcolor-inactive: {{subtle}} !important;
+}
+
+:root {
+    --zen-primary-color: {{iris}} !important;
+    --zen-branding-bg: {{base}} !important;
+    --zen-branding-bg-reverse: {{text}} !important;
+    --zen-colors-primary: {{overlay}} !important;
+    --zen-colors-secondary: {{highlightMed}} !important;
+    --zen-colors-tertiary: {{surface}} !important;
+    --zen-colors-hover-bg: {{highlightLow}} !important;
+    --zen-colors-primary-foreground: {{text}} !important;
+    --zen-colors-border: {{highlightMed}} !important;
+    --zen-colors-border-contrast: {{highlightLow}} !important;
+    --zen-colors-input-bg: {{overlay}} !important;
+    --zen-dialog-background: {{surface}} !important;
+    --zen-urlbar-background: {{surface}} !important;
+
+    --toolbar-color: {{text}} !important;
+    --toolbar-field-color: {{text}} !important;
+    --toolbar-field-background-color: {{surface}} !important;
+    --toolbar-field-focus-color: {{text}} !important;
+    --toolbar-field-focus-background-color: {{overlay}} !important;
+    --urlbarView-highlight-background: {{overlay}} !important;
+    --urlbarView-highlight-color: {{text}} !important;
+    --arrowpanel-background: {{surface}} !important;
+    --arrowpanel-color: {{text}} !important;
+    --arrowpanel-border-color: {{highlightMed}} !important;
+    --panel-separator-color: {{highlightMed}} !important;
+    --tab-selected-bgcolor: {{overlay}} !important;
+    --tab-selected-textcolor: {{text}} !important;
+    --tab-hover-background-color: {{highlightLow}} !important;
+    --toolbarbutton-hover-background: {{highlightLow}} !important;
+    --toolbarbutton-active-background: {{highlightMed}} !important;
+    --button-hover-bgcolor: {{highlightLow}} !important;
+    --focus-outline-color: {{iris}} !important;
+    --sidebar-background-color: {{base}} !important;
+    --sidebar-text-color: {{text}} !important;
+}
+
+::selection {
+    background-color: {{highlightMed}} !important;
+    color: {{text}} !important;
+}

@@ -1,0 +1,7 @@
+/* the browser's own empty pages: no white flash between pages, and the new tab in the palette */
+@-moz-document url("about:blank"), url("about:newtab"), url("about:home"), url("about:privatebrowsing") {
+    html, body {
+        background-color: {{base}} !important;
+        color: {{text}} !important;
+    }
+}
