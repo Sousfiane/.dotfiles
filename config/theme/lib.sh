@@ -5,6 +5,7 @@
 #   source "$HOME/.config/theme/lib.sh"
 #   theme_current           ~/.local/state/theme/current.json: the whole theme, what the apps read
 #   theme_palette_name      "rose-pine-moon" (merge.sh, and `theme` to switch)
+#   theme_load              its path in $file, its text in $theme, and status=0 (the apps/ scripts)
 #   theme_write <path> <fn> a file written from what a function prints (the apps/ scripts)
 #   theme_header <mark>     the note at the top of such a file
 #   theme_detach <cmd...>   runs a command in the background, outliving the script (an app's restart)
@@ -28,6 +29,14 @@ theme_palette_name() {
 theme_current() {
     [[ -f $THEME_CURRENT ]] || "$THEME_DIR/merge.sh" || true
     printf '%s\n' "$THEME_CURRENT"
+}
+
+# what an apps/ script starts with: the merged theme, and the status it exits with
+# shellcheck disable=SC2034
+theme_load() {
+    file=$(theme_current)
+    theme=$(<"$file")
+    status=0
 }
 
 # writes what the function `make` prints to `path`, in one step so an app never reads half a file. Only once

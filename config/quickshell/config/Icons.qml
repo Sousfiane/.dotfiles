@@ -101,7 +101,6 @@ Singleton {
     readonly property string weatherSleet: glyph(0xF067F)
     readonly property string weatherSnow: glyph(0xF0598)
     readonly property string weatherSnowHeavy: glyph(0xF0F36)
-    readonly property string weatherThunder: glyph(0xF0593)
     readonly property string weatherThunderRain: glyph(0xF067E)
 
     // screenshot modes

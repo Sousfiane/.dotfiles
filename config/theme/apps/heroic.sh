@@ -7,9 +7,7 @@
 set -uo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/../lib.sh"
 
-file=$(theme_current)            # the merged theme: theme.json, the fonts picked and the palette
-theme=$(<"$file")
-status=0
+theme_load
 
 config="$HOME/.config/heroic/config.json"         # its settings, which it keeps in memory while open
 store="$HOME/.config/heroic/store/config.json"    # the theme picked, which it reads from the file each time
@@ -20,7 +18,7 @@ name=system-palette.css
 # ---------- the theme ----------
 
 # Heroic's colours are CSS variables, some derived from others on :root: those are set again here, where the
-# palette is. The class is the file's name, put on the body by Heroic
+# palette is. One that Heroic already derives from another set here is left out. The class is the file's name, put on the body by Heroic
 heroic() {
     theme_header "/*" | sed 's|.\+|& */|'
     jq -r '.colors as $c | "body.system-palette {
@@ -50,16 +48,13 @@ heroic() {
     --controller-hints-background: transparent;
     --gamecard-title-color: \($c.base)e6;
     --gradient-gamecard: linear-gradient(180deg, transparent 1.8%, \($c.base)e6 45%);
-    --titlebar-color: \($c.base);
     --titlebar-symbol-color: \($c.text);
     --divider: \($c.highlightMed);
 
     /* text */
     --text-default: \($c.text);
     --text-title: \($c.text);
-    --text-gametitle: \($c.text);
     --text-secondary: \($c.subtle);
-    --text-tertiary: \($c.base);
     --text-quartenary: \($c.muted);
     --text-hover: \($c.rose);
     --text-danger: \($c.love);
@@ -82,11 +77,8 @@ heroic() {
     --brand-primary: \($c.iris);
     --brand-primary-hover: \($c.rose);
     --brand-secondary: \($c.foam);
-    --brand-secondary-hover: \($c.rose);
     --brand-text-01: \($c.text);
     --brand-text-02: \($c.subtle);
-    --brand-text-03: \($c.foam);
-    --brand-text-04: \($c.iris);
     --brand-text-05: \($c.iris);
     --neutral-01: \($c.base);
     --neutral-02: \($c.surface);
@@ -94,28 +86,15 @@ heroic() {
     --neutral-04: \($c.highlightMed);
     --neutral-05: \($c.muted);
     --neutral-06: \($c.subtle);
-    --neutral-07: \($c.text);
-    --neutral-08: \($c.text);
 
     /* buttons and icons */
     --primary-button: \($c.iris);
-    --primary-button-hover: \($c.rose);
     --secondary-button: \($c.iris);
-    --secondary-button-overlay: \($c.rose);
-    --tertiary-button: \($c.gold);
-    --tertiary-button-overlay: \($c.rose);
-    --success-button: \($c.foam);
-    --play-button: \($c.foam);
-    --install-button: \($c.iris);
-    --install-button-hover: \($c.rose);
     --download-button: \($c.iris);
-    --download-button-overlay: \($c.rose);
     --cancel-button: \($c.love);
-    --cancel-button-hover: \($c.rose);
     --cancel-button-overlay: \($c.love);
     --stop-button: \($c.love);
     --disabled-button: \($c.highlightMed);
-    --disabled-button-overlay: \($c.highlightHigh);
     --button-stroke: \($c.rose);
     --action-icon: \($c.text);
     --action-icon-hover: \($c.rose);
@@ -140,22 +119,13 @@ heroic() {
     --status-danger-hover: \($c.rose);
     --status-denied: \($c.love);
     --status-info: \($c.iris);
-    --status-info-hover: \($c.rose);
     --anticheat-denied: \($c.love);
-    --anticheat-broken: \($c.gold);
-    --anticheat-running: \($c.subtle);
-    --anticheat-supported: \($c.foam);
-    --anticheat-planned: \($c.iris);
 
-    /* the first-start tour, and the letters beside the library */
-    --tour-popup-background: \($c.surface);
+    /* the first-start tour */
     --tour-popup-title: \($c.text);
     --tour-popup-skip-color: \($c.subtle);
     --tour-popup-skip-color-hover: \($c.text);
-    --tour-bullet-active: \($c.iris);
     --tour-bullet-inactive: \($c.highlightHigh);
-    --alphabet-filter-accent-color: \($c.iris);
-    --alphabet-filter-accent-hover: \($c.rose);
 }
 
 /* a game name over its cover: solid, as the cover showing through leaves little contrast in Dawn */

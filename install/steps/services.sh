@@ -56,10 +56,11 @@ if systemctl --user is-enabled -q hyprpolkitagent.service 2>/dev/null; then
     success "hyprpolkitagent.service disabled (Quickshell asks for passwords now)"
 fi
 
-# the login screen: only if no other one is set up, since there can be a single display manager
+# the login screen: sddm, installed only if there's none (the greeter step replaces it with greetd)
 current=$(readlink /etc/systemd/system/display-manager.service 2>/dev/null || true)
-if [[ -z $current || $current == */sddm.service ]]; then
+if [[ -z $current ]]; then
+    yay -S --needed --noconfirm sddm
     enable sddm.service
 else
-    warn "Another login screen is enabled ($(basename "$current")): sddm left alone"
+    success "login screen already enabled ($(basename "$current"))"
 fi

@@ -9,7 +9,7 @@
 # Optional, run by name: `install/install.sh greeter`. Changes to the greeter, the lock screen, the theme,
 # the wallpaper, the monitors or the keyboard reach it by themselves: no need to run this again. To go back
 # to sddm:
-#   sudo systemctl disable greetd && sudo systemctl enable sddm
+#   sudo systemctl disable greetd && ~/.dotfiles/install/install.sh services     (installs it if needed)
 #
 # If the login screen ever fails to come up, another console still works (Ctrl+Alt+F2) to log in there and
 # run that.
@@ -83,7 +83,7 @@ fi
 
 current=$(readlink /etc/systemd/system/display-manager.service 2>/dev/null || true)
 info "The login screen is ${current:+$(basename "$current")}${current:-not set}. From the next boot it would be greetd."
-info "If it fails, Ctrl+Alt+F2 gives a console: log in, then sudo systemctl disable greetd && sudo systemctl enable sddm"
+info "If it fails, Ctrl+Alt+F2 gives a console: log in, then sudo systemctl disable greetd && ~/.dotfiles/install/install.sh services"
 user "Switch the login screen to greetd? [y/N]"
 read -r -n 1 key </dev/tty
 echo

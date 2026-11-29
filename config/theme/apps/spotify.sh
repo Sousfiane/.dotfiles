@@ -6,9 +6,7 @@
 set -uo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/../lib.sh"
 
-file=$(theme_current)            # the merged theme: theme.json, the fonts picked and the palette
-theme=$(<"$file")
-status=0
+file=$(theme_current)
 
 if pgrep -x spotify >/dev/null && command -v jq >/dev/null; then
     wanted=$(jq -r '.spicetify // ""' "$file" 2>/dev/null)
@@ -27,4 +25,4 @@ if pgrep -x spotify >/dev/null && command -v jq >/dev/null; then
     fi
 fi
 
-exit $status
+exit 0

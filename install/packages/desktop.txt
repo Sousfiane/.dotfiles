@@ -10,7 +10,6 @@ uwsm                         # session manager: apps are started with uwsm-app
 xdg-desktop-portal-hyprland  # screen sharing, file pickers
 qt5-wayland
 qt6-wayland
-sddm                         # login screen (enabled by steps/services.sh)
 greetd                       # the login screen with the Quickshell greeter, instead (install.sh greeter)
 
 # ---------- Quickshell and what it calls ----------
@@ -54,7 +53,7 @@ noto-fonts
 noto-fonts-cjk
 noto-fonts-emoji
 rose-pine-gtk-theme-full     # GTK themes and icons, all three variants (set by config/theme/apply.sh)
-libnotify                    # notify-send: theme/apply.sh's "restart Spotify" notification
+libnotify                    # notify-send: the TV toggle, tv-audio, headset-toggle
 hyprqt6engine
 darkly                       # Qt apps' widget style: rounded, modern (set by config/theme/apps/qt.sh)
 unicode-emoji                # the emoji list the launcher searches (":")

@@ -82,7 +82,6 @@ Singleton {
 
     // the palette, by name
     readonly property color base: colors.base
-    readonly property color surfaceRp: colors.surface
     readonly property color overlay: colors.overlay
     readonly property color muted: colors.muted
     readonly property color subtle: colors.subtle

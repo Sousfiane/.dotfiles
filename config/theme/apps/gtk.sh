@@ -6,9 +6,7 @@
 set -uo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/../lib.sh"
 
-file=$(theme_current)            # the merged theme: theme.json, the fonts picked and the palette
-theme=$(<"$file")
-status=0
+file=$(theme_current)
 
 if command -v jq >/dev/null && command -v gsettings >/dev/null; then
     GNOME=org.gnome.desktop.interface
@@ -45,4 +43,4 @@ if command -v jq >/dev/null; then
     fi
 fi
 
-exit $status
+exit 0

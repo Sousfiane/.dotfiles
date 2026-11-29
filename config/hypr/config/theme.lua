@@ -1,6 +1,6 @@
--- The system theme, from the merged theme (~/.local/state/theme/current.json: theme.json in config/theme,
--- the fonts picked and the current palette, put together by merge.sh), which quickshell, kitty, Neovim and
--- tmux read too. Hyprland reads it on start and on `hyprctl reload`.
+-- The system theme, from the merged theme (~/.local/state/theme/current.lua: theme.json in config/theme,
+-- the fonts picked and the current palette, put together by merge.sh, which writes current.json
+-- for quickshell, kitty, Neovim and tmux). Hyprland reads it on start and on `hyprctl reload`.
 --
 --   local theme = require("config.theme")
 --   theme.colors.muted              "#6e6a86"
@@ -8,28 +8,17 @@
 --   theme.rgba("base", 0.8)         "rgba(191724cc)"
 --   theme.radius.medium, theme.font.mono, theme.opacity.terminal
 
-local json = require("config.json")
+local home = os.getenv("HOME")
+local current = home .. "/.local/state/theme/current.lua"
 
-local dir = os.getenv("HOME") .. "/.config/theme"
-local current = os.getenv("HOME") .. "/.local/state/theme/current.json"
-
-local function read(path)
-	local file = assert(io.open(path, "r"), "theme: can't open " .. path)
-	local value = json.decode(file:read("*a"))
+-- written first by merge.sh if it isn't there yet (a new machine)
+local file = io.open(current, "r")
+if file then
 	file:close()
-	return value
+else
+	os.execute("'" .. home .. "/.config/theme/merge.sh'")
 end
-
--- the merged theme: written first by merge.sh if it isn't there yet (a new machine)
-do
-	local file = io.open(current, "r")
-	if file then
-		file:close()
-	else
-		os.execute("'" .. dir .. "/merge.sh'")
-	end
-end
-local theme = read(current)
+local theme = dofile(current)
 
 -- a palette colour's hex digits, without the "#"
 local function hex(name)

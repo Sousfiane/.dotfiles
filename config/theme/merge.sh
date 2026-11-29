@@ -5,6 +5,7 @@
 #
 # apply.sh runs this first on every theme change (the `theme` command runs apply.sh), and an app that finds
 # no current.json yet runs it itself.
+# Also written as Lua, current.lua, which Hyprland loads (Lua has no JSON of its own).
 # Also creates the state files when missing, so they can be watched: the palette's name (theme.json's
 # default) and the fonts picked (none).
 #
@@ -32,6 +33,19 @@ merged=$(jq -s --arg name "$name" '.[0] as $t | .[1] as $f | .[2] as $p
     exit 1
 }
 
-[[ -f $out && $(<"$out") == "$merged" ]] && exit 3
+lua="$THEME_STATE/current.lua"
+changed=true
+[[ -f $out && $(<"$out") == "$merged" ]] && changed=false
+$changed || [[ ! -f $lua ]] || exit 3
+
+# the Lua first, so it's there once current.json says the theme changed
+jq -r 'def lua:
+        if type == "object" then "{" + (to_entries | map("[\(.key | tojson)]=\(.value | lua)") | join(",")) + "}"
+        elif type == "array" then "{" + (map(lua) | join(",")) + "}"
+        elif . == null then "nil"
+        else tojson end;
+    "return " + lua' <<<"$merged" >"$lua.tmp"
+mv -f "$lua.tmp" "$lua"
+$changed || exit 3
 printf '%s\n' "$merged" >"$out.tmp"
 mv -f "$out.tmp" "$out"
