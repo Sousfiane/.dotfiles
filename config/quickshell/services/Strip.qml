@@ -77,14 +77,14 @@ Singleton {
     // ---------- keeping the positions fresh ----------
 
     // a monitor shows two windows or more: only then can a column change size or scroll out of view
-    readonly property bool busy: Hyprland.monitors.values.some(m => {
+    readonly property bool busy: Hyprland.monitors.values.filter(m => {
         const ws = m.activeWorkspace?.id;
         let n = 0;
         for (const t of Hyprland.toplevels.values)
             if (t.workspace?.id === ws && ++n > 1)
                 return true;
         return false;
-    })
+    }).length > 0
 
     Timer {
         id: soon

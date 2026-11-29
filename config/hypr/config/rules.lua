@@ -42,6 +42,15 @@ hl.window_rule({
 	size = { floating.size.x, floating.size.y }, -- the same as SUPER + SHIFT + F
 })
 
+hl.window_rule({
+	-- the drop-down terminal (actions/dropterm.lua, which sizes it): on its own special workspace, without a title bar
+	name = "drop-down-terminal",
+	match = { class = "^" .. require("actions.dropterm").class .. "$" },
+	float = true,
+	workspace = "special:term",
+	["hyprbars:no_bar"] = true,
+})
+
 -- Apps open where you are, next to the focused window in the strip, as macOS opens them on the current
 -- Space: SUPER + B, C, E go to the app if it's open (bindings.lua), and ALT + Tab finds the rest; where an
 -- app lives is up to you. One exception: games, below.

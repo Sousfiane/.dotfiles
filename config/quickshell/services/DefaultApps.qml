@@ -4,7 +4,8 @@ import Quickshell.Io
 import QtQuick
 
 // The apps that open each kind of file, for the hub's page: the ones registered for it and the default, from `gio mime`,
-// which also sets it (in mimeapps.list). The first type of a kind says what can open it; picking an app sets them all.
+// which also sets it (in mimeapps.list). SUPER + B, E and C go to the browser, files and chat ones
+// (hypr/actions/apps.lua). The first type of a kind says what can open it; picking an app sets them all.
 Singleton {
     id: root
 
@@ -18,6 +19,11 @@ Singleton {
             key: "files",
             label: "Files",
             types: ["inode/directory"]
+        },
+        {
+            key: "chat",
+            label: "Chat",
+            types: ["x-scheme-handler/discord"]
         },
         {
             key: "text",

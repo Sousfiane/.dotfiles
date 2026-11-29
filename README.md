@@ -48,8 +48,8 @@ Optional steps, by name, from a terminal in the desktop (each script's header ha
 Before and after changing something:
 
 ```sh
-~/.dotfiles/install/test.sh                     # all the checks, on copies: the linters, the QML, what the theme writes
-~/.dotfiles/install/test.sh theme               # only one (lint, qml, theme)
+~/.dotfiles/install/test.sh                     # all the checks, on copies: the linters, the QML, what the theme writes, Hyprland's Lua
+~/.dotfiles/install/test.sh theme               # only one (lint, qml, theme, hypr)
 ~/.dotfiles/install/tests/theme.sh HEAD~3       # what the theme writes, against an older commit (HEAD otherwise)
 ```
 

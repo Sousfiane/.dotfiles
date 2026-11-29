@@ -86,7 +86,7 @@ hl.bind(
 -- 🖥️ Applications
 --------------------------------------------------
 
--- the terminal always opens a new one, here; the others go to the app when it's open (actions/apps.lua)
+-- the terminal always opens a new one, here; the others go to the default app when it's open (actions/apps.lua)
 local apps = require("actions.apps")
 
 hl.bind("SUPER + Return", hl.dsp.exec_cmd("uwsm-app -- xdg-terminal-exec"), { description = "Open terminal" })
@@ -97,22 +97,25 @@ hl.bind(
 	{ description = "Open floating terminal" }
 )
 
+-- ² (the key above Tab, by keycode)
+hl.bind("SUPER + code:49", require("actions.dropterm").toggle, { description = "Drop-down terminal" })
+
 hl.bind(
 	"SUPER + E",
-	apps.focus_or_open("org.gnome.Nautilus", "uwsm-app -- nautilus"),
-	{ description = "Go to or open file manager (Nautilus)" }
+	apps.focus_or_open("inode/directory", "org.gnome.Nautilus.desktop"),
+	{ description = "Go to or open the file manager" }
 )
 
 hl.bind(
 	"SUPER + B",
-	apps.focus_or_open("zen", "uwsm-app -- zen-browser"),
-	{ description = "Go to or open browser (Zen)" }
+	apps.focus_or_open("x-scheme-handler/https", "zen.desktop"),
+	{ description = "Go to or open the browser" }
 )
 
 hl.bind(
 	"SUPER + C",
-	apps.focus_or_open("vesktop", "uwsm-app -- vesktop"),
-	{ description = "Go to or open chat (Vesktop)" }
+	apps.focus_or_open("x-scheme-handler/discord", "vesktop.desktop"),
+	{ description = "Go to or open chat" }
 )
 
 --------------------------------------------------

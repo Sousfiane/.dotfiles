@@ -81,7 +81,7 @@ RowLayout {
                 height: parent.height
                 radius: parent.radius
                 color: Theme.accent
-                width: root.hasLength ? parent.width * Math.min(1, root.player.position / Media.length) : 0
+                width: root.hasLength ? parent.width * Math.min(1, (root.player?.position ?? 0) / Media.length) : 0
             }
 
             // click to seek
@@ -103,7 +103,7 @@ RowLayout {
                 Layout.fillWidth: true
                 variant: "small"
                 color: Media.live ? Theme.urgent : Theme.dim
-                text: Media.live ? "● live" : root.hasLength ? Media.fmt(root.player.position) + " / " + Media.fmt(Media.length) : ""
+                text: Media.live ? "● live" : root.hasLength ? Media.fmt(root.player?.position ?? 0) + " / " + Media.fmt(Media.length) : ""
             }
 
             Repeater {

@@ -20,4 +20,7 @@ hl.animation({ leaf = "fadeIn", enabled = true, speed = 2, bezier = "enter" })
 hl.animation({ leaf = "fadeOut", enabled = true, speed = 1.5, bezier = "exit" })
 hl.animation({ leaf = "fadeSwitch", enabled = true, speed = 1.2, bezier = "enter" })
 hl.animation({ leaf = "border", enabled = false })
+-- the drop-down terminal, from the top and back
+hl.animation({ leaf = "specialWorkspaceIn", enabled = true, speed = 2, bezier = "enter", style = "slidevert" })
+hl.animation({ leaf = "specialWorkspaceOut", enabled = true, speed = 1.5, bezier = "exit", style = "slidevert" })
 hl.animation({ leaf = "workspaces", enabled = true, speed = 2, bezier = "move", style = "slidefade 10%" })

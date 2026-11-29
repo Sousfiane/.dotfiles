@@ -81,7 +81,7 @@ Singleton {
     // a game installed since the last scan is found once its window opens: a window that no desktop
     // entry and no known game claims (most open as an app with an entry, and cost nothing)
     function maybeNew(cls, title) {
-        return cls !== "" && cls !== Config.floatingClass && !Apps.entryFor(cls) && !gameFor(cls, title);
+        return cls !== "" && cls !== Config.floatingClass && cls !== Config.dropClass && !Apps.entryFor(cls) && !gameFor(cls, title);
     }
 
     Timer {
