@@ -1,27 +1,21 @@
 import Quickshell
 import qs.modules.background
 import qs.modules.bar
-import qs.modules.launcher
 import qs.modules.osd
 import qs.modules.notifications
-import qs.modules.clipboard
 import qs.modules.mixer
 import qs.modules.bluetooth
 import qs.modules.power
 import qs.modules.updates
 import qs.modules.dotfiles
 import qs.modules.workspaces
-import qs.modules.wallpaper
-import qs.modules.theme
 import qs.modules.hub
+import qs.modules.pickers
 import qs.modules.network
-import qs.modules.screenshot
 import qs.modules.share
 import qs.modules.lock
 import qs.modules.tray
 import qs.modules.dock
-import qs.modules.packages
-import qs.modules.keybinds
 import qs.modules.polkit
 import qs.modules.switcher
 import qs.services
@@ -36,11 +30,10 @@ ShellRoot {
 
     Background {}
     Bar {}
-    LauncherPanel {}
+    PickerPanels {}
     Osd {}
     NotifPopups {}
     NotifPanel {}
-    ClipboardPanel {}
     MixerPanel {}
     BtPanel {}
     PowerPanel {}
@@ -48,15 +41,9 @@ ShellRoot {
     DotfilesPanel {}
     WsPanel {}
     WsDragChip {}
-    WallpaperPanel {}
-    ThemePanel {}
     HubPanel {}
     NetPanel {}
-    ScreenshotPanel {}
     SharePanel {}
-    InstallPanel {}
-    RemovePanel {}
-    KeybindsPanel {}
     PolkitPanel {}
     LockScreen {}
     TrayPanel {}

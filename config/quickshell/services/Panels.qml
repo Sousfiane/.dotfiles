@@ -20,19 +20,6 @@ Singleton {
 
     // ---------- pickers shown inside the hub ----------
 
-    // each picker's card, [width, height] (0 = as tall as its content), the same in its own panel and as
-    // the hub's tab (the hub grows or shrinks to it)
-    readonly property var pickerSizes: ({
-            launcher: [560, 440],
-            wallpaper: [1000, 760],
-            theme: [420, 0],
-            clipboard: [1000, 760],
-            screenshot: [420, 0],
-            keybinds: [640, 620],
-            install: [640, 520],
-            remove: [640, 520]
-        })
-
     // the hub's tab: "home", "system", "about", or a picker's name ("launcher", "wallpaper"...), whose
     // content the hub then shows as that tab
     property string hubTab: "home"

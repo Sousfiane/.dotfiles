@@ -4,13 +4,7 @@ import qs.config
 import qs.services
 import qs.components.panel
 import qs.components.ui
-import qs.modules.launcher
-import qs.modules.wallpaper
-import qs.modules.theme
-import qs.modules.clipboard
-import qs.modules.screenshot
-import qs.modules.keybinds
-import qs.modules.packages
+import qs.modules.pickers
 
 // The hub (SUPER + ALT + Space, or the clock), in tabs:
 //   Home    one column: date and weather, what's playing, the quick toggles, the calendar and the selected
@@ -18,17 +12,16 @@ import qs.modules.packages
 //   System  two subtabs: btop-like (graphs, each core, memory, disks, network, the busiest processes) and
 //           the GPU, nvtop-like (graphs, the processes using it)
 //   About   neofetch-like, for fun
-//   then the pickers, each its own view as in its panel: apps, wallpapers, theme, clipboard, screenshot,
-//   keybinds, install, remove
+//   then the pickers (Pickers), each its own view as in its panel
 // A tab other than Home exists only while showing, so it reads nothing otherwise. It always opens on
 // Home. Panels.hubTab says which tab shows, so a picker's service knows it is on screen (Panels.isShown).
-// The hub takes each picker's own size (Panels.pickerSizes), growing or shrinking to it as tabs change,
+// The hub takes each picker's own size, growing or shrinking to it as tabs change,
 // so a picker looks the same here as in its panel.
 DropdownPanel {
     id: panel
     name: "hub"
     edge: "center"
-    cardWidth: (Panels.pickerSizes[Panels.hubTab] ?? [Panels.hubTab === "home" ? 420 : 720])[0]
+    cardWidth: Pickers.all.find(p => p.id === Panels.hubTab)?.size[0] ?? (Panels.hubTab === "home" ? 420 : 720)
 
     ColumnLayout {
         id: hub
@@ -50,56 +43,7 @@ DropdownPanel {
                 label: "About",
                 icon: Icons.about
             },
-            {
-                id: "launcher",
-                label: "Apps",
-                icon: Icons.apps,
-                key: "a"
-            },
-            {
-                id: "wallpaper",
-                label: "Wallpapers",
-                icon: Icons.wallpaper,
-                key: "w"
-            },
-            {
-                id: "theme",
-                label: "Theme",
-                icon: Icons.palette,
-                key: "e",
-                takesKeys: true            // no search box: the view itself takes the keyboard
-            },
-            {
-                id: "clipboard",
-                label: "Clipboard",
-                icon: Icons.clipboard,
-                key: "c"
-            },
-            {
-                id: "screenshot",
-                label: "Screenshot",
-                icon: Icons.screenshot,
-                key: "s",
-                takesKeys: true
-            },
-            {
-                id: "keybinds",
-                label: "Keybinds",
-                icon: Icons.keyboard,
-                key: "?"
-            },
-            {
-                id: "install",
-                label: "Install",
-                icon: Icons.packageInstall,
-                key: "i"
-            },
-            {
-                id: "remove",
-                label: "Remove",
-                icon: Icons.packageRemove,
-                key: "r"
-            }
+            ...Pickers.all
         ]
         readonly property int tab: Math.max(0, tabs.findIndex(t => t.id === Panels.hubTab))
         readonly property var current: tabs[tab]
@@ -170,7 +114,7 @@ DropdownPanel {
                     required property int index
 
                     // a gap between the hub's own tabs and the pickers
-                    Layout.leftMargin: index === 3 ? 8 : 0
+                    Layout.leftMargin: index === hub.tabs.length - Pickers.all.length ? 8 : 0
                     icon: modelData.icon
                     active: hub.tab === index
                     onClicked: hub.show(index)
@@ -181,7 +125,7 @@ DropdownPanel {
         // the tab's own height: Home's and a picker's are their content's, a fixed-size picker's its card's
         // inside (as in its panel), System's (its subtabs' row too) and About's room enough for them
         Item {
-            readonly property var size: Panels.pickerSizes[hub.current.id] ?? null
+            readonly property var size: hub.current.size ?? null
 
             Layout.fillWidth: true
             Layout.preferredHeight: hub.tab === 0 ? home.implicitHeight : hub.current.id === "system" ? 600 : !size ? 560 : size[1] > 0 ? size[1] - 2 * panel.padding : (picker.item?.implicitHeight ?? 0)
@@ -215,53 +159,10 @@ DropdownPanel {
             }
 
             // ---------- the picker on show: the same view as in its own panel ----------
-            Component {
-                id: launcherView
-                LauncherView {}
-            }
-            Component {
-                id: wallpaperView
-                WallpaperView {}
-            }
-            Component {
-                id: themeView
-                ThemeView {}
-            }
-            Component {
-                id: clipboardView
-                ClipboardView {}
-            }
-            Component {
-                id: screenshotView
-                ScreenshotView {}
-            }
-            Component {
-                id: keybindsView
-                KeybindsView {}
-            }
-            Component {
-                id: installView
-                InstallView {}
-            }
-            Component {
-                id: removeView
-                RemoveView {}
-            }
-
             Loader {
                 id: picker
                 anchors.fill: parent
-                active: hub.tab >= 3
-                sourceComponent: ({
-                        launcher: launcherView,
-                        wallpaper: wallpaperView,
-                        theme: themeView,
-                        clipboard: clipboardView,
-                        screenshot: screenshotView,
-                        keybinds: keybindsView,
-                        install: installView,
-                        remove: removeView
-                    })[hub.current.id] ?? null
+                sourceComponent: hub.current.view ?? null
                 onLoaded: if (hub.current.takesKeys)
                     item.forceActiveFocus()
             }
@@ -269,7 +170,7 @@ DropdownPanel {
 
         Hint {
             readonly property string media: Media.active ? " • p/b/n media" : ""
-            text: hub.tab === 0 ? "Home • Tab or 1 2 3 tabs • h l month • j k day • t today" + media + " • a w e c s ? i r pickers • Esc" : hub.current.label + (hub.current.id === "system" ? (SysMon.hasGpu ? " • h l subtab" : "") + " • j k process • x quit • Shift+X kill" : "") + " • Tab / Shift+Tab or 1 2 3 tabs • Esc close"
+            text: hub.tab === 0 ? "Home • Tab or 1 2 3 tabs • h l month • j k day • t today" + media + " • " + Pickers.all.map(p => p.key).join(" ") + " pickers • Esc" : hub.current.label + (hub.current.id === "system" ? (SysMon.hasGpu ? " • h l subtab" : "") + " • j k process • x quit • Shift+X kill" : "") + " • Tab / Shift+Tab or 1 2 3 tabs • Esc close"
         }
     }
 }
