@@ -1,0 +1,24 @@
+# Locks before sleep and for loginctl lock-session, and takes the apps' requests for no idling (local/bin/session-guard).
+# A user service, so systemd starts it again if it crashes; uwsm starts it with the session and stops it at the end.
+# steps/services.sh enables it from here.
+
+[Unit]
+Description=Locks before sleep, idle inhibitors
+PartOf=graphical-session.target
+After=graphical-session.target
+ConditionEnvironment=WAYLAND_DISPLAY
+# never given up on: without it the session sleeps unlocked
+StartLimitIntervalSec=0
+
+[Service]
+Type=exec
+ExecStart=%h/.local/bin/session-guard
+# however it ended: a lost D-Bus connection is a clean exit
+Restart=always
+RestartSec=1
+RestartSteps=6
+RestartMaxDelaySec=30
+Slice=session-graphical.slice
+
+[Install]
+WantedBy=graphical-session.target

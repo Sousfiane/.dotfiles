@@ -1,0 +1,229 @@
+#!/usr/bin/env python3
+# What the session needs from D-Bus, and Quickshell can't do (or mustn't: it can be the part that's stuck):
+#
+#   - before sleep, logind waits (5 s at most) until the session is locked; after it, the screens come back on
+#   - loginctl lock-session locks
+#   - apps that ask for no idling (a video playing): org.freedesktop.ScreenSaver's Inhibit, and logind's own
+#     (systemd-inhibit --what=idle). While there's one, $XDG_RUNTIME_DIR/idle-inhibited has a line per reason, and
+#     Quickshell (services/Idle.qml) does nothing when idle. Wayland's inhibitors are Hyprland's, not here
+#
+# A user service (install/units/session-guard.service). Locking is quickshell/scripts/lock.sh.
+
+import os
+import subprocess
+import time
+
+import dbus
+import dbus.mainloop.glib
+import dbus.service
+from gi.repository import GLib
+
+LOGIND = "org.freedesktop.login1"
+LOGIND_PATH = "/org/freedesktop/login1"
+MANAGER = "org.freedesktop.login1.Manager"
+SESSION = "org.freedesktop.login1.Session"
+PROPERTIES = "org.freedesktop.DBus.Properties"
+SCREENSAVER = "org.freedesktop.ScreenSaver"
+
+LOCK = os.path.expanduser("~/.config/quickshell/scripts/lock.sh")
+STATE = os.path.join(os.environ["XDG_RUNTIME_DIR"], "idle-inhibited")
+LOCK_WAIT = 4.8  # seconds; logind's own limit is 5
+
+
+def log(text):
+    print(text, flush=True)
+
+
+# a command that fails or isn't there is never the end of the service
+def start(command):
+    try:
+        return subprocess.Popen(command, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL)
+    except OSError as e:
+        log(f"{command[0]} couldn't be run: {e}")
+        return None
+
+
+# collects the process when it ends
+def reap(process):
+    if process:
+        GLib.child_watch_add(GLib.PRIORITY_DEFAULT, process.pid, lambda *_: None)
+
+
+# by Hyprland itself, so true too when the lock screen crashed with the session locked
+def locked():
+    try:
+        out = subprocess.run(["hyprctl", "locked"], check=False, capture_output=True, text=True, timeout=0.5)
+    except (OSError, subprocess.TimeoutExpired):
+        return False
+    return out.stdout.strip() == "true"
+
+
+class Inhibitors:
+    """Who asked for no idling, written to STATE."""
+
+    def __init__(self):
+        self.apps = {}  # cookie: (the D-Bus client, its text)
+        self.logind = False
+        self.last = 0
+        self.write()
+
+    # in place: Quickshell watches the file
+    def write(self):
+        lines = [text for _, text in self.apps.values()]
+        if self.logind:
+            lines.append("systemd-inhibit")
+        with open(STATE, "w") as f:
+            f.write("".join(line + "\n" for line in lines))
+
+    def add(self, sender, text):
+        self.last += 1
+        self.apps[self.last] = (sender, " ".join(text.split()))
+        self.write()
+        return self.last
+
+    def drop(self, cookie, sender):
+        if self.apps.get(cookie, (None,))[0] == sender:
+            del self.apps[cookie]
+            self.write()
+
+    # a client that left without saying so
+    def gone(self, sender):
+        for cookie in [c for c, (s, _) in self.apps.items() if s == sender]:
+            self.drop(cookie, sender)
+
+    def set_logind(self, what):
+        inhibited = "idle" in what.split(":")
+        if inhibited != self.logind:
+            self.logind = inhibited
+            self.write()
+
+
+class ScreenSaver(dbus.service.Object):
+    def __init__(self, bus, path, inhibitors):
+        super().__init__(bus, path)
+        self.inhibitors = inhibitors
+
+    @dbus.service.method(SCREENSAVER, in_signature="ss", out_signature="u", sender_keyword="sender")
+    def Inhibit(self, app, reason, sender):
+        log(f"inhibited by {app}: {reason}")
+        return dbus.UInt32(self.inhibitors.add(sender, f"{app}: {reason}"))
+
+    @dbus.service.method(SCREENSAVER, in_signature="u", out_signature="", sender_keyword="sender")
+    def UnInhibit(self, cookie, sender):
+        self.inhibitors.drop(int(cookie), sender)
+
+    @dbus.service.method(SCREENSAVER, in_signature="", out_signature="b")
+    def GetActive(self):
+        return locked()
+
+
+class Sleep:
+    """logind's delay: held while awake, let go once the session is locked."""
+
+    def __init__(self, bus):
+        self.bus = bus
+        self.fd = None
+        self.waiting = False
+
+    def hold(self):
+        self.release()
+        try:
+            manager = dbus.Interface(self.bus.get_object(LOGIND, LOGIND_PATH), MANAGER)
+            fd = manager.Inhibit("sleep", "Session guard", "Locks the session first", "delay")
+        except dbus.DBusException as e:
+            log(f"sleep can't be delayed, trying again: {e}")
+            GLib.timeout_add_seconds(2, self.hold)
+            return False
+        self.fd = fd.take()
+        return False
+
+    def release(self):
+        if self.fd is not None:
+            os.close(self.fd)
+            self.fd = None
+
+    def prepare(self, sleeping):
+        if not sleeping:
+            self.waiting = False
+            reap(start(["hyprctl", "dispatch", 'hl.dsp.dpms({ action = "on" })']))
+            self.hold()
+            return
+        reap(start([LOCK]))
+        self.waiting = True
+        deadline = time.monotonic() + LOCK_WAIT
+
+        def check():
+            if not self.waiting:
+                return False  # awake again
+            done = locked()
+            if not done and time.monotonic() < deadline:
+                return True
+            if not done:
+                log("going to sleep NOT locked: it took too long")
+            self.waiting = False
+            self.release()
+            return False
+
+        GLib.timeout_add(100, check)
+
+
+def main():
+    dbus.mainloop.glib.DBusGMainLoop(set_as_default=True)
+    system = dbus.SystemBus()
+    session = dbus.SessionBus()
+
+    inhibitors = Inhibitors()
+    sleep = Sleep(system)
+
+    # ---------- apps ----------
+    for path in ("/org/freedesktop/ScreenSaver", "/ScreenSaver"):
+        ScreenSaver(session, path, inhibitors)
+    session.add_signal_receiver(
+        lambda name, _, new: new or inhibitors.gone(name),
+        "NameOwnerChanged",
+        "org.freedesktop.DBus",
+        "org.freedesktop.DBus",
+    )
+    # waits its turn if another idle daemon has it
+    if session.request_name(SCREENSAVER) != dbus.bus.REQUEST_NAME_REPLY_PRIMARY_OWNER:
+        log(f"{SCREENSAVER} is another program's for now")
+
+    # ---------- logind ----------
+    def read_inhibited(*_):
+        properties = dbus.Interface(system.get_object(LOGIND, LOGIND_PATH), PROPERTIES)
+        inhibitors.set_logind(str(properties.Get(MANAGER, "BlockInhibited")))
+
+    system.add_signal_receiver(
+        read_inhibited, "PropertiesChanged", PROPERTIES, LOGIND, LOGIND_PATH
+    )
+    system.add_signal_receiver(sleep.prepare, "PrepareForSleep", MANAGER, LOGIND, LOGIND_PATH)
+
+    lock_signal = None
+
+    # now, and again when logind restarts: the delay went with the old one
+    def ready():
+        nonlocal lock_signal
+        try:
+            sleep.hold()
+            read_inhibited()
+            manager = dbus.Interface(system.get_object(LOGIND, LOGIND_PATH), MANAGER)
+            path = manager.GetSession("auto")
+        except dbus.DBusException as e:
+            log(f"logind didn't answer, trying again: {e}")
+            GLib.timeout_add_seconds(2, ready)
+            return False
+        if lock_signal:
+            lock_signal.remove()
+        lock_signal = system.add_signal_receiver(
+            lambda: reap(start([LOCK])), "Lock", SESSION, LOGIND, path
+        )
+        log(f"guarding {path}")
+        return False
+
+    system.watch_name_owner(LOGIND, lambda owner: owner and ready())
+
+    GLib.MainLoop().run()
+
+
+if __name__ == "__main__":
+    main()
