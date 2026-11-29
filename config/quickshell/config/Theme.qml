@@ -37,12 +37,7 @@ Singleton {
         } catch (e) {}
         return cache.theme;
     }
-    readonly property var theme: parse(currentFile.text()) ?? {
-        font: {},
-        radius: {},
-        opacity: {},
-        colors: {}
-    }
+    readonly property var theme: ThemeDefaults.fill(parse(currentFile.text()))
     readonly property var colors: theme.colors
     readonly property bool dark: theme.dark ?? true
     readonly property string paletteName: theme.palette ?? ""

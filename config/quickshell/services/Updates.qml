@@ -59,8 +59,9 @@ Singleton {
     PolledProcess {
         id: proc
         // checkupdates' status is the one that counts (2 = nothing to update, which is fine); the AUR part
-        // comes after a marker line, and an AUR query that fails just leaves it empty
-        command: ["sh", "-c", 'checkupdates; status=$?; echo "@@aur"; yay -Qua 2>/dev/null; exit $status']
+        // comes after a marker line, and an AUR query that fails just leaves it empty. Either is given up when the
+        // network doesn't answer: one that never ended would be the last check
+        command: ["sh", "-c", 'timeout 120 checkupdates; status=$?; echo "@@aur"; timeout 60 yay -Qua 2>/dev/null; exit $status']
         running: true                               // check once at startup
         interval: 30 * 60 * 1000                    // then every 30 minutes
 

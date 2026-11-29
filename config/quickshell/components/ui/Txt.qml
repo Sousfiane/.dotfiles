@@ -2,6 +2,7 @@ import QtQuick
 import qs.config
 
 // Text in the theme's font, in one of the shared styles: title, heading, body, row, dim, small.
+// Plain: most of it comes from elsewhere (titles, names, messages), and read as HTML an <img> in it would be fetched.
 Text {
     // title | heading | body | row | dim | small
     property string variant: "body"
@@ -40,6 +41,7 @@ Text {
         })
     readonly property var spec: specs[variant] ?? specs.body
 
+    textFormat: Text.PlainText
     color: spec.color
     font.family: Theme.font
     font.pixelSize: spec.size

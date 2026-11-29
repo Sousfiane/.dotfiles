@@ -133,7 +133,14 @@ Singleton {
     // the previews of entries no longer in the history go, here and on disk
     function prune(ids) {
         const live = new Set(ids);
-        const kept = map => Object.fromEntries(Object.entries(map).filter(([id]) => live.has(id)));
+        // (no Object.fromEntries in QML)
+        const kept = map => {
+            const out = {};
+            for (const id in map)
+                if (live.has(id))
+                    out[id] = map[id];
+            return out;
+        };
         requested = kept(requested);
         thumbs = kept(thumbs);
         Quickshell.execDetached([thumbScript, "prune", cacheDir, ...ids]);

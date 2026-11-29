@@ -36,7 +36,7 @@ map(
 	[[:%s/\<<C-r><C-w>\>/<C-r><C-w>/gI<Left><Left><Left>]],
 	{ desc = "Search and replace word under cursor" }
 )
-map("n", "<leader>x", "<cmd>!chmod +x %<CR>", { silent = true, desc = "Make current file executable" })
+map("n", "<leader>x", "<cmd>!chmod +x %:S<CR>", { silent = true, desc = "Make current file executable" })
 
 -- ---------- diagnostics: <leader>e, as <leader>d is the delete above (]d and [d do the same as en/ep) ----------
 

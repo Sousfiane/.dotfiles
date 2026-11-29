@@ -345,15 +345,15 @@ done; echo none`]
     // local disks, and network ones that answer within 3 s (a NAS that is down must not hang this)
     Process {
         id: df
-        command: ["timeout", "3", "df", "-B1", "--output=target,size,used", "-x", "tmpfs", "-x", "devtmpfs", "-x", "efivarfs", "-x", "overlay", "-x", "squashfs"]
+        command: ["timeout", "3", "df", "-B1", "--output=size,used,target", "-x", "tmpfs", "-x", "devtmpfs", "-x", "efivarfs", "-x", "overlay", "-x", "squashfs"]
         environment: ({
                 LC_ALL: "C"
             })
         stdout: StdioCollector {
             onStreamFinished: root.disks = text.trim().split("\n").slice(1).map(l => {
-                    const f = l.trim().split(/\s+/);
+                    const f = l.trim().match(/^(\d+)\s+(\d+)\s+(.*)$/) ?? [];      // the mount last: it may hold spaces
                     return {
-                        mount: f[0],
+                        mount: f[3],
                         size: Number(f[1]),
                         used: Number(f[2])
                     };

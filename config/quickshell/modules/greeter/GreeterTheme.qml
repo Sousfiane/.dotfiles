@@ -1,6 +1,7 @@
 import Quickshell
 import Quickshell.Io
 import QtQuick
+import qs.config
 
 // The greeter's theme, as config/Theme.qml reads it but from `home` (the user's, the greeter runs as another
 // user) and once: nothing is watched, created or applied. The merged theme (~/.local/state/theme/current.json:
@@ -11,14 +12,6 @@ Scope {
 
     required property string home
 
-    function parse(file) {
-        try {
-            return JSON.parse(file.text());
-        } catch (e) {
-            return {};
-        }
-    }
-
     FileView {
         id: currentFile
         path: root.home + "/.local/state/theme/current.json"
@@ -26,32 +19,21 @@ Scope {
         printErrors: false
     }
 
-    readonly property var settings: parse(currentFile)
-    readonly property var fonts: settings.font ?? {}
+    // what's missing from it, or all of it: ThemeDefaults
+    readonly property var settings: {
+        try {
+            return ThemeDefaults.fill(JSON.parse(currentFile.text()));
+        } catch (e) {
+            return ThemeDefaults.fill(null);
+        }
+    }
 
-    // Rosé Pine Moon, for a missing or broken palette
-    readonly property var colors: Object.assign({
-        base: "#232136",
-        surface: "#2a273f",
-        overlay: "#393552",
-        muted: "#6e6a86",
-        subtle: "#908caa",
-        text: "#e0def4",
-        love: "#eb6f92",
-        gold: "#f6c177",
-        rose: "#ea9a97",
-        pine: "#3e8fb0",
-        foam: "#9ccfd8",
-        iris: "#c4a7e7",
-        highlightLow: "#2a283e",
-        highlightMed: "#44415a",
-        highlightHigh: "#56526e"
-    }, settings.colors ?? {})
-    readonly property string font: fonts.ui ?? "JetBrainsMono Nerd Font"
-    readonly property int fontSize: fonts.uiPixelSize ?? 13
-    readonly property int radius: settings.radius?.large ?? 6
-    readonly property real panelAlpha: settings.opacity?.panel ?? 0.95
-    readonly property real controlAlpha: settings.opacity?.control ?? 0.75
+    readonly property var colors: settings.colors
+    readonly property string font: settings.font.ui
+    readonly property int fontSize: settings.font.uiPixelSize
+    readonly property int radius: settings.radius.large
+    readonly property real panelAlpha: settings.opacity.panel
+    readonly property real controlAlpha: settings.opacity.control
 
     // the shell's current wallpaper: its state file (services/Wallpapers.qml), the newest if there are several
     property string wallpaper: ""
@@ -62,7 +44,7 @@ Scope {
             onStreamFinished: {
                 const path = text.trim();
                 if (path !== "")
-                    root.wallpaper = "file://" + path;
+                    root.wallpaper = Icons.fileUrl(path);
             }
         }
     }

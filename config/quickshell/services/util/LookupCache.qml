@@ -10,7 +10,7 @@ QtObject {
     property int limit: 256
 
     readonly property var state: ({
-            map: {},
+            map: Object.create(null),       // not {}: "constructor" is in that one
             size: 0
         })
 
@@ -33,7 +33,7 @@ QtObject {
     }
 
     function clear() {
-        state.map = {};
+        state.map = Object.create(null);
         state.size = 0;
     }
 }

@@ -69,7 +69,9 @@ RowLayout {
             Layout.fillWidth: true
             visible: root.notif.body !== ""
             variant: "row"
-            text: root.notif.body
+            textFormat: Text.StyledText
+            linkColor: Theme.accent
+            text: root.notif.styledBody
             wrapMode: Text.Wrap
             maximumLineCount: root.bodyLines > 0 ? root.bodyLines : 2147483647
             elide: root.bodyLines > 0 ? Text.ElideRight : Text.ElideNone

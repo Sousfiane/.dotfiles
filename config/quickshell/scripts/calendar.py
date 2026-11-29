@@ -13,7 +13,9 @@ with local ISO times, or {"error": "..."} and exits 1.
 """
 
 import base64
+import http.client
 import json
+import re
 import subprocess
 import sys
 import urllib.error
@@ -76,8 +78,10 @@ def request(method, url, auth, body, depth):
             return ET.fromstring(r.read())
     except urllib.error.HTTPError as e:
         fail("wrong user or app password" if e.code == 401 else f"HTTP {e.code}")
-    except (urllib.error.URLError, TimeoutError) as e:
+    except (OSError, http.client.HTTPException) as e:      # URLError, a timeout, a connection dropped midway
         fail(f"cannot reach the server ({getattr(e, 'reason', e)})")
+    except ET.ParseError:                                  # a page: a Wi-Fi's sign-in, a proxy's error
+        fail("the server's answer isn't a calendar's")
 
 
 def calendars(base, user, auth):
@@ -95,6 +99,8 @@ def calendars(base, user, auth):
         if comps and "VEVENT" not in comps:
             continue                    # task-only lists
         href = resp.findtext("d:href", namespaces=NS)
+        if not href:
+            continue
         color = (prop.findtext("a:calendar-color", namespaces=NS) or "").strip()
         out.append({
             "url": urllib.parse.urljoin(base, href),
@@ -183,8 +189,12 @@ def events(ics, cal):
             continue
         if depth:
             continue
-        name, _, value = line.partition(":")
-        key, *rest = name.split(";")
+        # NAME;PARAM=value;PARAM="quoted, it may hold : and ;":value
+        m = re.match(r'((?:[^":]|"[^"]*")*):(.*)', line)
+        if not m:
+            continue
+        head, value = m.groups()
+        key, *rest = re.findall(r'(?:[^";]|"[^"]*")+', head) or [""]
         params = dict(p.split("=", 1) for p in rest if "=" in p)
         params = {k.upper(): v.strip('"') for k, v in params.items()}
         ev[key.upper()] = (params, value)
@@ -193,17 +203,20 @@ def events(ics, cal):
     for ev in out:
         if "DTSTART" not in ev or ev.get("STATUS", ({}, ""))[1].upper() == "CANCELLED":
             continue
-        start, all_day = parse_dt(*ev["DTSTART"])
-        if "DTEND" in ev:
-            end, _ = parse_dt(*ev["DTEND"])
-        elif "DURATION" in ev:
-            end = start + parse_duration(ev["DURATION"][1])
-        else:
-            end = start + timedelta(days=1) if all_day else start
-        if all_day:
-            s, e = start.isoformat(), end.isoformat()
-        else:
-            s, e = start.astimezone().isoformat(), end.astimezone().isoformat()
+        try:
+            start, all_day = parse_dt(*ev["DTSTART"])
+            if "DTEND" in ev:
+                end, _ = parse_dt(*ev["DTEND"])
+            elif "DURATION" in ev:
+                end = start + parse_duration(ev["DURATION"][1])
+            else:
+                end = start + timedelta(days=1) if all_day else start
+            if all_day:
+                s, e = start.isoformat(), end.isoformat()
+            else:
+                s, e = start.astimezone().isoformat(), end.astimezone().isoformat()
+        except (ValueError, TypeError, AttributeError, OverflowError):
+            continue                    # dates that make no sense: this event only
         result.append({
             "calendar": cal["name"],
             "color": cal["color"],

@@ -11,7 +11,8 @@
 #
 # The file is written only when it changes, in one step (a new file renamed over the old), so an app
 # watching it never sees half a file or a change that isn't one. When a file doesn't parse (a typo while
-# editing), the last good current.json stays and this fails (exit 1). Exit 3: nothing changed.
+# editing), or the result lacks what the apps can't do without (an empty palette, a colour left out), the last good
+# current.json stays and this fails (exit 1). Exit 3: nothing changed.
 
 set -euo pipefail
 
@@ -22,16 +23,35 @@ mkdir -p "$THEME_STATE"
 [[ -s $THEME_STATE/palette ]] || jq -r '.palette // "rose-pine"' "$THEME_DIR/theme.json" >"$THEME_STATE/palette"
 [[ -s $THEME_STATE/fonts.json ]] || echo '{}' >"$THEME_STATE/fonts.json"
 
-# the fonts picked; a file that doesn't parse is ignored
+# the fonts picked; a file that doesn't parse is ignored, as is (below) a value that isn't of theme.json's type
 fonts=$(jq -ce 'select(type == "object")' "$THEME_STATE/fonts.json" 2>/dev/null) || fonts='{}'
 
 name=$(theme_palette_name)
 merged=$(jq -s --arg name "$name" --argjson fonts "$fonts" '.[0] as $t | .[1] as $p
-    | ($t | .font += $fonts) + $p + {palette: $name}' \
+    | ($t.font // {}) as $own
+    | ($t | .font = $own + ($fonts | with_entries(select((.value | type) == ($own[.key] | type)))))
+      + $p + {palette: $name}' \
     "$THEME_DIR/theme.json" "$THEME_DIR/palettes/$name.json") || {
     echo "merge.sh: theme.json or palettes/$name.json doesn't parse: current.json left as it was" >&2
     exit 1
 }
+
+missing=$(jq -r '. as $t
+    | def want($path; ok): if try ($t | getpath($path) | ok) catch false then empty else $path | join(".") end;
+    [ (("base", "surface", "overlay", "muted", "subtle", "text", "love", "gold", "rose", "pine", "foam", "iris",
+        "highlightLow", "highlightMed", "highlightHigh") as $c | want(["colors", $c]; test("^#[0-9a-fA-F]{6}$"))),
+      (("ui", "mono") as $f | want(["font", $f]; type == "string" and . != "")),
+      (("uiPixelSize", "monoPointSize", "appPointSize") as $f | want(["font", $f]; type == "number")),
+      (("small", "medium", "large") as $r | want(["radius", $r]; type == "number")),
+      (("panel", "control", "terminal") as $o | want(["opacity", $o]; type == "number")),
+      (("black", "red", "green", "yellow", "blue", "magenta", "cyan", "white") as $c
+        | ($c, "bright" + ($c[:1] | ascii_upcase) + $c[1:]) as $n
+        | want(["terminal", $n]; . as $v | $t.colors | has($v))) ]
+    | join(", ")' <<<"$merged") || missing="everything"
+if [[ -n $missing ]]; then
+    echo "merge.sh: theme.json with palettes/$name.json lacks, or has wrong: $missing: current.json left as it was" >&2
+    exit 1
+fi
 
 lua="$THEME_STATE/current.lua"
 changed=true

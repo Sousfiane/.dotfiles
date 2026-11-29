@@ -26,6 +26,7 @@ Rectangle {
         horizontalAlignment: Text.AlignHCenter
         elide: Text.ElideRight
         text: root.target?.title ?? ""
+        textFormat: Text.PlainText
         color: Theme.text
         font.family: Theme.fonts.mono
         font.pixelSize: 12             // hyprbars bar_text_size is in pixels

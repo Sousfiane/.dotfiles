@@ -23,7 +23,13 @@ for _, name in ipairs({
 	"format",
 	"sidekick",
 }) do
-	require("plugins." .. name)
+	-- one that fails (no network to install it, a broken update) doesn't take the rest with it
+	local ok, err = pcall(require, "plugins." .. name)
+	if not ok then
+		vim.schedule(function()
+			vim.notify("plugins/" .. name .. ".lua: " .. err, vim.log.levels.ERROR)
+		end)
+	end
 end
 
 -- every keymap, last: the plugins it maps are set up by now

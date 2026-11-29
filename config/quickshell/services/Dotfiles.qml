@@ -104,7 +104,8 @@ Singleton {
         id: statusProc
         interval: 60 * 1000
 
-        command: ["bash", "-c", "set -o pipefail; git -C \"$0\" status --porcelain=v1 -z -b --untracked-files=all | tr '\\0' '\\n'", root.repoPath]
+        // no optional locks: a check every minute mustn't get in the way of a git command in a terminal
+        command: ["bash", "-c", "set -o pipefail; git --no-optional-locks -C \"$0\" status --porcelain=v1 -z -b --untracked-files=all | tr '\\0' '\\n'", root.repoPath]
         running: true
 
         stdout: StdioCollector {
@@ -173,12 +174,16 @@ Singleton {
         job.environment = Object.assign({
             GIT_TERMINAL_PROMPT: "0",
             GIT_EDITOR: "true",
+            GIT_LITERAL_PATHSPECS: "1",     // a file named "a[b]" or "*" is that file, not a pattern
             SSH_ASKPASS_REQUIRE: job.current.pass ? "force" : "never"
         }, job.current.pass ? {
             SSH_ASKPASS: root.askpass,
             QS_SSH_PASS: job.current.pass
         } : {});
-        job.command = ["sh", "-c", "git -C \"$0\" \"$@\" 2>&1; printf '\\n%s' \"$?\"", root.repoPath, ...job.current.args];
+        // the remote ones are given up after a while (0: never), as everything else waits for them: a network that's
+        // gone can keep one for minutes
+        const limit = !job.current.remote ? 0 : job.current.quiet ? 20 : 180;
+        job.command = ["sh", "-c", "limit=$1; shift; timeout \"$limit\" git -C \"$0\" \"$@\" 2>&1; printf '\\n%s' \"$?\"", root.repoPath, String(limit), ...job.current.args];
         job.running = true;
     }
 
@@ -204,7 +209,7 @@ Singleton {
             }
         } else if (!ok) {
             // git puts the reason last ("fatal: ...", "error: ..."), after hints
-            const reason = said.filter(l => /^(fatal|error):/.test(l)).pop() ?? said.pop() ?? "exit code " + code;
+            const reason = code === 124 && j.remote ? "no answer, given up" : said.filter(l => /^(fatal|error):/.test(l)).pop() ?? said.pop() ?? "exit code " + code;
             message = (j.label !== "" ? j.label + " failed: " : "") + reason.replace(/^(fatal|error):\s*/, "");
             messageError = true;
         } else if (!j.quiet && j.label !== "") {
@@ -338,7 +343,7 @@ Singleton {
         else
             args = ["diff", "--no-color", "--no-ext-diff", "HEAD", "--", f.path];
         // one diff at a time: a newer request waits for the running one, whose output is then dropped
-        diffProc.pending = ["git", "-C", root.repoPath, ...args];
+        diffProc.pending = ["git", "--literal-pathspecs", "-C", root.repoPath, ...args];
         if (!diffProc.running)
             diffProc.start();
     }

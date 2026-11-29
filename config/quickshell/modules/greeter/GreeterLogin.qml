@@ -45,6 +45,8 @@ Scope {
 
     function fail(text) {
         busy = false;
+        leaving = false;                    // the session didn't start: the field comes back
+        launchAfterFade.stop();
         password = "";
         message = text;
         failed();

@@ -44,6 +44,20 @@ QtObject {
 
     readonly property string iconSource: appIcon === "" ? "" : Icons.source(appIcon, true)
 
+    // the body as Text.StyledText: the markup notifications may use (b, i, u, links) is kept, images go (one would be
+    // fetched from wherever it says), and anything else shows as it was written
+    readonly property string styledBody: {
+        const char = (all, code) => {
+            const n = /^x/i.test(code) ? parseInt(code.slice(1), 16) : parseInt(code);
+            return n > 0 && n <= 0x10ffff ? String.fromCodePoint(n) : all;
+        };
+        return body.replace(/&#(x[0-9a-f]+|\d+);/gi, char).replace(/&apos;/g, "'")
+            .replace(/<img\b[^>]*>/gi, "")
+            .replace(/&(?!(?:amp|lt|gt|quot|nbsp);)/g, "&amp;")
+            .replace(/<(?!\/?[biu]>|br ?\/?>|a href="[^"<>]*">|\/a>)/gi, "&lt;")
+            .replace(/\r?\n/g, "<br>");
+    }
+
     readonly property string timeText: {
         const d = new Date(time);
         const today = new Date().toDateString() === d.toDateString();
