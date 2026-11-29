@@ -10,20 +10,19 @@ theme_load
 
 if command -v gsettings >/dev/null; then
     GNOME=org.gnome.desktop.interface
-    gsettings set $GNOME gtk-theme "$(jq -r '.gtk' "$file")"
+    gsettings set $GNOME gtk-theme "$(jq -r '.gtk' "$file")" || status=1
     # each palette says which: the rose-pine GTK themes look wrong with prefer-dark, since libadwaita apps
     # then add their own dark style on top of the theme's colours
-    gsettings set $GNOME color-scheme "$(jq -r '.gtkColorScheme // "default"' "$file")"
-    gsettings set $GNOME font-name "$(jq -r '.font | "\(.app // .ui) \(.appPointSize)"' "$file")"
-    gsettings set $GNOME icon-theme "$(jq -r '.icons' "$file")"
+    gsettings set $GNOME color-scheme "$(jq -r '.gtkColorScheme // "default"' "$file")" || status=1
+    gsettings set $GNOME font-name "$(jq -r '.font | "\(.app // .ui) \(.appPointSize)"' "$file")" || status=1
+    gsettings set $GNOME icon-theme "$(jq -r '.icons' "$file")" || status=1
 fi
 
 # GTK 4 apps (Nautilus) ignore the theme setting: they read gtk-4.0/gtk.css, a link to the theme's own
 css="/usr/share/themes/$(jq -r '.gtk' "$file")/gtk-4.0/gtk.css"
 link="$HOME/.config/gtk-4.0/gtk.css"
 if [[ -f $css && ( -L $link || ! -e $link ) && $(readlink "$link") != "$css" ]]; then
-    mkdir -p "$(dirname "$link")"
-    ln -sfn "$css" "$link"
+    mkdir -p "$(dirname "$link")" && ln -sfn "$css" "$link" || status=1
 fi
 
-exit 0
+exit $status

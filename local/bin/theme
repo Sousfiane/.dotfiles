@@ -129,7 +129,7 @@ fi
 saved=$(head -n 1 "$state" 2>/dev/null | tr -d '[:space:]' || true)
 if [[ $wanted == "$current" && $saved == "$wanted" ]]; then
     echo "already $wanted"
-    exit 0
+    exec "$dir/apply.sh"        # nothing to do, unless an app missed it
 fi
 
 title=$(jq -er '.name' "$dir/palettes/$wanted.json" 2>/dev/null) || {

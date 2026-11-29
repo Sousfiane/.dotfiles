@@ -7,7 +7,8 @@
 #   theme.sh <commit>   against that one (HEAD~3, main...)
 #
 # Also fails, whatever the commit, when a script fails, or leaves a {{name}} or a null in a file, or when merge.sh
-# takes a palette or a theme.json that lacks something, or touches the last good theme then.
+# takes a palette or a theme.json that lacks something, or touches the last good theme then, or when apply.sh
+# doesn't try a failed app again, or waits for one that hangs.
 #
 # The scripts see nothing of the session (no environment, no D-Bus, no Hyprland), and the programs they would
 # reload, restart or ask are stand-ins that only note the call, so the calls are compared too.
@@ -31,6 +32,7 @@ exit 1
 EOF
     chmod +x "$work/bin/$program"
 done
+sed -i 's/^exit 1$/exit 0/' "$work/bin/gsettings"        # no "not running" for it: a 1 is a failure
 
 git -C "$repo" archive "$ref" config/theme >"$work/before.tar" || exit 1
 tar -xf "$work/before.tar" -C "$work/before"
@@ -117,5 +119,40 @@ broken "a palette with a colour missing" palettes/rose-pine.json 'del(.colors.ir
 broken "a colour that isn't one" palettes/rose-pine.json '.colors.iris = "purple"' || status=1
 broken "an empty theme.json" theme.json empty || status=1
 broken "a terminal colour the palette lacks" theme.json '.terminal.red = "nope"' || status=1
+broken "a palette without a GTK theme" palettes/rose-pine.json 'del(.gtk)' || status=1
+broken "a palette without a name" palettes/rose-pine.json 'del(.name)' || status=1
+broken "a palette neither dark nor light" palettes/rose-pine.json 'del(.dark)' || status=1
+broken "a theme.json without icons" theme.json 'del(.icons)' || status=1
+
+# apply.sh: every app once per theme, one that failed or hung again the next time, and the failure told
+applying() {
+    local theme="$home/.config/theme" code
+    rm -rf "$home"
+    mkdir -p "$home/.config"
+    cp -a "$work/now/config/theme" "$theme"
+    rm "$theme"/apps/*.sh
+    printf '#!/bin/sh\necho x >>"$HOME/runs"\n. "$HOME/app"\n' >"$theme/apps/app.sh"
+    chmod +x "$theme/apps/app.sh"
+
+    # what the app does, what apply.sh must exit with, how often the app has run by then
+    step() {
+        echo "$2" >"$home/app"
+        sandboxed THEME_TIMEOUT=1 timeout 10 "$theme/apply.sh" "${5:-}" >/dev/null 2>&1
+        code=$?
+        [[ $code -eq $3 && $(wc -l <"$home/runs") -eq $4 ]] && return
+        echo "apply.sh, $1: exit $code, $(wc -l <"$home/runs") runs"
+        return 1
+    }
+    step "an app that fails" "exit 1" 1 1 || return
+    grep -q '^notify-send .*app' "$home/calls" || { echo "apply.sh doesn't tell of a failure"; return 1; }
+    step "an app that hangs" "sleep 30" 1 2 || return
+    step "tried again" "exit 0" 0 3 || return
+    step "nothing changed" "exit 0" 0 3 || return
+    step "forced" "exit 1" 1 4 --force || return
+    step "tried again after being forced" "exit 0" 0 5 || return
+    echo rose-pine-moon >"$home/.local/state/theme/palette"
+    step "another palette" "exit 0" 0 6
+}
+applying || status=1
 
 exit $status

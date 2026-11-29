@@ -4,4 +4,3 @@
 if tmux info &>/dev/null; then
     tmux source-file "$HOME/.config/tmux/tmux.conf"
 fi
-exit 0

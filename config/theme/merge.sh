@@ -40,6 +40,8 @@ missing=$(jq -r '. as $t
     | def want($path; ok): if try ($t | getpath($path) | ok) catch false then empty else $path | join(".") end;
     [ (("base", "surface", "overlay", "muted", "subtle", "text", "love", "gold", "rose", "pine", "foam", "iris",
         "highlightLow", "highlightMed", "highlightHigh") as $c | want(["colors", $c]; test("^#[0-9a-fA-F]{6}$"))),
+      (("name", "gtk", "icons") as $k | want([$k]; type == "string" and . != "")),
+      want(["dark"]; type == "boolean"),
       (("ui", "mono") as $f | want(["font", $f]; type == "string" and . != "")),
       (("uiPixelSize", "monoPointSize", "appPointSize") as $f | want(["font", $f]; type == "number")),
       (("small", "medium", "large") as $r | want(["radius", $r]; type == "number")),
