@@ -8,8 +8,25 @@ local IIYAMA = "desc:iiyama Corporation PL2488H 0"
 -- Hyprland, as in Hyprland's own default config
 hl.monitor({ output = "", mode = "preferred", position = "auto", scale = "auto" })
 
-hl.monitor({ output = ASUS, mode = "1920x1080@165", position = "1920x0", scale = 1 })
-hl.monitor({ output = IIYAMA, mode = "1920x1080@60", position = "3840x0", scale = 1 })
+-- the others, left to right, with what the displays panel changed on top (actions/displays.lua)
+local displays = require("actions.displays")
+local tv = require("actions.tv")
 
--- the TV, on or off, left of the ASUS: its room (0 to 1920) is kept either way
-require("actions.tv").apply()
+-- Its preferred mode, 4K at 60 Hz: at 120 Hz its picture goes black at times (the HDMI 2.1 link, likely its cable).
+-- 120 Hz, when it's offered, can be tried from the panel; the list is the one read as the TV connected, never read
+-- again while it stays connected (aquamarine issue 412): plugging it in again gets a missing mode. At scale 2 it takes
+-- the room of a 1080p screen, kept for it while it's off.
+displays.define({
+	output = tv.output,
+	mode = "preferred",
+	scale = 2,
+	room = 1920,
+	off = function()
+		return not tv.on()
+	end,
+	toggle = tv.toggle,
+})
+displays.define({ output = ASUS, mode = "1920x1080@165", scale = 1 })
+displays.define({ output = IIYAMA, mode = "1920x1080@60", scale = 1 })
+
+displays.load()

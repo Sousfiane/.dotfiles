@@ -29,6 +29,7 @@ local menus = {
 	{ key = "N", target = "notifs", description = "Menu: Notifications" },
 	{ key = "D", target = "dotfiles", description = "Menu: Dotfiles" },
 	{ key = "S", target = "screenshot", description = "Menu: Screenshot" },
+	{ key = "O", target = "displays", description = "Menu: Displays" },
 	{ key = "Escape", target = "power", description = "Menu: Power" },
 	-- SUPER + / : on the French layout / is SHIFT + :, so SHIFT is part of the bind
 	{ key = "SHIFT + slash", target = "keybinds", description = "Menu: Keybinds" },

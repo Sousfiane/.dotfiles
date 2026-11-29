@@ -1,0 +1,196 @@
+pragma Singleton
+import Quickshell
+import Quickshell.Hyprland
+import Quickshell.Io
+import QtQuick
+
+// The displays panel's data: every connected screen as Hyprland has it, on or off, and the changes made to
+// them. Hyprland's side (config/hypr/actions/displays.lua) applies and keeps those, and puts a change on trial
+// back by itself. Read when the panel opens and when a screen changes while it is open: nothing runs otherwise.
+Singleton {
+    id: root
+
+    readonly property bool open: Panels.isOpen("displays")
+
+    // [{ output, name, title, port, on, width, height, rate, scale, transform, vrr, vrrCapable, modes, changed }]
+    //   output   what Hyprland's rules name it by
+    //   modes    [{ size: "1920x1080", rates: ["165.00", ...] }], the largest first
+    //   changed  it isn't as config/hypr/config/monitors.lua has it
+    property var list: []
+    readonly property int onCount: list.filter(s => s.on).length
+
+    onOpenChanged: if (open)
+        refresh()
+    // made as the panel first opens
+    Component.onCompleted: if (open)
+        refresh()
+
+    // ---------- reading ----------
+
+    function refresh() {
+        saved.reload();
+        reader.running = false;
+        reader.running = true;
+    }
+
+    // a mode set takes a moment, and one change brings several events
+    Timer {
+        id: refreshSoon
+        interval: 450
+        onTriggered: if (root.open)
+            root.refresh()
+    }
+
+    Process {
+        id: reader
+        command: ["hyprctl", "monitors", "all", "-j"]
+        stdout: StdioCollector {
+            onStreamFinished: root.parse(text)
+        }
+    }
+
+    // the changes kept, by output (written by displays.lua, one screen a line)
+    FileView {
+        id: saved
+        path: Quickshell.env("HOME") + "/.local/state/hypr/displays"
+        blockLoading: true
+        printErrors: false
+    }
+
+    function parse(text) {
+        let raw;
+        try {
+            raw = JSON.parse(text);
+        } catch (e) {
+            return;             // killed for a newer read
+        }
+        const kept = {};
+        for (const line of saved.text().split("\n")) {
+            const [output, ...fields] = line.split("\t");
+            if (output)
+                kept[output] = Object.assign({}, ...fields.map(f => f.split("=")).map(([k, v]) => ({
+                            [k]: v
+                        })));
+        }
+        list = raw.filter(m => m.name !== "FALLBACK").map(m => {
+            // two of the same without a serial: told apart by their port
+            const alone = m.description !== "" && raw.filter(o => o.description.startsWith(m.description)).length === 1;
+            const output = alone ? "desc:" + m.description : m.name;
+            return {
+                output: output,
+                name: m.name,
+                title: m.model || m.description || m.name,
+                on: !m.disabled,
+                width: m.width,
+                height: m.height,
+                rate: m.refreshRate,
+                scale: m.scale,
+                transform: m.transform,
+                vrr: Number(kept[output]?.vrr ?? 0),
+                vrrCapable: m.hardwareDetails?.vrrCapable ?? false,
+                modes: modesOf(m),
+                changed: output in kept
+            };
+        }).sort((a, b) => a.name < b.name ? -1 : 1);
+    }
+
+    // the modes by size, without those too small for a desktop (but with the one in use)
+    function modesOf(m) {
+        const sizes = {};
+        for (const mode of m.availableModes) {
+            const [, size, rate] = mode.match(/^(\d+x\d+)@([\d.]+)Hz$/) ?? [];
+            if (size && (Number(size.split("x")[1]) >= 720 || size === `${m.width}x${m.height}`)) {
+                const rates = sizes[size] ?? (sizes[size] = []);
+                if (!rates.includes(rate))
+                    rates.push(rate);
+            }
+        }
+        const area = s => s.split("x").reduce((a, b) => a * b, 1);
+        return Object.keys(sizes).sort((a, b) => area(b) - area(a)).map(size => ({
+                    size: size,
+                    rates: sizes[size].sort((a, b) => b - a)
+                }));
+    }
+
+    // the scales that keep whole pixels at `size` (Hyprland refuses the others), and a usable room
+    function scalesFor(size) {
+        const [w, h] = (size ?? "0x0").split("x").map(Number);
+        return [1, 1.25, 4 / 3, 1.5, 1.6, 5 / 3, 2, 2.5, 3].filter(s => {
+            const whole = n => Math.abs(n / s - Math.round(n / s)) < 0.001;
+            return whole(w) && whole(h) && (s === 1 || w / s >= 960);
+        });
+    }
+
+    // ---------- changing ----------
+
+    function run(call) {
+        Quickshell.execDetached(["hyprctl", "eval", `require("actions.displays").${call}`]);
+    }
+
+    // `s`: an entry of list. changes: { mode, scale, transform, vrr }, any of them
+    function set(s, changes) {
+        const fields = Object.entries(changes).map(([k, v]) => `${k} = ${JSON.stringify(v)}`);
+        run(`set(${JSON.stringify(s.output)}, { ${fields.join(", ")} })`);
+    }
+    function reset(s) {
+        run(`reset(${JSON.stringify(s.output)})`);
+    }
+    function power(s, on) {
+        if (on || onCount > 1)
+            run(`power(${JSON.stringify(s.output)}, ${on})`);
+    }
+    function keep() {
+        run("keep()");
+    }
+    function revert() {
+        run("revert()");
+    }
+
+    // ---------- on trial ----------
+
+    // seconds until Hyprland puts the change back, 0 when nothing is on trial
+    property int remaining: 0
+
+    Timer {
+        interval: 1000
+        repeat: true
+        running: root.remaining > 0
+        onTriggered: root.remaining--
+    }
+
+    Connections {
+        target: Hyprland
+
+        function onRawEvent(event) {
+            switch (event.name) {
+            case "custom":
+                if (event.data.startsWith("displays,trial,"))
+                    root.remaining = Number(event.data.split(",")[2]);
+                else if (event.data === "displays,done")
+                    root.remaining = 0;
+                else
+                    return;
+                break;
+            case "configreloaded":      // ends a trial
+                root.remaining = 0;
+                break;
+            case "monitoradded":
+            case "monitorremoved":
+                // the panel's own screen turned off, and the panel with it: the question is asked on another
+                if (root.remaining > 0)
+                    askAgain.restart();
+                break;
+            default:
+                return;
+            }
+            refreshSoon.restart();
+        }
+    }
+
+    Timer {
+        id: askAgain
+        interval: 700
+        onTriggered: if (root.remaining > 0 && !root.open)
+            Panels.show("displays")
+    }
+}

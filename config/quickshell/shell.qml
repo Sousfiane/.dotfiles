@@ -4,6 +4,7 @@ import qs.modules.bar
 import qs.modules.osd
 import qs.modules.notifications
 import qs.modules.mixer
+import qs.modules.displays
 import qs.modules.bluetooth
 import qs.modules.power
 import qs.modules.updates
@@ -35,6 +36,7 @@ ShellRoot {
     NotifPopups {}
     NotifPanel {}
     MixerPanel {}
+    DisplaysPanel {}
     BtPanel {}
     PowerPanel {}
     UpdatesPanel {}

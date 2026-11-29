@@ -44,7 +44,8 @@ Scope {
     // which edge it hangs from, so the bar item above it can light up; a shared one also tells the shared
     // window it exists
     function register() {
-        if (root.compact)
+        // (not before it has its name: "" is what Panels.current is when nothing is open)
+        if (root.compact || root.name === "")
             return;
         Panels.setEdge(root.name, edge);
         Panels.setPanel(root.name, root.shared ? root : null);
