@@ -22,19 +22,19 @@ Singleton {
         const ws = monitor?.activeWorkspace?.id;
         if (ws === undefined)
             return [];
-        const active = Hyprland.activeToplevel?.address ?? "";
+        const active = Hyprland.activeToplevel ? Windows.address(Hyprland.activeToplevel) : "";
         const byX = {};
         for (const t of Hyprland.toplevels.values) {
             const o = t.lastIpcObject;
             if (!o || o.workspace?.id !== ws || o.floating || o.hidden || !o.mapped || !o.at || !o.size)
                 continue;
-            const address = "0x" + String(t.address).replace(/^0x/, "");
+            const address = Windows.address(t);
             const win = {
                 address: address,
                 title: o.title ?? "",
                 y: o.at[1],
                 h: o.size[1],
-                focused: String(t.address).replace(/^0x/, "") === String(active).replace(/^0x/, "")
+                focused: address === active
             };
             const col = byX[o.at[0]] ?? (byX[o.at[0]] = {
                     x: o.at[0],

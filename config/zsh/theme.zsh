@@ -14,7 +14,7 @@ zmodload -F zsh/stat b:zstat
 # sets them from the current palette; leaves each as it was when it can't be worked out
 shell_theme() {
     local value palette=$HOME/.local/state/theme/current.json
-    # written first if it isn't there yet (a new machine)
+    # written first if it isn't there yet: zprofile runs this at login, before any app that reads it
     [[ -f $palette ]] || $HOME/.config/theme/merge.sh 2>/dev/null
 
     value=$(jq -r '.colors | [

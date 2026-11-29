@@ -8,7 +8,7 @@ source "$(dirname "${BASH_SOURCE[0]}")/../lib.sh"
 
 file=$(theme_current)
 
-if pgrep -x spotify >/dev/null && command -v jq >/dev/null; then
+if pgrep -x spotify >/dev/null; then
     wanted=$(jq -r '.spicetify // ""' "$file" 2>/dev/null)
     scheme=$(awk -F' *= *' '$1=="color_scheme"{print $2; exit}' "$HOME/.config/spicetify/config-xpui.ini" 2>/dev/null)
     if [[ -n $wanted && $scheme != "$wanted" ]]; then

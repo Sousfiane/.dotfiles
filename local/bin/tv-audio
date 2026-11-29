@@ -42,7 +42,7 @@ on() {
     # the output used now, to give back (kept as it was if a previous `on` never got its `off`)
     if [[ ! -s $state ]]; then
         mkdir -p "$(dirname "$state")"
-        echo "sink=$(pactl get-default-sink)" >"$state"
+        pactl get-default-sink >"$state"
     fi
 
     # the TV's audio comes up a few seconds after its picture
@@ -70,9 +70,8 @@ on() {
 
 off() {
     [[ -s $state ]] || return 0
-    local sink=""
-    # shellcheck disable=SC1090
-    source "$state"
+    local sink
+    sink=$(<"$state")
     rm -f "$state"
     [[ -n $sink ]] && pactl set-default-sink "$sink" 2>/dev/null
 }

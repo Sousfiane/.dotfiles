@@ -8,7 +8,7 @@ hl.config({
 --   move  (easeInOutQuart) A -> B, both on screen   2   = 200 ms
 --   enter (easeOutExpo)    arriving                  2   = 200 ms
 --   exit  (easeInQuart)    leaving                   1.5 = 150 ms
---   spring (easeOutBack, soft) a window arriving or moving along the strip: past the mark by a few
+--   spring (easeOutBack, soft; Hyprland's only) a window arriving or moving along the strip: past the mark by a few
 --                          percent and back, as macOS's windows settle  3 = 300 ms
 hl.curve("move", { type = "bezier", points = { { 0.77, 0 }, { 0.175, 1 } } })
 hl.curve("enter", { type = "bezier", points = { { 0.16, 1 }, { 0.3, 1 } } })

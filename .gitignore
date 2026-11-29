@@ -1,4 +1,4 @@
-# Python's bytecode cache (config/quickshell/scripts/calendar.py)
+# Python's bytecode cache
 __pycache__/
 
 # written by Quickshell for its language server: a link into /run, different on every start

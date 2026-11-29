@@ -5,22 +5,9 @@
 
 import json
 import os
-import subprocess
 
-theme_dir = os.path.expanduser("~/.config/theme")
-
-
-def read(path):
-    with open(path, encoding="utf-8") as f:
-        return json.load(f)
-
-
-# the merged theme (~/.local/state/theme/current.json, from theme.json, the fonts picked and the current
-# palette): written first by merge.sh if it isn't there yet
-current = os.path.expanduser("~/.local/state/theme/current.json")
-if not os.path.isfile(current):
-    subprocess.run([f"{theme_dir}/merge.sh"], check=False)
-theme = read(current)
+with open(os.path.expanduser("~/.local/state/theme/current.json"), encoding="utf-8") as f:
+    theme = json.load(f)
 
 c = theme["colors"]
 term = theme["terminal"]

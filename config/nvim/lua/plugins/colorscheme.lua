@@ -7,10 +7,6 @@ local current = state .. "/current.json"
 -- the plugin variant to use and its colours, or nil
 local function theme_palette()
 	local ok, palette = pcall(function()
-		-- written first if it isn't there yet (a new machine)
-		if vim.fn.filereadable(current) == 0 then
-			vim.fn.system({ vim.fn.expand("~/.config/theme/merge.sh") })
-		end
 		return vim.json.decode(table.concat(vim.fn.readfile(current), "\n"))
 	end)
 	if not ok then

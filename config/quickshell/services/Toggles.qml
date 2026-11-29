@@ -40,12 +40,8 @@ Singleton {
 
     // ---------- keep awake ----------
 
-    // A process that runs only while the toggle is on, so off costs nothing. It doesn't survive a restart of
-    // the shell.
-
-    // ---------- keep awake ----------
-
-    // an idle inhibitor lock, which hypridle respects: the screens stay on and nothing locks
+    // an idle inhibitor lock, which hypridle respects: the screens stay on and nothing locks. Held by a process
+    // that runs only while the toggle is on, and doesn't survive a restart of the shell
     property bool keepAwake: false
 
     Process {

@@ -15,7 +15,7 @@ theme_load
 # stays up to date; Discord's own theme set to Ash, as it asks). It reads its colours from the 15 Rosé Pine
 # variables, all set in one :root block: this file sets them again from the palette. :root:root wins
 # whichever of the two Vesktop loads first. Vesktop watches its themes folder, so a palette switch shows at
-# once; apply.sh makes sure this one is enabled
+# once; below makes sure this one is enabled
 discord() {
     # Vesktop names the theme from this first comment
     printf '/**\n * @name System palette\n * @description The current palette from ~/.config/theme, over rin'"'"'s Rosé Pine.\n */\n\n'
@@ -30,7 +30,7 @@ theme_write "$HOME/.config/vesktop/themes/palette.theme.css" discord || status=1
 
 vesktop="$HOME/.config/vesktop/settings/settings.json"
 rin=https://raw.githubusercontent.com/baconeko/rose-pine-discord/refs/heads/main/dist/rin-rose-pine.theme.css
-if [[ -f $vesktop ]] && command -v jq >/dev/null && ! pgrep -x vesktop >/dev/null &&
+if [[ -f $vesktop ]] && ! pgrep -x vesktop >/dev/null &&
     ! jq -e --arg rin "$rin" '(.themeLinks // [] | index($rin)) and (.enabledThemes // [] | index("palette.theme.css"))' \
         "$vesktop" >/dev/null 2>&1; then
     # shellcheck disable=SC2015    # the .tmp goes too when it's the mv that fails

@@ -22,8 +22,7 @@ Scope {
     readonly property string edge: panel?.edge ?? "center"
 
     // the monitor it appears on: it follows the focused monitor while closed, then stays put for as long as
-    // it is open
-    // it, kept by name and looked up in the live list: a screen object goes away with its monitor
+    // it is open. Kept by name and looked up in the live list: a screen object goes away with its monitor
     property string lockedName: ""
     readonly property var lockedScreen: Screens.real.find(s => s.name === lockedName) ?? null
 

@@ -51,7 +51,7 @@ sudo tee /etc/greetd/config.toml >/dev/null <<EOF
 vt = 1
 
 [default_session]
-command = "env QS_GREETER_HOME=$HOME HYPRLAND_NO_SD_TARGET=1 HYPRLAND_NO_SD_VARS=1 QT_NO_XDG_DESKTOP_PORTAL=1 start-hyprland -- -c $hypr >/dev/null 2>&1"
+command = "env QS_GREETER_HOME=$HOME QS_GREETER_USER=$USER HYPRLAND_NO_SD_TARGET=1 HYPRLAND_NO_SD_VARS=1 QT_NO_XDG_DESKTOP_PORTAL=1 start-hyprland -- -c $hypr >/dev/null 2>&1"
 user = "greeter"
 EOF
 success "greetd's config written (/etc/greetd/config.toml)"

@@ -1,7 +1,15 @@
 #!/usr/bin/env bash
-# the user's side of the system: zsh as the shell, the GTK theme
+# the user's side of the system: the apps' theme, zsh as the shell
 
 source "$(dirname "${BASH_SOURCE[0]}")/../lib.sh"
+
+# ---------- the theme ----------
+
+# the merged theme every app reads, then each app's own files (config/theme/apply.sh, also run whenever the
+# theme changes). First, since nothing may come up without it
+"$DOTFILES/config/theme/apply.sh" --force || warn "An app couldn't be themed (above): theme apply tries again"
+[[ -f $HOME/.local/state/theme/current.json ]] || fail "The theme couldn't be made"
+success "Theme set"
 
 # ---------- zsh as the login shell ----------
 
@@ -13,10 +21,3 @@ else
     chsh -s "$zsh_path"
     success "zsh is the login shell (from the next login)"
 fi
-
-# ---------- GTK theme ----------
-
-# the GTK theme (GTK 4 too), light or dark, app font and icons come from theme.json and its palette
-# (config/theme/apply.sh, also run whenever they change)
-"$DOTFILES/config/theme/apply.sh" --force
-success "GTK theme set"

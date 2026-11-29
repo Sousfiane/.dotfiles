@@ -70,16 +70,6 @@ Singleton {
         }
     }
 
-    // a new machine: no current.json yet, merge.sh writes it (and the state files), then it's read
-    Process {
-        id: merger
-
-        command: [root.themeDir + "/merge.sh"]
-        onExited: currentFile.reload()
-    }
-    Component.onCompleted: if (!currentFile.text())
-        merger.running = true
-
     // the palette, by name
     readonly property color base: colors.base
     readonly property color overlay: colors.overlay

@@ -24,7 +24,7 @@ It clones this repo to `~/.dotfiles` and runs `install/install.sh`, which goes t
 | `packages` | installs `packages/desktop.txt`, `packages/apps.txt` and the driver for each GPU found (`packages/gpu/nvidia.txt`, `amd.txt`, `intel.txt`; both on a laptop with two), removes `packages/remove.txt` (what archinstall adds that the desktop replaces) |
 | `links` | links the files where their folder says (see below) |
 | `services` | enables NetworkManager, Bluetooth and the session's user services (Quickshell, hypridle), and installs sddm when there's no login screen yet |
-| `system` | zsh as the login shell, the GTK theme |
+| `system` | the apps' theme, zsh as the login shell |
 
 **The repo must live at `~/.dotfiles`:** configs and scripts refer to it there (`$DOTFILES`, set in `home/zprofile`), and `install.sh` refuses to run from anywhere else.
 

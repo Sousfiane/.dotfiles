@@ -22,12 +22,8 @@ hl.config({
 	},
 })
 
--- the home's owner logs in
-local owner = io.popen("stat -c %U '" .. home .. "'")
-local user = owner and owner:read("*l") or ""
-if owner then
-	owner:close()
-end
+-- who logs in: greetd's config says, or it's who the home is named after
+local user = os.getenv("QS_GREETER_USER") or home:match("[^/]+$")
 
 -- The greeter, and this Hyprland exits with it, however it ended: greetd starts the session once someone logged
 -- in, or the greeter again. If it won't come up, CTRL + ALT + F2 gives a text console.

@@ -21,24 +21,6 @@ add-zsh-hook precmd shell_theme_refresh
 add-zsh-hook preexec shell_theme_refresh
 shell_theme_widgets fzf-file-widget fzf-cd-widget fzf-history-widget fzf-completion
 
-# Set the directory we want to store zinit and plugins
-ZINIT_HOME="${XDG_DATA_HOME:-${HOME}/.local/share}/zinit/zinit.git"
-
-# Download Zinit, if it's not there yet
-if [ ! -d "$ZINIT_HOME" ]; then
-    mkdir -p "$(dirname $ZINIT_HOME)"
-    git clone https://github.com/zdharma-continuum/zinit.git "$ZINIT_HOME"
-fi
-
-# Source/Load zinit
-source "${ZINIT_HOME}/zinit.zsh"
-
-# Add in zsh plugins
-zinit light zsh-users/zsh-syntax-highlighting
-zinit light zsh-users/zsh-history-substring-search
-zinit light zsh-users/zsh-autosuggestions
-zinit light zsh-users/zsh-completions
-
 setopt correct                                                  # Auto correct mistakes
 setopt extendedglob                                             # Extended globbing. Allows using regular expressions with *
 setopt nocaseglob                                               # Case insensitive globbing
@@ -93,19 +75,22 @@ autoload -U compinit colors
 compinit -d
 colors
 
-# Color man pages
-export LESS_TERMCAP_mb=$'\E[01;32m'
-export LESS_TERMCAP_md=$'\E[01;32m'
-export LESS_TERMCAP_me=$'\E[0m'
+# less: the prompt and the search matches
 export LESS_TERMCAP_se=$'\E[0m'
 export LESS_TERMCAP_so=$'\E[01;47;34m'
-export LESS_TERMCAP_ue=$'\E[0m'
-export LESS_TERMCAP_us=$'\E[01;36m'
 export LESS=-R
 
-zmodload zsh/terminfo
-bindkey "$terminfo[kcuu1]" history-substring-search-up
-bindkey "$terminfo[kcud1]" history-substring-search-down
-bindkey '^[[A' history-substring-search-up
-bindkey '^[[B' history-substring-search-down
+# the plugins, from pacman (zsh-completions too, which needs no sourcing). Syntax highlighting after everything
+# that makes widgets, the history search after it
+zsh_plugins=/usr/share/zsh/plugins
+source_if_exists $zsh_plugins/zsh-autosuggestions/zsh-autosuggestions.zsh
+source_if_exists $zsh_plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
+source_if_exists $zsh_plugins/zsh-history-substring-search/zsh-history-substring-search.zsh
 
+if (( $+functions[history-substring-search-up] )); then
+    zmodload zsh/terminfo
+    bindkey "$terminfo[kcuu1]" history-substring-search-up
+    bindkey "$terminfo[kcud1]" history-substring-search-down
+    bindkey '^[[A' history-substring-search-up
+    bindkey '^[[B' history-substring-search-down
+fi

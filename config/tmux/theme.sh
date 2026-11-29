@@ -10,11 +10,6 @@
 # shellcheck source=../theme/lib.sh
 source "$HOME/.config/theme/lib.sh"
 
-if ! command -v jq >/dev/null; then
-    tmux display-message "tmux theme: needs jq"
-    exit 0
-fi
-
 # the colours come from the merged theme (the current palette's)
 file=$(theme_current)
 
