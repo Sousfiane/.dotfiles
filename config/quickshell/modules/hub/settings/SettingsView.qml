@@ -34,9 +34,13 @@ RowLayout {
         show(all[(i + d + all.length) % all.length].id);
     }
 
+    // the keyboard to the page, or to its own search box: that one has the focus in the loader. In a moment: opening
+    // on a page, the panel takes the keyboard itself once everything is there
     function focusPage() {
-        if (pane.item && !page.ownFocus)
-            pane.item.forceActiveFocus();
+        Qt.callLater(() => {
+            if (pane?.item)
+                (page.ownFocus ? pane : pane.item).forceActiveFocus();
+        });
     }
 
     Keys.onPressed: event => {

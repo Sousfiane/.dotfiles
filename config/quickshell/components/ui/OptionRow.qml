@@ -1,15 +1,15 @@
 import QtQuick
 import QtQuick.Layouts
 import qs.config
-import qs.components.ui
 
-// One setting in the displays panel: its name and its choices as pills, the chosen one filled.
+// One setting: its name and its choices as pills, the chosen one filled (the displays panel, the settings' pages).
 SelectableCard {
     id: root
 
     property string label: ""
     property var options: []        // [{ label, value }]
     property var value
+    property int labelWidth: 94
 
     signal picked(var value)
 
@@ -34,7 +34,7 @@ SelectableCard {
         id: pills
         anchors {
             left: parent.left
-            leftMargin: 104
+            leftMargin: root.labelWidth + 10
             right: parent.right
             rightMargin: 10
             top: parent.top

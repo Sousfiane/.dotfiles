@@ -38,7 +38,7 @@ Variants {
             readonly property string name: loader.modelData?.name ?? ""
             readonly property var monitor: Screens.monitorOf(loader.modelData)
             readonly property var viewport: Strip.viewport(monitor)
-            readonly property bool keyed: Overview.open && Overview.screenName === name
+            readonly property bool keyed: Overview.open && Overview.screenName === name && Overview.placing === ""
 
             screen: loader.modelData
             anchors {
@@ -171,24 +171,26 @@ Variants {
                 }
                 spacing: gap
 
-                // the row under (x, y): { id, on }, or null
+                // what's under (x, y): { id (the row's workspace), on, where }, or null
                 function dropAt(x, y) {
+                    // a workspace: this monitor takes it, wherever
+                    if (Overview.dragWs >= 0)
+                        return {
+                            id: Overview.dragWs
+                        };
                     for (let i = 0; i < repeater.count; i++) {
                         const row = repeater.itemAt(i);
                         const p = row.mapFromItem(null, x, y);
                         if (p.y >= -gap / 2 && p.y < row.height + gap / 2) {
-                            const on = row.windowAt(p.x, p.y);
-                            const own = Overview.drag.lastIpcObject.workspace.id === row.workspace.id;
-                            return {
-                                id: row.workspace.id,
-                                on: own && on !== Overview.drag && on && !on.lastIpcObject.floating && !Overview.drag.lastIpcObject.floating ? on : null
-                            };
+                            const place = row.placeAt(p.x, p.y);
+                            return Object.assign({
+                                id: row.workspace.id
+                            }, place && place.on !== Overview.drag ? place : {});
                         }
                     }
                     const p = add.mapFromItem(null, x, y);
                     return p.y >= -gap / 2 && p.y < add.height + gap ? {
-                        id: Overview.newId,
-                        on: null
+                        id: Overview.newId
                     } : null;
                 }
 
@@ -210,7 +212,7 @@ Variants {
                         shown: win.monitor?.activeWorkspace?.id === modelData.id
                         at: Qt.point(rows.x + x, rows.y + y)
                         // the chosen window's title hangs over the next row
-                        z: windows.some(t => Windows.address(t) === Overview.selected) ? 2 : shown ? 1 : 0
+                        z: windows.some(t => Windows.address(t) === Overview.selected) || windows.includes(Overview.dropOn) ? 2 : shown ? 1 : 0
                         opacity: shown ? 1 : win.progress
                     }
                 }
@@ -248,22 +250,34 @@ Variants {
                 }
             }
 
-            // ---------- a window dragged ----------
+            // ---------- a window or a workspace dragged ----------
 
-            readonly property bool dragHere: Overview.drag !== null && Overview.dragX >= screen.x && Overview.dragX < screen.x + width && Overview.dragY >= screen.y && Overview.dragY < screen.y + height
+            readonly property bool dragHere: Overview.dragging && Overview.dragX >= screen.x && Overview.dragX < screen.x + width && Overview.dragY >= screen.y && Overview.dragY < screen.y + height
             readonly property real dragAtX: Overview.dragX - (screen?.x ?? 0)
             readonly property real dragAtY: Overview.dragY - (screen?.y ?? 0)
 
             function follow() {
-                const drop = dragHere ? rows.dropAt(dragAtX, dragAtY) : null;
-                Overview.setDrop(name, drop?.id ?? -1, drop?.on ?? null);
+                Overview.setDrop(name, dragHere ? rows.dropAt(dragAtX, dragAtY) : null);
             }
-            onDragHereChanged: if (Overview.drag)
+            onDragHereChanged: if (Overview.dragging)
                 follow()
             onDragAtXChanged: if (dragHere)
                 follow()
             onDragAtYChanged: if (dragHere)
                 follow()
+
+            // this monitor would take the workspace
+            Rectangle {
+                anchors {
+                    fill: parent
+                    margins: 8
+                }
+                visible: Overview.dragWs >= 0 && win.dragHere && !rows.list.some(w => w.id === Overview.dragWs)
+                radius: Theme.radiusLarge + 8
+                color: Theme.withAlpha(Theme.accent, 0.1)
+                border.width: 2
+                border.color: Theme.accent
+            }
 
             // its icon and title ride with the cursor
             Rectangle {
@@ -283,6 +297,7 @@ Variants {
                     spacing: 8
 
                     AppIcon {
+                        visible: Overview.drag !== null
                         anchors.verticalCenter: parent.verticalCenter
                         implicitSize: 20
                         source: Overview.drag ? Icons.source(Apps.entryForWindow(Overview.drag)?.icon ?? Windows.appClass(Overview.drag).toLowerCase(), "application-x-executable") : ""
@@ -292,6 +307,8 @@ Variants {
                         anchors.verticalCenter: parent.verticalCenter
                         variant: "row"
                         text: {
+                            if (Overview.dragWs >= 0)
+                                return "Workspace " + Overview.dragWs;
                             const title = Overview.drag?.title ?? "";
                             return title.length > 40 ? title.slice(0, 39) + "…" : title;
                         }

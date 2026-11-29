@@ -138,6 +138,8 @@ Item {
             onClicked: mouse => {
                 if (wasDrag)
                     return;
+                previewDelay.stop();
+                dock.previewItem = null;
                 if (mouse.button === Qt.RightButton) {
                     const open = dock.menuItem?.key === cell.modelData.key;
                     dock.menuCenter = dock.restCenters[cell.index];
@@ -181,10 +183,30 @@ Item {
         }
     }
 
+    // ---- several windows: their previews, after a moment (at once when another app's are up) ----
+    readonly property bool hasPreview: windows.length > 1
+    readonly property bool hovered: area.containsMouse && !area.pressed && dock.menuItem === null && dock.dragKey === ""
+    onHoveredChanged: {
+        if (hovered && hasPreview)
+            previewDelay.restart();
+        else
+            previewDelay.stop();
+        if (hovered)
+            dock.overIcon(cell.modelData.key);
+    }
+    Timer {
+        id: previewDelay
+        interval: dock.previewItem ? 60 : 400
+        onTriggered: {
+            dock.previewCenter = dock.restCenters[cell.index];
+            dock.previewItem = cell.modelData;
+        }
+    }
+
     // ---- name, above the icon ----
     Rectangle {
         visible: opacity > 0
-        opacity: area.containsMouse && dock.menuItem === null && dock.dragKey === "" ? 1 : 0
+        opacity: area.containsMouse && dock.menuItem === null && dock.previewItem === null && dock.dragKey === "" ? 1 : 0
         anchors.horizontalCenter: tile.horizontalCenter
         y: tile.y - height - 10
         width: label.implicitWidth + 16

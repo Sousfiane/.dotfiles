@@ -1,0 +1,86 @@
+import QtQuick
+import QtQuick.Layouts
+
+// A page of settings: rows of choices (OptionRow), in titled groups, with the keyboard as everywhere: j k the rows, h l
+// the choices. Picking one is applied at once.
+//   groups   [{ title, rows: [{ key, label, value, options: [{ label, value }] }] }]
+ColumnLayout {
+    id: root
+
+    property alias icon: header.icon
+    property alias title: header.title
+    property alias subtitle: header.subtitle
+    property var groups: []
+    property int labelWidth: 150
+
+    signal picked(string key, var value)
+
+    spacing: 14
+
+    readonly property var rows: [].concat(...groups.map(g => g.rows))
+
+    function step(d) {
+        const row = rows[nav.index];
+        if (!row)
+            return;
+        const i = row.options.findIndex(o => o.value === row.value);
+        const next = row.options[Math.max(0, Math.min(row.options.length - 1, i + d))];
+        if (next && next.value !== row.value)
+            picked(row.key, next.value);
+    }
+
+    Selection {
+        id: nav
+        count: root.rows.length
+    }
+
+    Keys.onPressed: event => {
+        if (nav.navigate(event))
+            return;
+        if (event.key === Qt.Key_H || event.key === Qt.Key_Left)
+            step(-1);
+        else if (event.key === Qt.Key_L || event.key === Qt.Key_Right)
+            step(1);
+        else
+            return;
+        event.accepted = true;
+    }
+
+    PanelHeader {
+        id: header
+    }
+
+    Repeater {
+        model: root.groups.length
+
+        delegate: CardGroup {
+            id: group
+            required property int index
+            readonly property var data_: root.groups[index] ?? null
+            readonly property int first: [].concat(...root.groups.slice(0, index).map(g => g.rows)).length
+
+            title: data_?.title ?? ""
+
+            Repeater {
+                model: group.data_?.rows.length ?? 0
+
+                delegate: OptionRow {
+                    required property int index
+                    readonly property var row: group.data_?.rows[index] ?? null
+
+                    labelWidth: root.labelWidth
+                    label: row?.label ?? ""
+                    options: row?.options ?? []
+                    value: row?.value
+                    selected: nav.index === group.first + index
+                    onSelectRequested: nav.select(group.first + index)
+                    onPicked: value => root.picked(row.key, value)
+                }
+            }
+        }
+    }
+
+    Hint {
+        text: "j k setting • h l choice • Tab next page • Esc close"
+    }
+}

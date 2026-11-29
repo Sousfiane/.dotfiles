@@ -39,12 +39,19 @@ Item {
         return shown ? a + (b - a) * progress : b;
     }
 
-    // the window of this row at (x, y), or null
-    function windowAt(x, y) {
-        for (let i = tiles.count - 1; i >= 0; i--) {
+    // the tiled window of this row at (x, y) and which part of it: { on, where }, or null. The gaps between columns
+    // count as the sides of the windows there
+    function placeAt(x, y) {
+        const slack = 6;
+        for (let i = 0; i < tiles.count; i++) {
             const t = tiles.itemAt(i);
-            if (t && x >= t.x && x < t.x + t.width && y >= t.y && y < t.y + t.height)
-                return t.toplevel;
+            if (!t || t.geo.floating || t.geo.fullscreen > 0 || x < t.x - slack || x >= t.x + t.width + slack || y < t.y || y >= t.y + t.height)
+                continue;
+            const f = (x - t.x) / t.width;
+            return {
+                on: t.toplevel,
+                where: f < 0.3 ? "left" : f > 0.7 ? "right" : y < t.y + t.height / 2 ? "above" : "below"
+            };
         }
         return null;
     }
@@ -56,10 +63,10 @@ Item {
             margins: -8
         }
         radius: Theme.radiusLarge + 4
+        opacity: root.progress * (Overview.dragWs === root.workspace.id ? 0.4 : 1)
         color: root.target ? Theme.withAlpha(Theme.accent, 0.18) : rowMouse.containsMouse ? Theme.withAlpha(Theme.overlay, 0.35) : Theme.withAlpha(Theme.overlay, 0.18)
         border.width: root.shown ? 1 : 0
         border.color: Theme.withAlpha(Theme.accent, 0.5)
-        opacity: root.progress
         Behavior on color {
             CAnim {}
         }
@@ -68,8 +75,35 @@ Item {
             id: rowMouse
             anchors.fill: parent
             hoverEnabled: true
-            cursorShape: Qt.PointingHandCursor
-            onClicked: Overview.goToWorkspace(root.workspace.id)
+            preventStealing: true
+            cursorShape: Overview.dragWs === root.workspace.id ? Qt.ClosedHandCursor : Qt.PointingHandCursor
+
+            // dragged: the whole workspace, for another monitor
+            property point pressAt
+            property bool wasDrag: false
+
+            onPressed: m => {
+                pressAt = Qt.point(m.x, m.y);
+                wasDrag = false;
+            }
+            onPositionChanged: m => {
+                if (!pressed)
+                    return;
+                if (Overview.dragWs < 0) {
+                    if (Math.hypot(m.x - pressAt.x, m.y - pressAt.y) < 8)
+                        return;
+                    Overview.dragWs = root.workspace.id;
+                    wasDrag = true;
+                }
+                const p = mapToItem(null, m.x, m.y);
+                Overview.dragX = root.panel.screen.x + p.x;
+                Overview.dragY = root.panel.screen.y + p.y;
+            }
+            onReleased: if (Overview.dragWs >= 0)
+                Overview.endDrag()
+            onCanceled: Overview.dragWs = -1
+            onClicked: if (!wasDrag)
+                Overview.goToWorkspace(root.workspace.id)
         }
     }
 

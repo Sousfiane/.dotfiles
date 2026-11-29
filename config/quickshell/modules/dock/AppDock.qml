@@ -11,6 +11,7 @@ import qs.components.ui
 // stays up on an empty workspace. Always (Dock.alwaysShow, set in the theme panel): stays up and
 // windows keep clear of it. Over a fullscreen window it only comes up from the edge, after a slightly longer push.
 //   left click   start the app, or focus its window (again: the next one)
+//   hover        its windows' previews, when it has several
 //   middle click a new window
 //   right click  pin / unpin, its windows, close
 //   drag a pin   reorder
@@ -126,12 +127,21 @@ Variants {
         }
         property var menuItem: null            // the icon whose right-click menu is open
         property real menuCenter: 0
+        property var previewItem: null         // the icon whose windows' previews are up
+        property real previewCenter: 0
 
-        readonly property bool shown: items.length > 0 && (revealed || menuItem !== null || (!fullscreen && (emptyWorkspace || Dock.alwaysShow)) || Dock.forced || dragKey !== "")
+        // another icon pointed at: the previews are its own, or go
+        function overIcon(key) {
+            if (previewItem && previewItem.key !== key && (Dock.windowsByApp[key] ?? []).length < 2)
+                previewItem = null;
+        }
+
+        readonly property bool shown: items.length > 0 && (revealed || menuItem !== null || previewItem !== null || (!fullscreen && (emptyWorkspace || Dock.alwaysShow)) || Dock.forced || dragKey !== "")
 
         onFullscreenChanged: if (fullscreen) {
             revealed = false;
             menuItem = null;
+            previewItem = null;
         }
 
         Timer {
@@ -145,6 +155,7 @@ Variants {
             onTriggered: {
                 win.revealed = false;
                 win.menuItem = null;
+                win.previewItem = null;
             }
         }
 
@@ -169,6 +180,12 @@ Variants {
                 y: menu.y
                 width: win.menuItem ? menu.width : 0
                 height: win.menuItem ? menu.height : 0
+            }
+            Region {
+                x: preview.x
+                y: preview.y
+                width: win.previewItem ? preview.width : 0
+                height: win.previewItem ? preview.height : 0
             }
         }
 
@@ -252,6 +269,15 @@ Variants {
                     }
                 }
             }
+        }
+
+        // ---------- the previews ----------
+
+        DockPreview {
+            id: preview
+            dock: win
+            x: Math.max(8, Math.min(win.width - width - 8, win.previewCenter - width / 2))
+            y: plate.y - height - 10
         }
 
         // ---------- right-click menu ----------

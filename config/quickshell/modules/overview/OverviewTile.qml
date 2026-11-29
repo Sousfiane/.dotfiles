@@ -36,17 +36,42 @@ Item {
         ScreencopyView {
             id: picture
             anchors.fill: parent
-            captureSource: root.toplevel.wayland ?? null
+            captureSource: again.off ? null : (root.toplevel.wayland ?? null)
             live: root.live
         }
+    }
+
+    // a window resized (a column joined, left) ends the capture: it's begun again
+    Timer {
+        id: again
+        property bool off: false
+        interval: off ? 30 : 250
+        repeat: true
+        running: Overview.open && (off || !picture.hasContent)
+        onTriggered: off = !off
     }
 
     Rectangle {
         anchors.fill: parent
         radius: Theme.radius
-        color: root.target ? Theme.withAlpha(Theme.accent, 0.25) : "transparent"
-        border.width: root.chosen || root.target ? 2 : 1
-        border.color: root.chosen || root.target ? Theme.accent : Theme.withAlpha(Theme.fg, 0.15)
+        color: "transparent"
+        border.width: root.chosen && !Overview.dragging ? 2 : 1
+        border.color: root.chosen && !Overview.dragging ? Theme.accent : Theme.withAlpha(Theme.fg, 0.15)
+    }
+
+    // where the window dragged would go: a bar beside the column, or the half of this one it would take
+    Rectangle {
+        readonly property string where: root.target ? Overview.dropWhere : ""
+        readonly property bool beside: where === "left" || where === "right"
+
+        visible: where !== ""
+        z: 3
+        x: where === "left" ? -width - 1 : where === "right" ? root.width + 1 : 0
+        y: where === "below" ? root.height / 2 : 0
+        width: beside ? 4 : root.width
+        height: beside ? root.height : root.height / 2
+        radius: beside ? 2 : Theme.radius
+        color: Theme.withAlpha(Theme.accent, beside ? 1 : 0.4)
     }
 
     // the app, over the bottom edge
@@ -72,7 +97,7 @@ Item {
         property point pressAt
 
         // chosen by moving over it, not by opening under a resting pointer
-        onMoved: if (!Overview.drag)
+        onMoved: if (!Overview.dragging)
             Overview.selected = root.address
         onPressed: m => pressAt = Qt.point(m.x, m.y)
         onPositionChanged: m => {
@@ -80,6 +105,9 @@ Item {
                 return;
             if (!root.dragged) {
                 if (Math.hypot(m.x - pressAt.x, m.y - pressAt.y) < 8)
+                    return;
+                // not a fullscreen one, whose place is the screen
+                if (root.toplevel.lastIpcObject.fullscreen > 0)
                     return;
                 Overview.drag = root.toplevel;
             }
@@ -102,7 +130,7 @@ Item {
 
     // close
     Rectangle {
-        visible: mouse.containsMouse && !Overview.drag || closeMouse.containsMouse
+        visible: mouse.containsMouse && !Overview.dragging || closeMouse.containsMouse
         anchors {
             right: parent.right
             top: parent.top
@@ -132,7 +160,7 @@ Item {
 
     // its title, on the chosen one
     Rectangle {
-        visible: root.chosen && !Overview.drag
+        visible: root.chosen && !Overview.dragging
         anchors {
             horizontalCenter: parent.horizontalCenter
             top: icon.bottom

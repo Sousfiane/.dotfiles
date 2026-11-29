@@ -10,6 +10,7 @@ import qs.modules.displays
 import qs.modules.mixer
 import qs.modules.updates
 import qs.modules.dotfiles
+import qs.modules.settings
 import qs.modules.hub.system
 
 // The settings' pages, in the sidebar's order, grouped. Most are also a panel of their own (the same view): its
@@ -58,6 +59,30 @@ Singleton {
                 tint: Theme.love,
                 words: "audio volume mixer output input microphone",
                 view: mixer
+            },
+            {
+                id: "notifications",
+                label: "Notifications",
+                icon: Icons.bell,
+                tint: Theme.love,
+                words: "do not disturb silent toasts mute apps",
+                view: notifications
+            },
+            {
+                id: "idle",
+                label: "Power",
+                icon: Icons.power,
+                tint: Theme.foam,
+                words: "sleep idle lock screens off awake",
+                view: idle
+            },
+            {
+                id: "input",
+                label: "Mouse & Keyboard",
+                icon: Icons.mouse,
+                tint: Theme.foam,
+                words: "pointer speed acceleration scroll natural layout azerty repeat",
+                view: input
             }
         ],
         [
@@ -76,7 +101,15 @@ Singleton {
                 words: "keyboard shortcuts keys",
                 fill: true,
                 ownFocus: true
-            })
+            }),
+            {
+                id: "apps",
+                label: "Default Apps",
+                icon: Icons.defaultApps,
+                tint: Theme.subtle,
+                words: "browser files pdf images video music open with",
+                view: defaultApps
+            }
         ],
         [
             {
@@ -165,6 +198,22 @@ Singleton {
     Component {
         id: mixer
         MixerView {}
+    }
+    Component {
+        id: notifications
+        NotifSettingsView {}
+    }
+    Component {
+        id: idle
+        PowerView {}
+    }
+    Component {
+        id: input
+        InputView {}
+    }
+    Component {
+        id: defaultApps
+        DefaultAppsView {}
     }
     Component {
         id: updates

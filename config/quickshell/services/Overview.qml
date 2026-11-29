@@ -9,7 +9,9 @@ import QtQuick
 //
 //   SUPER + A, or the pointer held in a screen's top-left corner, opens and closes it
 //   a click, Enter     goes to the window; on a row's empty part, to its workspace
-//   drag a window      onto a row: it moves there; onto a window of its own row: the two swap places
+//   drag a window      onto a row: it moves there; onto a window's left or right: a column beside its; onto
+//                      its middle: into its column, over or under it
+//   drag a row         by its empty part, onto another monitor: the workspace moves there
 //   middle click, ×    closes it
 //   typing             filters, by title and app
 //
@@ -87,6 +89,7 @@ Singleton {
     function close() {
         open = false;
         drag = null;
+        dragWs = -1;
     }
 
     function toggle() {
@@ -196,44 +199,82 @@ Singleton {
     // ---------- dragging ----------
 
     property var drag: null               // the window dragged
+    property int dragWs: -1               // the workspace dragged, -1 when none
+    readonly property bool dragging: drag !== null || dragWs >= 0
     property real dragX: 0                // cursor, global (layout) coordinates
     property real dragY: 0
     property int dropWs: -1               // the row under it, -1 when none
     property string dropScreen: ""        // the monitor that said so
-    property var dropOn: null             // the window of its own row under it, to swap with
+    property var dropOn: null             // the window under it, to go beside or over
+    property string dropWhere: ""         // "left", "right", "above" or "below" it
 
-    function setDrop(screen, ws, on) {
+    // the window's layer says where the cursor is: { id, on, where }, or null when it's over nothing there
+    function setDrop(screen, drop) {
         // only the monitor that set it may clear it
-        if (ws < 0 && screen !== dropScreen)
+        if (!drop && screen !== dropScreen)
             return;
-        dropScreen = ws < 0 ? "" : screen;
-        dropWs = ws;
-        dropOn = on;
+        dropScreen = drop ? screen : "";
+        dropWs = drop?.id ?? -1;
+        dropOn = drop?.on ?? null;
+        dropWhere = drop?.where ?? "";
     }
 
     function endDrag() {
-        const t = drag;
+        const t = drag, ws = dragWs;
         drag = null;
-        if (t && dropWs > 0) {
+        dragWs = -1;
+        if (ws > 0) {
+            if (dropScreen !== "" && Hyprland.workspaces.values.find(w => w.id === ws)?.monitor?.name !== dropScreen)
+                Hyprland.dispatch(`hl.dsp.workspace.move({ workspace = ${ws}, monitor = "${dropScreen}" })`);
+            settle.restart();
+        } else if (t && dropWs > 0) {
             const win = `window = "address:${Windows.address(t)}"`;
-            if (dropWs !== t.lastIpcObject.workspace.id) {
+            if (dropOn) {
+                placing = `function() require("actions.place").place("${Windows.address(t)}", "${Windows.address(dropOn)}", "${dropWhere}") end`;
+                placeTimer.restart();
+            } else if (dropWs !== t.lastIpcObject.workspace.id) {
                 Hyprland.dispatch(`hl.dsp.window.move({ workspace = ${dropWs}, ${win}, follow = false })`);
                 if (dropWs === newId)
                     Hyprland.dispatch(`hl.dsp.workspace.move({ workspace = ${dropWs}, monitor = "${dropScreen}" })`);
-            } else if (dropOn) {
-                Hyprland.dispatch(`hl.dsp.window.swap({ ${win}, with = "address:${Windows.address(dropOn)}" })`);
             }
             settle.restart();
         }
         dropWs = -1;
         dropScreen = "";
         dropOn = null;
+        dropWhere = "";
     }
 
-    // a swap sends no event
+    // what puts a window beside another (hypr/actions/place.lua) moves the focus: the keyboard is given up first, and
+    // taken back after
+    property string placing: ""
+
+    Timer {
+        id: placeTimer
+        interval: 80
+        onTriggered: {
+            Hyprland.dispatch(root.placing);
+            settle.restart();
+            placed.restart();
+        }
+    }
+    Timer {
+        id: placed
+        interval: 150
+        onTriggered: root.placing = ""
+    }
+
+    // moving columns sends no event
     Timer {
         id: settle
         interval: 60
-        onTriggered: Hyprland.refreshToplevels()
+        onTriggered: {
+            Hyprland.refreshToplevels();
+            Hyprland.refreshWorkspaces();
+            // a workspace changing monitors takes longer
+            interval = interval === 60 ? 350 : 60;
+            if (interval === 350)
+                restart();
+        }
     }
 }

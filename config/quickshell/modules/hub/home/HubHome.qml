@@ -116,6 +116,7 @@ ColumnLayout {
             label: "Silent"
             active: Notifs.dnd
             onClicked: Notifs.dnd = !Notifs.dnd
+            onDetail: root.picked("notifications")
         }
 
         QuickToggle {
@@ -123,6 +124,7 @@ ColumnLayout {
             label: "Awake"
             active: Toggles.keepAwake
             onClicked: Toggles.keepAwake = !Toggles.keepAwake
+            onDetail: root.picked("idle")
         }
 
         QuickToggle {

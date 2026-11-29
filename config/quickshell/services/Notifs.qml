@@ -20,6 +20,29 @@ Singleton {
     property int nextId: 0
 
     property bool dnd: false
+
+    // ---------- the apps whose toasts are off ----------
+
+    // by name; still recorded in the center, and critical ones still pop up
+    property var muted: []
+
+    JsonFile {
+        id: settingsFile
+        path: Quickshell.statePath("notif-settings.json")
+    }
+
+    function setMuted(app: string, on: bool): void {
+        if (app === "")
+            return;
+        muted = muted.filter(a => a !== app).concat(on ? [app] : []).sort();
+        settingsFile.save({
+            muted: muted
+        });
+    }
+
+    // those that sent one lately, and the muted ones
+    readonly property var apps: [...new Set(history.map(n => n.appName).filter(a => a !== "").concat(muted))].sort((a, b) => a.localeCompare(b))
+
     // everything up to this id has been seen (the center was open when it came, or opened since).
     // Derived from the history, so a notification removed from a toast or the center leaves the count too
     property int seenUpTo: -1
@@ -167,6 +190,7 @@ Singleton {
 
     Component.onCompleted: {
         Quickshell.execDetached(["mkdir", "-p", imageDir]);
+        muted = settingsFile.load({}).muted ?? [];
         try {
             const data = store.load({});
             const restored = (data.history ?? []).map(e => notifComp.createObject(root, e));
@@ -210,8 +234,8 @@ Singleton {
             if (root.open)
                 root.seenUpTo = n.id;
 
-            // Do Not Disturb: still recorded in history, but only critical ones pop up
-            n.popup = !root.dnd || n.critical;
+            // Do Not Disturb, or the app's toasts off: still recorded in history, but only critical ones pop up
+            n.popup = (!root.dnd && !root.muted.includes(n.appName)) || n.critical;
         }
     }
 }

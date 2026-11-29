@@ -61,6 +61,8 @@ Singleton {
     readonly property string packageRemove: glyph(0xF19D7)   // md-package_variant_minus
     readonly property string check: glyph(0xF012C)
     readonly property string keyboard: glyph(0xF030C)      // md-keyboard
+    readonly property string mouse: glyph(0xF037D)         // md-mouse
+    readonly property string defaultApps: glyph(0xF0614)   // md-application
 
     // the hub's own tabs
     readonly property string home: glyph(0xF02DC)          // md-home
