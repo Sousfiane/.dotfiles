@@ -17,6 +17,10 @@ STEPS=(pacman yay packages links services system)
 # greeter replaces the login screen (it asks before switching)
 OPTIONAL=(calendar spicetify plugins greeter)
 
+# the steps sudo is asked for up front. links and system only write in the home (system's chsh asks for the
+# password itself), and the optional ones ask when they get there
+SUDO_STEPS=(pacman yay packages services)
+
 LOG="$HOME/.cache/dotfiles-install.log"
 
 usage() {
@@ -87,11 +91,10 @@ mkdir -p "$(dirname "$LOG")"
 exec > >(tee -a "$LOG") 2>&1
 info "Log: $LOG"
 
-# sudo once, kept alive until the install ends; not asked up front when only optional steps run (greeter and
-# plugins ask for it themselves, when they get there)
+# sudo once, kept alive until the install ends; not asked up front when no step selected needs it
 needs_sudo=false
 for s in "${selected[@]}"; do
-    [[ " ${STEPS[*]} " == *" $s "* ]] && needs_sudo=true
+    [[ " ${SUDO_STEPS[*]} " == *" $s "* ]] && needs_sudo=true
 done
 if $needs_sudo; then
     sudo -v
