@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# The sound follows the TV: run by toggle_tv() (config/hypr/config/monitors.lua) as it turns it on or off.
+# The sound follows the TV: run by toggle() (config/hypr/actions/tv.lua) as it turns it on or off.
 #
 #   tv-audio on <description>   the TV just turned on (its description as Hyprland has it): once its audio
 #                               comes up, the default output goes to it

@@ -15,11 +15,11 @@ hl.bind(mod .. " + Q", hl.dsp.window.close(), { description = "Close active wind
 
 hl.bind(mod .. " + F", hl.dsp.window.fullscreen(), { description = "Toggle fullscreen" })
 
-hl.bind(mod .. " + " .. shift .. " + F", require("config.floating").toggle, { description = "Toggle floating and resize window" })
+hl.bind(mod .. " + " .. shift .. " + F", require("actions.floating").toggle, { description = "Toggle floating and resize window" })
 
-hl.bind(mod .. " + P", require("config.popout").toggle, { description = "Toggle picture-in-picture / popup mode" })
+hl.bind(mod .. " + P", require("actions.popout").toggle, { description = "Toggle picture-in-picture / popup mode" })
 
-hl.bind(mod .. " + T", require("config.monitors").toggle_tv, { description = "Toggle the TV (left of the main screen)" })
+hl.bind(mod .. " + T", require("actions.tv").toggle, { description = "Toggle the TV (left of the main screen)" })
 
 --------------------------------------------------
 -- 🚀 Menus
@@ -51,6 +51,16 @@ end
 
 hl.bind(mod .. " + Backspace", hl.dsp.exec_cmd(qs .. "lock lock"), { description = "Lock screen" })
 
+hl.bind(
+	mod .. " + " .. shift .. " + Backspace",
+	hl.dsp.exec_cmd("uwsm stop"),
+	{ description = "Stop session / Logout" }
+)
+
+--------------------------------------------------
+-- 🪄 App switcher
+--------------------------------------------------
+
 -- the app switcher (macOS's Cmd + Tab, with ALT: SUPER + Tab is the workspaces). ALT + ² (the key above Tab,
 -- by keycode) goes through the windows of the app in front, as Cmd + ` does. Letting go of ALT goes to the
 -- chosen one: passed on to the apps too (non_consuming), and a no-op when the switcher isn't open
@@ -64,18 +74,12 @@ hl.bind(
 )
 hl.bind(alt .. " + Alt_L", hl.dsp.exec_cmd(qs .. "switcher commit"), { release = true, non_consuming = true, description = "App switcher: go (ALT let go)" })
 
-hl.bind(
-	mod .. " + " .. shift .. " + Backspace",
-	hl.dsp.exec_cmd("uwsm stop"),
-	{ description = "Stop session / Logout" }
-)
-
 --------------------------------------------------
 -- 🖥️ Applications
 --------------------------------------------------
 
--- the terminal always opens a new one, here; the others go to the app when it's open (apps.lua)
-local apps = require("config.apps")
+-- the terminal always opens a new one, here; the others go to the app when it's open (actions/apps.lua)
+local apps = require("actions.apps")
 
 hl.bind(mod .. " + Return", hl.dsp.exec_cmd("uwsm-app -- xdg-terminal-exec"), { description = "Open terminal" })
 
@@ -178,9 +182,10 @@ hl.bind(
 )
 
 --------------------------------------------------
--- 📑 Workspaces (1–9)
+-- 📑 Workspaces
 --------------------------------------------------
 
+-- 1 to 9, by keycode: the number row, whatever it types
 local codes = { 10, 11, 12, 13, 14, 15, 16, 17, 18 }
 
 for i, code in ipairs(codes) do
@@ -191,10 +196,6 @@ for i, code in ipairs(codes) do
 		{ description = "Move window to workspace " .. i }
 	)
 end
-
---------------------------------------------------
--- 🔁 Workspace cycling
---------------------------------------------------
 
 hl.bind(mod .. " + TAB", hl.dsp.focus({ workspace = "m+1" }), { description = "Next workspace" })
 

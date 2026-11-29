@@ -10,7 +10,7 @@ import QtQuick
 // Locked survives the shell restarting (a crash, `systemctl --user restart quickshell`, a reload): while
 // locked, $XDG_RUNTIME_DIR/qs-locked exists, and a shell that starts and finds it locks again at once. In
 // between, Hyprland keeps the session locked by itself and lets the new shell take the lock over
-// (misc.allow_session_lock_restore, looknfeel.lua). The runtime dir is emptied at logout, so a new session
+// (misc.allow_session_lock_restore, hypr/config/misc.lua). The runtime dir is emptied at logout, so a new session
 // never starts locked.
 Singleton {
     id: root

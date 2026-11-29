@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Hyprland, and the hyprtoolkit apps (hyprland-dialog, the share picker): hyprtoolkit can only read its
 # own format, so ~/.config/hypr/hyprtoolkit.conf is written from the theme; then Hyprland reloads its
-# config for its own colours (config/hypr/config/theme.lua reads the theme itself).
+# config for its own colours (config/hypr/lib/theme.lua reads the theme itself).
 
 set -uo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/../lib.sh"

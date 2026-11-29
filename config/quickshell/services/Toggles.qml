@@ -9,7 +9,7 @@ Singleton {
 
     // ---------- the TV ----------
 
-    // Hyprland's (config/hypr/config/monitors.lua): toggle_tv() turns it on or off and keeps which in
+    // Hyprland's (config/hypr/actions/tv.lua): toggle() turns it on or off and keeps which in
     // ~/.local/state/hypr/tv, which this follows; SUPER + T does the same
     readonly property bool tv: tvState.text().trim() === "on"
 
@@ -35,7 +35,7 @@ Singleton {
 
     Process {
         id: tvToggle
-        command: ["hyprctl", "eval", 'require("config.monitors").toggle_tv()']
+        command: ["hyprctl", "eval", 'require("actions.tv").toggle()']
     }
 
     // ---------- keep awake ----------

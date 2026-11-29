@@ -1,8 +1,13 @@
+-- The desktop. config/ is the settings, applied here on every load; actions/ what binds, the title bar's dots,
+-- Quickshell and scripts call; lib/ what both read (the theme).
 package.path = os.getenv("HOME") .. "/.config/hypr/?.lua;" .. package.path
 
 require("config.monitors")
 require("config.autostart")
-require("config.looknfeel")
+require("config.layout")
+require("config.appearance")
+require("config.animations")
+require("config.misc")
 require("config.input")
 require("config.bindings")
 require("config.rules")

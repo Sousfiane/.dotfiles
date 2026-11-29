@@ -2,7 +2,7 @@ pragma Singleton
 import Quickshell
 import QtQuick
 
-// The one motion vocabulary, shared with Hyprland (hypr/config/looknfeel.lua uses the same
+// The one motion vocabulary, shared with Hyprland (hypr/config/animations.lua uses the same
 // curves and durations: Hyprland's `speed` is in tenths of a second, so 2 = 200 ms).
 //
 //   move   something going from A to B, both on screen   (windows, workspaces, the ws pill)

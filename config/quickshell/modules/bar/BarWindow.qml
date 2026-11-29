@@ -32,7 +32,7 @@ PanelWindow {
 
     // ---------- auto-hide ----------
     // soft shadow under the underline, tuned to look like the window shadow (decoration.shadow in
-    // hypr/config/looknfeel.lua): a short black fade, not a dark ring
+    // hypr/config/appearance.lua): a short black fade, not a dark ring
     readonly property int shadowSize: 14
 
     readonly property bool fullscreen: Fullscreen.on(screen?.name ?? "")

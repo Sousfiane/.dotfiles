@@ -1,5 +1,5 @@
 -- Popout (picture-in-picture): a small floating window, pinned on every workspace, on top.
--- Toggled from SUPER + P (bindings.lua) and the iris dot on the title bar (plugins.lua).
+-- Toggled from SUPER + P (config/bindings.lua) and the iris dot on the title bar (config/plugins.lua).
 local M = {}
 
 function M.toggle()

@@ -1,69 +1,6 @@
-local theme = require("config.theme")
-
 hl.config({
-	general = {
-
-		gaps_in = 4,
-		gaps_out = 8,
-
-		-- 1px border in the quickshell bar underline colour (Theme.line = muted); the hyprbars title bar shows focus
-		border_size = 1,
-		col = { active_border = theme.rgb("muted"), inactive_border = theme.rgb("muted") },
-
-		-- drag a window's edge to resize it; the grab zone reaches 15px past the 1px border
-		resize_on_border = true,
-		extend_border_grab_area = 15,
-
-		layout = "scrolling",
-
-		allow_tearing = true,
-	},
-
-	decoration = {
-		rounding = theme.radius.large, -- the corners of every surface, the shell's too (Theme.radiusLarge)
-		rounding_power = 2,
-
-		active_opacity = 1.0,
-		inactive_opacity = 1.0,
-
-		shadow = {
-			-- soft and diffuse so no dark ring hugs the border (keeps it the same colour as the bar underline)
-			enabled = true,
-			range = 16,
-			render_power = 2,
-			color = "rgba(00000038)",
-			offset = "0 3",
-		},
-
-		blur = {
-			enabled = true,
-			size = 6,
-			passes = 3,
-
-			vibrancy = 0.1696,
-		},
-	},
-
 	animations = {
 		enabled = true,
-	},
-
-	misc = {
-		-- the lock screen is Quickshell's: if it crashes while locked, the restarted one (its user service
-		-- restarts it) takes the lock back, instead of Hyprland's "lock screen crashed" screen
-		allow_session_lock_restore = true,
-		force_default_wallpaper = 0,
-		disable_hyprland_logo = true,
-		render_unfocused_fps = 60,
-	},
-
-	xwayland = {
-		force_zero_scaling = true,
-		use_nearest_neighbor = false,
-	},
-
-	ecosystem = {
-		no_update_news = true,
 	},
 })
 

@@ -1,6 +1,6 @@
 # The shell (config/quickshell): bar, wallpaper, dock, notifications, panels, lock screen and polkit agent,
 # all in this one process. A user service so that a crash brings it straight back: with Hyprland's
-# misc.allow_session_lock_restore (looknfeel.lua), even a lock screen that crashed while locked comes back
+# misc.allow_session_lock_restore (misc.lua), even a lock screen that crashed while locked comes back
 # locked. steps/services.sh enables it from here (systemctl --user enable <this file>); uwsm starts it with
 # the session and stops it at the end.
 #

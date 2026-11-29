@@ -1,5 +1,5 @@
-local theme = require("config.theme")
-local floating = require("config.floating")
+local theme = require("lib.theme")
+local floating = require("actions.floating")
 
 hl.window_rule({
 	-- Ignore maximize requests from all apps. You'll probably like this.

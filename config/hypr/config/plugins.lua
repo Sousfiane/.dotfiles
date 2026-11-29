@@ -1,4 +1,4 @@
-local theme = require("config.theme")
+local theme = require("lib.theme")
 
 if hl.plugin.csgo_vulkan_fix ~= nil then
 	hl.plugin.csgo_vulkan_fix.vkfix_app({ app = "cs2", w = 1280, h = 960 })
@@ -56,20 +56,20 @@ if hl.plugin.hyprbars ~= nil then
 		icon = "",
 		action = dsp("hl.dsp.window.fullscreen()"),
 	})
-	-- the same toggle as SUPER + SHIFT + F (floating.lua)
+	-- the same toggle as SUPER + SHIFT + F (actions/floating.lua)
 	hl.plugin.hyprbars.add_button({
 		bg_color = theme.rgb("foam"),
 		fg_color = theme.rgb("base"),
 		size = 12,
 		icon = "",
-		action = dsp('require("config.floating").toggle'),
+		action = dsp('require("actions.floating").toggle'),
 	})
-	-- a lua function is a valid dispatch: the same toggle as SUPER + P (popout.lua)
+	-- a lua function is a valid dispatch: the same toggle as SUPER + P (actions/popout.lua)
 	hl.plugin.hyprbars.add_button({
 		bg_color = theme.rgb("iris"),
 		fg_color = theme.rgb("base"),
 		size = 12,
 		icon = "",
-		action = dsp('require("config.popout").toggle'),
+		action = dsp('require("actions.popout").toggle'),
 	})
 end

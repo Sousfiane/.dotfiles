@@ -1,4 +1,4 @@
--- Focus or open, as clicking an app in macOS's Dock: SUPER + B, C, E (bindings.lua) go to the app's most
+-- Focus or open, as clicking an app in macOS's Dock: SUPER + B, C, E (config/bindings.lua) go to the app's most
 -- recently used window wherever it is (its workspace shown, the strip scrolled to it), or open the app where
 -- you are when it isn't running. Pressed again while the app is in front, they go through its other
 -- windows. The terminal (SUPER + Return) isn't one of them: it always opens a new one, here.

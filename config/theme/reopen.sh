@@ -5,7 +5,7 @@
 #
 #   reopen.sh save <class>              before closing it: where its windows are (by title)
 #   reopen.sh start <class> <command>   after: runs `command` (bash) with its windows held to the workspace
-#                                       its last used one was on (hypr/config/reopen.lua), then, once they're
+#                                       its last used one was on (hypr/actions/reopen.lua), then, once they're
 #                                       back, sends any other one to its own workspace by its title
 #
 # Without Hyprland, or with nothing saved, start only runs the command.
@@ -43,7 +43,7 @@ start)
 
     # every window to where the last used one was, held until they're back
     main_ws=$(jq '.[0].ws' <<<"$before")
-    lua "require(\"config.reopen\").hold(\"$class\", $main_ws)"
+    lua "require(\"actions.reopen\").hold(\"$class\", $main_ws)"
     bash -c "$command" &
 
     # back: as many windows as before, or the number steady for 3 s; at most a minute (Spotify first applies
@@ -78,7 +78,7 @@ start)
         fi
     done < <(windows "$class" | jq -c '.[]')
 
-    lua "require(\"config.reopen\").release(\"$class\")"
+    lua "require(\"actions.reopen\").release(\"$class\")"
     ;;
 
 *)

@@ -2,7 +2,7 @@
 -- the fonts picked and the current palette, put together by merge.sh, which writes current.json
 -- for quickshell, kitty, Neovim and tmux). Hyprland reads it on start and on `hyprctl reload`.
 --
---   local theme = require("config.theme")
+--   local theme = require("lib.theme")
 --   theme.colors.muted              "#6e6a86"
 --   theme.rgb("muted")              "rgb(6e6a86)"
 --   theme.rgba("base", 0.8)         "rgba(191724cc)"

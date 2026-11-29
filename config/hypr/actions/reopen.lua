@@ -1,7 +1,7 @@
 -- An app opening again where it was, without a sound: while held, a rule sends the windows of `class` to
 -- workspace `ws`, silently (the workspace shown stays as it is) and without the focus. The theme's restarts
 -- use it (config/theme/reopen.sh: Zen, Spotify, Nautilus closed and opened again for a new palette), through
---   hyprctl dispatch 'function() require("config.reopen").hold("zen", 2) end'
+--   hyprctl dispatch 'function() require("actions.reopen").hold("zen", 2) end'
 -- and release it once the app is back. A config reload drops every rule held.
 local M = {}
 
