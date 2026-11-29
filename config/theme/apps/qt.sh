@@ -71,7 +71,9 @@ colors() {
         group("Window";          "base";          "surface";      "text";   "subtle"),
         group("View";            "overlay";       "surface";      "text";   "subtle"),
         group("Button";          "overlay";       "surface";      "rose";   "subtle"),
-        group("Selection";       "highlightHigh"; "highlightMed"; "gold";   "subtle"),
+        # like the highlighted rows of the shell. Darkly also puts its text on a checked button, over the iris
+        # that View has for focus
+        group("Selection";       "iris";          "iris";         "base";   "overlay"),
         group("Tooltip";         "highlightLow";  "surface";      "subtle"; "muted"),
         group("Complementary";   "base";          "surface";      "text";   "subtle"),
         group("Header";          "base";          "surface";      "text";   "subtle"),
