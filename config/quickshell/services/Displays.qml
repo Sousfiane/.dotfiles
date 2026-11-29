@@ -136,8 +136,15 @@ Singleton {
         run(`reset(${JSON.stringify(s.output)})`);
     }
     function power(s, on) {
-        if (on || onCount > 1)
-            run(`power(${JSON.stringify(s.output)}, ${on})`);
+        if (!on && onCount <= 1)
+            return;
+        // another screen than the one this is seen on: no need to ask
+        const sure = Panels.activeScreen !== "" && Panels.activeScreen !== s.name;
+        // shown at once: the switch itself can freeze everything for seconds (NVIDIA's flip timeouts)
+        list = list.map(o => o === s ? Object.assign({}, o, {
+                    on: on
+                }) : o);
+        run(`power(${JSON.stringify(s.output)}, ${on}, ${sure})`);
     }
     function keep() {
         run("keep()");
@@ -164,9 +171,10 @@ Singleton {
         function onRawEvent(event) {
             switch (event.name) {
             case "custom":
-                if (event.data.startsWith("displays,trial,"))
+                if (event.data.startsWith("displays,trial,")) {
                     root.remaining = Number(event.data.split(",")[2]);
-                else if (event.data === "displays,done")
+                    askAgain.restart();
+                } else if (event.data === "displays,done")
                     root.remaining = 0;
                 else
                     return;
@@ -176,9 +184,6 @@ Singleton {
                 break;
             case "monitoradded":
             case "monitorremoved":
-                // the panel's own screen turned off, and the panel with it: the question is asked on another
-                if (root.remaining > 0)
-                    askAgain.restart();
                 break;
             default:
                 return;
@@ -187,6 +192,7 @@ Singleton {
         }
     }
 
+    // the panel's own screen turned off, and the panel with it: the question is asked on another
     Timer {
         id: askAgain
         interval: 700

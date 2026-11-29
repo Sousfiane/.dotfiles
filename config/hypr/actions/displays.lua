@@ -1,9 +1,9 @@
--- The screens' settings: what config/monitors.lua sets, with what the displays panel (Quickshell, SUPER + O) changed
--- on top. The changes are kept in ~/.local/state/hypr/displays, one screen a line (output, then key=value, by tabs),
+-- The screens' settings: what config/monitors.lua sets, with what was changed in Quickshell on top: its displays panel
+-- (SUPER + O), or the hub's settings. The changes are kept in ~/.local/state/hypr/displays, one screen a line (output, then key=value, by tabs),
 -- so a reload leaves them as they are; a screen without a line is as config/monitors.lua has it. The greeter's home
 -- has no such file: the login screen is always plain config/monitors.lua.
 --
--- A change that could leave a screen black or unreadable is a trial: it goes back by itself after TRIAL seconds unless
+-- A change that could leave no screen one can read is a trial: it goes back by itself after TRIAL seconds unless
 -- it's kept. That's counted here, not in the panel, which may be on the very screen that went black. A reload during
 -- a trial ends it too: a trial is never in the file. Quickshell is told through custom events (hl.dsp.event):
 --   displays,trial,SECONDS   something is on trial
@@ -14,8 +14,10 @@
 -- cross. Moving and rotating a screen doesn't blink it; another mode or scale does (MonitorRule.cpp, compare()).
 local M = {}
 
+local state = require("lib.state")
+
 local TRIAL = 15
-local STATE = os.getenv("HOME") .. "/.local/state/hypr/displays"
+local STATE = state.DIR .. "displays"
 
 local screens = {} -- in order: { output, mode, scale, room, position, off, toggle } (define())
 local saved = {} -- output -> its changes: { mode, scale, transform, vrr, disabled }
@@ -56,11 +58,7 @@ local function write()
 		end
 		lines[#lines + 1] = table.concat(fields, "\t") .. "\n"
 	end
-	local file = io.open(STATE .. ".new", "w")
-	if file == nil then
-		os.execute("mkdir -p '" .. STATE:match("(.*)/") .. "'")
-		file = io.open(STATE .. ".new", "w")
-	end
+	local file = state.writer("displays.new")
 	if file ~= nil then
 		file:write(table.concat(lines))
 		file:close()
@@ -264,19 +262,18 @@ function M.revert()
 	tell("done")
 end
 
-local function keep(output, want)
+-- "1920x1080@165" is "1920x1080@165.00"
+local function same_mode(a, b)
+	local size_a, rate_a = a:match("^(%d+x%d+)@([%d.]+)$")
+	local size_b, rate_b = b:match("^(%d+x%d+)@([%d.]+)$")
+	return size_a ~= nil and size_a == size_b and tonumber(rate_a) == tonumber(rate_b)
+end
+
+-- keeps only what isn't config/monitors.lua's own
+local function keep(output, changes)
 	local s = screen(output)
-	local changes = {}
-	for key, value in pairs(want) do
-		changes[key] = value
-	end
-	-- only what isn't config/monitors.lua's own
-	local w, h, rate = s.mode:match("^(%d+)x(%d+)@([%d.]+)$")
-	if w ~= nil and changes.mode ~= nil then
-		local cw, ch, crate = changes.mode:match("^(%d+)x(%d+)@([%d.]+)$")
-		if cw == w and ch == h and tonumber(crate) == tonumber(rate) then
-			changes.mode = nil
-		end
+	if changes.mode ~= nil and same_mode(changes.mode, s.mode) then
+		changes.mode = nil
 	end
 	if changes.scale == s.scale then
 		changes.scale = nil
@@ -307,9 +304,12 @@ local function try(output, want)
 	stop()
 	screen(output)
 	trial = { output = output, want = want }
-	timer = hl.timer(M.revert, { timeout = TRIAL * 1000, type = "oneshot" })
 	M.apply()
-	tell("trial," .. TRIAL)
+	-- counted once the change is made: it can freeze everything for seconds (NVIDIA's flip timeouts)
+	timer = hl.timer(function()
+		timer = hl.timer(M.revert, { timeout = TRIAL * 1000, type = "oneshot" })
+		tell("trial," .. TRIAL)
+	end, { timeout = 200, type = "oneshot" })
 end
 
 local function changed(output, changes)
@@ -333,27 +333,30 @@ function M.reset(output)
 	try(output, {})
 end
 
--- On at once. Off on trial, and never the last one: what's left might not be a screen one can see (a TV on standby).
-function M.power(output, on)
+-- On at once. Off at once too when the panel is on another screen (`sure`): that one can be seen. Else on trial, as
+-- what's left might be a TV on standby. Never the last one.
+function M.power(output, on, sure)
 	stop()
 	local s = screen(output)
 	local others = false
 	for _, m in ipairs(connected()) do
 		others = others or (m.enabled and not is(m, output))
 	end
-	if on or others then
-		if s.toggle ~= nil then
-			if s.off() == on then
-				s.toggle()
-			end
-		elseif on then
-			keep(output, changed(output, { disabled = false }))
+	if s.toggle ~= nil then
+		if (on or others) and s.off() == on then
+			s.toggle() -- applies it
 		else
-			try(output, changed(output, { disabled = true }))
-			return
+			M.apply()
 		end
+	elseif not on and others and not sure then
+		try(output, changed(output, { disabled = true }))
+		return
+	else
+		if on or others then
+			keep(output, changed(output, { disabled = not on }))
+		end
+		M.apply()
 	end
-	M.apply()
 	tell("done")
 end
 

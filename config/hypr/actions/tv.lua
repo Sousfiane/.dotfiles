@@ -6,11 +6,12 @@
 local M = {}
 
 local displays = require("actions.displays")
+local state = require("lib.state")
 
 local TV = "desc:Technical Concepts Ltd Beyond TV 0x00010000"
 M.output = TV
 
-local STATE = os.getenv("HOME") .. "/.local/state/hypr/tv"
+local STATE = state.DIR .. "tv"
 
 function M.on()
 	local file = io.open(STATE, "r")
@@ -23,11 +24,7 @@ function M.on()
 end
 
 local function save(on)
-	local file = io.open(STATE, "w")
-	if file == nil then
-		os.execute("mkdir -p '" .. STATE:match("(.*)/") .. "'")
-		file = io.open(STATE, "w")
-	end
+	local file = state.writer("tv")
 	if file ~= nil then
 		file:write(on and "on\n" or "off\n")
 		file:close()

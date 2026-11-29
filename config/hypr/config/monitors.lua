@@ -1,14 +1,11 @@
 -- The screens, matched by their name (make, model, serial: `hyprctl monitors all`), not by the port they're
 -- on: a cable moved to another port keeps its settings. The greeter uses this file too (greeter.lua).
 
-local ASUS = "desc:ASUSTek COMPUTER INC VG259QR M5LMQS094202"
-local IIYAMA = "desc:iiyama Corporation PL2488H 0"
-
 -- any screen not named here (another machine's, a new one): its preferred mode, placed and scaled by
 -- Hyprland, as in Hyprland's own default config
 hl.monitor({ output = "", mode = "preferred", position = "auto", scale = "auto" })
 
--- the others, left to right, with what the displays panel changed on top (actions/displays.lua)
+-- the screens named here, left to right, with what the displays panel changed on top (actions/displays.lua)
 local displays = require("actions.displays")
 local tv = require("actions.tv")
 
@@ -26,7 +23,7 @@ displays.define({
 	end,
 	toggle = tv.toggle,
 })
-displays.define({ output = ASUS, mode = "1920x1080@165", scale = 1 })
-displays.define({ output = IIYAMA, mode = "1920x1080@60", scale = 1 })
+displays.define({ output = "desc:ASUSTek COMPUTER INC VG259QR M5LMQS094202", mode = "1920x1080@165", scale = 1 })
+displays.define({ output = "desc:iiyama Corporation PL2488H 0", mode = "1920x1080@60", scale = 1 })
 
 displays.load()
