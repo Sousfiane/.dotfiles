@@ -20,7 +20,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
-from datetime import date, datetime, timedelta, timezone
+from datetime import UTC, date, datetime, timedelta
 from zoneinfo import ZoneInfo
 
 NS = {
@@ -37,7 +37,7 @@ def fail(msg):
 
 def secret_tool(*args):
     try:
-        return subprocess.run(["secret-tool", *args], capture_output=True, text=True, timeout=10)
+        return subprocess.run(["secret-tool", *args], capture_output=True, text=True, timeout=10, check=False)
     except (OSError, subprocess.TimeoutExpired) as e:
         fail(f"keyring: {e}")
 
@@ -114,11 +114,11 @@ def parse_dt(params, value):
         return date(int(value[:4]), int(value[4:6]), int(value[6:8])), True
     dt = datetime.strptime(value.rstrip("Z"), "%Y%m%dT%H%M%S")
     if value.endswith("Z"):
-        dt = dt.replace(tzinfo=timezone.utc)
+        dt = dt.replace(tzinfo=UTC)
     elif "TZID" in params:
         try:
             dt = dt.replace(tzinfo=ZoneInfo(params["TZID"]))
-        except Exception:
+        except Exception:               # noqa: BLE001 (a calendar can name its zone anything)
             dt = dt.astimezone()        # unknown zone: take it as local
     else:
         dt = dt.astimezone()            # floating time: local
@@ -225,7 +225,7 @@ def main():
 
     # the range in UTC, as CalDAV wants it
     def utc(d):
-        return datetime.fromisoformat(d).astimezone(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+        return datetime.fromisoformat(d).astimezone(UTC).strftime("%Y%m%dT%H%M%SZ")
     t0, t1 = utc(start), utc(end)
 
     cals = calendars(base, user, auth)

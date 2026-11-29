@@ -33,6 +33,7 @@ rin=https://raw.githubusercontent.com/baconeko/rose-pine-discord/refs/heads/main
 if [[ -f $vesktop ]] && command -v jq >/dev/null && ! pgrep -x vesktop >/dev/null &&
     ! jq -e --arg rin "$rin" '(.themeLinks // [] | index($rin)) and (.enabledThemes // [] | index("palette.theme.css"))' \
         "$vesktop" >/dev/null 2>&1; then
+    # shellcheck disable=SC2015    # the .tmp goes too when it's the mv that fails
     jq --arg rin "$rin" '
         .themeLinks = ((.themeLinks // []) - [$rin] + [$rin])
         | .enabledThemes = ((.enabledThemes // []) - ["palette.theme.css"] + ["palette.theme.css"])' \

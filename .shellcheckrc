@@ -1,0 +1,8 @@
+# shellcheck's settings for the scripts (install/lint.sh runs it)
+external-sources=true
+source-path=SCRIPTDIR
+
+# single quotes on purpose: a script handed to another shell, or jq's own $variables
+disable=SC2016
+# functions passed by name (theme_write) look unused
+disable=SC2329

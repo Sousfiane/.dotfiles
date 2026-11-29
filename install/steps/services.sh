@@ -37,6 +37,7 @@ ssh_config="$HOME/.ssh/config"
 if grep -qis '^[[:space:]]*AddKeysToAgent' "$ssh_config"; then
     success "AddKeysToAgent already set in ~/.ssh/config"
 else
+    # shellcheck disable=SC2174    # the home is there: .ssh is the only folder made
     mkdir -p -m 700 "$HOME/.ssh"
     # at the top: below a Host block it would only count for that host
     { printf 'AddKeysToAgent yes\n'; [[ ! -s $ssh_config ]] || { echo; cat "$ssh_config"; }; } >"$ssh_config.tmp"

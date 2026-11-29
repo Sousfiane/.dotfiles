@@ -42,6 +42,7 @@ Optional steps, by name, from a terminal in the desktop (each script's header ha
 ~/.dotfiles/install/install.sh calendar         # the Nextcloud calendar: server, user, app password (kept in the keyring)
 ~/.dotfiles/install/install.sh spicetify        # the Spotify theme, after opening and closing Spotify once
 ~/.dotfiles/install/install.sh greeter          # the login screen in the theme: greetd with a Quickshell greeter, instead of sddm
+~/.dotfiles/install/lint.sh                     # for changes to the scripts: shellcheck and ruff on all of them
 ```
 
 If the greeter ever fails to come up, Ctrl+Alt+F2 gives a text console, where `uwsm start hyprland.desktop` starts the desktop. To go back to sddm: `sudo systemctl disable greetd && ~/.dotfiles/install/install.sh services`.

@@ -7,6 +7,7 @@
 #   middle: windows, "number  name", iris, the current one gold
 #   right:  current folder
 
+# shellcheck source=../theme/lib.sh
 source "$HOME/.config/theme/lib.sh"
 
 if ! command -v jq >/dev/null; then

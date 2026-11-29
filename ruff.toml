@@ -1,0 +1,2 @@
+# ruff's settings for the Python scripts (install/lint.sh runs it): the default rules, on the ones without .py too
+extend-include = ["local/bin/bt-agent"]
