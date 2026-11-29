@@ -122,9 +122,6 @@ DropdownPanel {
                 case Qt.Key_Escape:
                     closeDiff();
                     break;
-                case Qt.Key_Q:
-                    panel.close();
-                    break;
                 default:
                     return;
                 }
@@ -166,9 +163,6 @@ DropdownPanel {
                     break;
                 case Qt.Key_R:
                     Dotfiles.refresh();
-                    break;
-                case Qt.Key_Q:
-                    panel.close();
                     break;
                 default:
                     return;

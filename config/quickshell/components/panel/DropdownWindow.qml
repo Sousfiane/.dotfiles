@@ -215,22 +215,26 @@ Scope {
                 }
                 Component.onCompleted: takeFocus()
 
-                // the content sees every key first; Escape closes if it didn't use it.
+                // the content sees every key first; Escape closes if it didn't use it, and q in a panel
+                // without its own text input.
                 // Close on release, not press: closing hands the keyboard back to the window
                 // underneath, which would otherwise get the still-held Escape (and e.g. a
                 // fullscreen video in the browser would leave fullscreen).
-                property bool escArmed: false
+                property int armedKey: 0
+                function closes(key) {
+                    return key === Qt.Key_Escape || (key === Qt.Key_Q && (root.panel?.autoFocus ?? false));
+                }
                 Keys.forwardTo: loader.item ? [loader.item] : []
                 Keys.onPressed: event => {
-                    if (event.key === Qt.Key_Escape) {
+                    if (closes(event.key)) {
                         if (!event.isAutoRepeat)
-                            escArmed = true;
+                            armedKey = event.key;
                         event.accepted = true;
                     }
                 }
                 Keys.onReleased: event => {
-                    if (event.key === Qt.Key_Escape && !event.isAutoRepeat && escArmed) {
-                        escArmed = false;
+                    if (event.key === armedKey && !event.isAutoRepeat) {
+                        armedKey = 0;
                         root.close();
                         event.accepted = true;
                     }

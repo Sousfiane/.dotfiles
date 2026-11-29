@@ -94,11 +94,8 @@ DropdownPanel {
                 return;
             }
 
-            if (event.key === Qt.Key_Q)
-                panel.close();
-            else if (!home.handleKey(event.key))
-                return;
-            event.accepted = true;
+            if (home.handleKey(event.key))
+                event.accepted = true;
         }
 
         // ---------- the tabs, by icon (the narrowest picker is 420 wide); the name is in the hint ----------

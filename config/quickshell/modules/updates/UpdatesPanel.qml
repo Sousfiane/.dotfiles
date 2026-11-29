@@ -31,9 +31,6 @@ DropdownPanel {
             case Qt.Key_U:
                 Updates.runUpdate();
                 break;
-            case Qt.Key_Q:
-                panel.close();
-                break;
             default:
                 return;
             }

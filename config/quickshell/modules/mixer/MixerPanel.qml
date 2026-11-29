@@ -143,9 +143,6 @@ DropdownPanel {
             case Qt.Key_5:
                 Mixer.tab = event.key - Qt.Key_1;
                 break;
-            case Qt.Key_Q:
-                panel.close();
-                break;
             default:
                 return;
             }

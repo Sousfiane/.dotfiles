@@ -61,9 +61,6 @@ DropdownPanel {
             case Qt.Key_N:
                 Notifs.dnd = !Notifs.dnd;
                 break;
-            case Qt.Key_Q:
-                panel.close();
-                break;
             default:
                 return;
             }

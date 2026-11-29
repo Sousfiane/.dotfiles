@@ -43,9 +43,6 @@ DropdownPanel {
             case Qt.Key_F:
                 Bt.forget(selDev);
                 break;
-            case Qt.Key_Q:
-                panel.close();
-                break;
             default:
                 return;
             }

@@ -65,9 +65,6 @@ DropdownPanel {
                 if (selRow && selRow.type === "wifi")
                     Net.forget(selRow.net);
                 break;
-            case Qt.Key_Q:
-                panel.close();
-                break;
             default:
                 return;
             }
