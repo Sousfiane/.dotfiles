@@ -44,7 +44,8 @@ PanelWindow {
     property bool revealed: false
 
     // a workspace dot dragged from another bar is over this one: it comes down to take the drop
-    readonly property bool dropHere: Ws.dragTo !== "" && Ws.dragTo === screen?.name
+    // (or a window dragged to this monitor's top edge)
+    readonly property bool dropHere: screen !== null && (Ws.dragTo === screen.name || Ws.winOver === screen.name)
 
     readonly property bool shown: !fullscreen || panelHere || revealed || dropHere
 
@@ -93,12 +94,14 @@ PanelWindow {
     }
 
     // while hidden, only a thin strip at the top receives input, so the app underneath stays clickable
+    // (none of it does while a window is dragged: the title bar, hyprbars, must see the button let go over the
+    // bar, else it takes the window's next click for it)
     mask: Region {
         x: 0
         y: 0
-        width: win.width
+        width: Ws.winDragging ? 0 : win.width
         // shown in fullscreen: the title bar below is clickable too, but only while it is down
-        height: !win.shown ? 2 : win.titleShown ? Theme.barHeight + 1 + fsTitle.height : Theme.barHeight + 1
+        height: Ws.winDragging ? 0 : !win.shown ? 2 : win.titleShown ? Theme.barHeight + 1 + fsTitle.height : Theme.barHeight + 1
     }
 
     HoverHandler {

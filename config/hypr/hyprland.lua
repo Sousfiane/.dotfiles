@@ -12,3 +12,4 @@ require("config.input")
 require("config.bindings")
 require("config.rules")
 require("config.plugins")
+require("actions.windrag") -- listens for windows dragged to the bar

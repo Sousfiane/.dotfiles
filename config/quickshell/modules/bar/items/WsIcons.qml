@@ -10,6 +10,7 @@ import qs.components.ui
 // wide pill. Each cell animates its own width, so switching squashes the pill across: the old one
 // shrinks while the new one grows and the dots in between slide over.
 // Same color rule as the other bar items: urgent > card open > shown > idle.
+// A window dragged near the bar turns them into numbered pills to drop it on, the plus included.
 Item {
     id: root
     required property ShellScreen screen
@@ -31,6 +32,34 @@ Item {
             }
         ]).sort((a, b) => a.id - b.id) : mine
 
+    // a window is dragged near this bar: the dots are targets for it
+    readonly property bool taking: screen !== null && Ws.winNear === screen.name
+
+    // the workspace the plus makes: the first number nobody has
+    readonly property int newId: {
+        const used = Hyprland.workspaces.values.map(w => w.id);
+        let id = 1;
+        while (used.includes(id))
+            id++;
+        return id;
+    }
+
+    // the workspace whose target the dragged window is over, -1 when none. The first target reaches the
+    // screen's corner, the plus a little past its end.
+    readonly property int target: {
+        if (screen === null || Ws.winOver !== screen.name)
+            return -1;
+        const x = Ws.winAt.x - screen.x - root.x;
+        for (let i = 0; i < repeater.count; i++) {
+            const cell = repeater.itemAt(i);
+            if (cell && x < cell.x + cell.width)
+                return cell.modelData.id;
+        }
+        return x < add.x + add.width + 12 ? newId : -1;
+    }
+    onTargetChanged: if (screen !== null)
+        Ws.setWinTarget(screen.name, target)
+
     // the workspace shown on this monitor (focused or not)
     readonly property int activeId: monitor?.activeWorkspace?.id ?? -1
     readonly property bool monitorFocused: (Hyprland.focusedMonitor?.name ?? "") === screen?.name
@@ -38,6 +67,8 @@ Item {
     readonly property int dotSize: 6
     readonly property int pillWidth: 22
     readonly property int cellPadding: 5     // each side of a dot; also the gap between cells
+    readonly property int targetWidth: 40    // the pills a dragged window is dropped on
+    readonly property int targetHeight: 22
 
     implicitWidth: row.implicitWidth
     implicitHeight: Theme.barHeight
@@ -49,6 +80,7 @@ Item {
         spacing: 0
 
         Repeater {
+            id: repeater
             model: ScriptModel {
                 values: root.cells
             }
@@ -68,6 +100,8 @@ Item {
                 Component.onCompleted: born = true
 
                 readonly property bool shown: ghost || modelData.id === root.activeId
+                // a dragged window would land here
+                readonly property bool aimed: root.target === modelData.id
                 readonly property bool cardOpen: Ws.open && Ws.screenName === root.screen.name && Ws.wsId === modelData.id
 
                 // the first cell extends to the screen edge (click area)
@@ -82,14 +116,14 @@ Item {
                     readonly property real grow: mouse.containsMouse && !workspace.shown ? 2 : 0
 
                     anchors.centerIn: parent
-                    width: workspace.born ? (workspace.shown ? root.pillWidth : root.dotSize) + dot.grow : 0
-                    height: root.dotSize + dot.grow
+                    width: root.taking ? root.targetWidth : workspace.born ? (workspace.shown ? root.pillWidth : root.dotSize) + dot.grow : 0
+                    height: root.taking ? root.targetHeight : root.dotSize + dot.grow
                     radius: height / 2
 
-                    color: workspace.modelData.urgent ? Theme.urgent : workspace.cardOpen || workspace.shown || workspace.ghost ? Theme.accent : Theme.dim
+                    color: root.taking ? (workspace.aimed ? Theme.accent : Theme.withAlpha(workspace.shown ? Theme.accent : Theme.fg, workspace.shown ? 0.28 : 0.12)) : workspace.modelData.urgent ? Theme.urgent : workspace.cardOpen || workspace.shown || workspace.ghost ? Theme.accent : Theme.dim
                     // the shown pill dims when another monitor has focus; a dragged dot fades while
                     // it is over another bar, and the stand-in stays half see-through
-                    opacity: workspace.lifted ? (Ws.dragTo !== "" ? 0.25 : 0.6) : workspace.ghost ? 0.5 : workspace.shown && !root.monitorFocused ? 0.5 : 1
+                    opacity: root.taking ? 1 : workspace.lifted ? (Ws.dragTo !== "" ? 0.25 : 0.6) : workspace.ghost ? 0.5 : workspace.shown && !root.monitorFocused ? 0.5 : 1
 
                     Behavior on width {
                         Anim {}
@@ -102,6 +136,25 @@ Item {
                     Behavior on color {
                         CAnim {}
                     }
+                    Behavior on opacity {
+                        Anim {
+                            duration: Motion.fast
+                        }
+                    }
+                }
+
+                // a named workspace by its name
+                Txt {
+                    anchors.centerIn: parent
+                    width: Math.min(implicitWidth, root.targetWidth - 10)
+                    variant: "row"
+                    text: workspace.modelData.name ?? workspace.modelData.id
+                    elide: Text.ElideRight
+                    font.bold: true
+                    color: workspace.aimed ? Theme.bgSolid : Theme.fg
+                    opacity: root.taking ? 1 : 0
+                    visible: opacity > 0
+
                     Behavior on opacity {
                         Anim {
                             duration: Motion.fast
@@ -168,8 +221,34 @@ Item {
             readonly property int arm: root.dotSize + 2 + (addMouse.containsMouse ? 2 : 0)
             readonly property int thickness: 2
 
-            implicitWidth: root.dotSize + 2 + root.cellPadding * 2
+            // a dragged window would land on a new workspace
+            readonly property bool aimed: root.target === root.newId
+
+            implicitWidth: (root.taking ? root.targetWidth : root.dotSize + 2) + root.cellPadding * 2
             implicitHeight: Theme.barHeight
+
+            Behavior on implicitWidth {
+                Anim {}
+            }
+
+            // as a target, it gets the dots' pill
+            Rectangle {
+                anchors.centerIn: parent
+                width: parent.implicitWidth - root.cellPadding * 2
+                height: root.targetHeight
+                radius: height / 2
+                color: add.aimed ? Theme.accent : Theme.withAlpha(Theme.fg, 0.12)
+                opacity: root.taking ? 1 : 0
+
+                Behavior on color {
+                    CAnim {}
+                }
+                Behavior on opacity {
+                    Anim {
+                        duration: Motion.fast
+                    }
+                }
+            }
 
             Repeater {
                 model: 2     // one horizontal bar, one vertical
@@ -181,7 +260,7 @@ Item {
                     width: index === 0 ? add.arm : add.thickness
                     height: index === 0 ? add.thickness : add.arm
                     radius: add.thickness / 2
-                    color: addMouse.containsMouse ? Theme.accent : Theme.dim
+                    color: root.taking ? (add.aimed ? Theme.bgSolid : Theme.fg) : addMouse.containsMouse ? Theme.accent : Theme.dim
 
                     Behavior on width {
                         Anim {

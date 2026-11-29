@@ -4,8 +4,8 @@ import Quickshell.Hyprland
 import QtQuick
 import qs.config
 
-// The workspace dots' shared state: which card is shown (hovering a dot), and a dot being dragged to
-// another monitor's bar.
+// The workspace dots' shared state: which card is shown (hovering a dot), a dot being dragged to another
+// monitor's bar, and a window being dragged onto a dot.
 Singleton {
     id: root
 
@@ -26,7 +26,7 @@ Singleton {
     property real dragX: 0              // cursor, global (layout) coordinates
     property real dragY: 0
 
-    readonly property bool open: screenName !== "" && hovered && !dragging
+    readonly property bool open: screenName !== "" && hovered && !dragging && !winDragging
 
     readonly property bool hoverNow: hoverBar || hoverCard
     onHoverNowChanged: {
@@ -79,6 +79,71 @@ Singleton {
         dragId = -1;
         dragFrom = "";
         dragTo = "";
+    }
+
+    // ---------- dragging a window onto a dot ----------
+    // Hyprland keeps the pointer during the drag, and tells where it is (hypr/actions/windrag.lua). The dots
+    // of the bar being approached grow into targets, and the one under the cursor takes the window.
+    readonly property int nearBy: 160   // px from the screen's top: the dots grow
+
+    property bool winDragging: false
+    property point winAt: Qt.point(0, 0)    // cursor, global (layout) coordinates
+    property string winNear: ""             // monitor whose dots are grown, "" when none
+    property string winOver: ""             // monitor whose bar is under the cursor, "" when none
+    property int winTarget: -1              // workspace that would take the window (set by its bar's dots), -1 when none
+    property string winTargetScreen: ""     // the bar that set it
+
+    function moveWindow(gx, gy) {
+        const s = Screens.real.find(s => gx >= s.x && gx < s.x + s.width && gy >= s.y && gy < s.y + s.height);
+        const y = s ? gy - s.y : Infinity;
+        // once grown they stay so a little further out, so they don't flutter at the limit. The bar takes
+        // only its own height (and a hair): the title bars of the tiled windows start right under it
+        winNear = y < nearBy + (s?.name === winNear ? 60 : 0) ? s.name : "";
+        winOver = y < Theme.barHeight + 3 ? s.name : "";
+        winAt = Qt.point(gx, gy);
+        winDragging = true;
+    }
+
+    // the bars report their dot under the cursor; only the one that set it may clear it
+    function setWinTarget(screen, id) {
+        if (id < 0 && screen !== winTargetScreen)
+            return;
+        winTarget = id;
+        winTargetScreen = id < 0 ? "" : screen;
+    }
+
+    function dropWindow() {
+        if (winTarget > 0)
+            Hyprland.dispatch(`function() require("actions.windrag").drop(${winTarget}, "${winTargetScreen}") end`);
+        cancelWindow();
+    }
+
+    function cancelWindow() {
+        winDragging = false;
+        winNear = "";
+        winOver = "";
+        winTarget = -1;
+        winTargetScreen = "";
+    }
+
+    Connections {
+        target: Hyprland
+
+        function onRawEvent(event) {
+            // a reload forgets the drag on Hyprland's side
+            if (event.name === "configreloaded" && root.winDragging)
+                root.cancelWindow();
+            if (event.name !== "custom" || !event.data.startsWith("windrag,"))
+                return;
+            const [, what, x, y] = event.data.split(",");
+            if (what === "cancel") {
+                root.cancelWindow();
+                return;
+            }
+            root.moveWindow(Number(x), Number(y));
+            if (what === "end")
+                root.dropWindow();
+        }
     }
 
     Timer {
