@@ -89,7 +89,7 @@ theme apply                     # after editing theme.json or a palette by hand
 
 The hub's Appearance page does the same.
 
-- `config/theme/theme.json`: fonts, radii, opacities, icons, the terminal's colours, and the default palette
+- `config/theme/theme.json`: fonts, radii, opacities, the title bar (its measurements and buttons, for hyprbars and for its stand-in over a fullscreen window), icons, the terminal's colours, and the default palette
 - `config/theme/palettes/<name>.json`: the colours, and the GTK, spicetify and vivid themes that go with them
 - `~/.local/state/theme/`, out of the repo: the palette and fonts picked, and `current.json` (`current.lua` for Hyprland), all of it merged by `config/theme/merge.sh`. It's the one file every app reads
 

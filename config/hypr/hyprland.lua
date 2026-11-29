@@ -1,5 +1,5 @@
 -- The desktop. config/ is the settings, applied here on every load; actions/ what binds, the title bar's dots,
--- Quickshell and scripts call; lib/ what both read (the theme).
+-- Quickshell and scripts call; lib/ what both use (the theme, leaving fullscreen).
 package.path = os.getenv("HOME") .. "/.config/hypr/?.lua;" .. package.path
 
 require("config.monitors")

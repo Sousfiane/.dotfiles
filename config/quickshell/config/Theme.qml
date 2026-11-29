@@ -117,4 +117,6 @@ Singleton {
     readonly property int radius: theme.radius.medium
     readonly property int radiusSmall: theme.radius.small
     readonly property int barHeight: 32
+    // a window's title bar, as hyprbars draws it: its measurements, and its buttons (the first is the rightmost)
+    readonly property var titleBar: theme.titleBar
 }

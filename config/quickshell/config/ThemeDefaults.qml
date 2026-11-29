@@ -41,6 +41,21 @@ Singleton {
                 panel: 0.95,
                 control: 0.75,
                 terminal: 0.8
+            },
+            titleBar: {
+                height: 28,
+                textSize: 12,
+                textWeight: 600,
+                padding: 8,
+                dotSize: 12,
+                dotGap: 8,
+                inactiveDotAlpha: 0.5,
+                buttons: [
+                    { color: "love", action: "close" },
+                    { color: "gold", action: "fullscreen" },
+                    { color: "foam", action: "float" },
+                    { color: "iris", action: "popout" }
+                ]
             }
         })
 

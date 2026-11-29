@@ -46,18 +46,9 @@ Singleton {
             if w ~= nil then ${lua} end`]);
     }
 
-    function exit(name) {
-        act(name, "hl.dispatch(hl.dsp.window.fullscreen({ window = w }))");
-    }
-
-    function close(name) {
-        act(name, "hl.dispatch(hl.dsp.window.close({ window = w }))");
-    }
-
-    // out of fullscreen into a floating window, sized and centered like SUPER+SHIFT+F (hypr's actions/floating.lua)
-    function float(name) {
-        act(name, `hl.dispatch(hl.dsp.window.fullscreen({ window = w }))
-            require("actions.floating").float(w)`);
+    // one of the title bar's actions, by its name in hypr's actions/titlebar.lua, as hyprbars' buttons run it
+    function run(name, action) {
+        act(name, `require("actions.titlebar").run("${action}", w)`);
     }
 
     // Quickshell keeps hasFullscreen and each monitor's activeWorkspace up to date from events, but

@@ -46,6 +46,9 @@ missing=$(jq -r '. as $t
       (("uiPixelSize", "monoPointSize", "appPointSize") as $f | want(["font", $f]; type == "number")),
       (("small", "medium", "large") as $r | want(["radius", $r]; type == "number")),
       (("panel", "control", "terminal") as $o | want(["opacity", $o]; type == "number")),
+      (("height", "textSize", "textWeight", "padding", "dotSize", "dotGap", "inactiveDotAlpha") as $b
+        | want(["titleBar", $b]; type == "number")),
+      want(["titleBar", "buttons"]; all(.[]; . as $b | ($t.colors | has($b.color)) and ($b.action | type) == "string")),
       (("black", "red", "green", "yellow", "blue", "magenta", "cyan", "white") as $c
         | ($c, "bright" + ($c[:1] | ascii_upcase) + $c[1:]) as $n
         | want(["terminal", $n]; . as $v | $t.colors | has($v))) ]
