@@ -70,25 +70,32 @@ colors() {
             "";
         group("Window";          "base";          "surface";      "text";   "subtle"),
         group("View";            "overlay";       "surface";      "text";   "subtle"),
-        group("Button";          "overlay";       "surface";      "rose";   "subtle"),
+        # rose is too faint on a light palette
+        group("Button";          "overlay";       "surface";      (if $t.dark then "rose" else "text" end); "subtle"),
         # like the highlighted rows of the shell. Darkly also puts its text on a checked button, over the iris
         # that View has for focus
         group("Selection";       "iris";          "iris";         "base";   "overlay"),
         group("Tooltip";         "highlightLow";  "surface";      "subtle"; "muted"),
         group("Complementary";   "base";          "surface";      "text";   "subtle"),
         group("Header";          "base";          "surface";      "text";   "subtle"),
-        group("Header][Inactive"; "base";         "surface";      "text";   "subtle")
+        group("Header][Inactive"; "base";         "surface";      "text";   "subtle"),
+        # an unfocused window in the same colours: KDE tints it, and recolours selections (a checked button then
+        # had light text on light)
+        "[ColorEffects:Inactive]",
+        "Enable=false",
+        "ChangeSelectionColor=false",
+        ""
     ' <<<"$theme"
 }
 
 # Darkly takes some colours straight from kdeglobals: the menu bar from Header, text fields from View... Without
 # them they fall back to KDE's light defaults (dark menu bar text, white fields). kdeglobals also holds the KDE
-# apps' own settings (the file dialog's): those stay, only [Colors:*] is replaced
+# apps' own settings (the file dialog's): those stay, only [Colors:*] and [ColorEffects:*] are replaced
 kdeglobals() {
     local file="$HOME/.config/kdeglobals"
     # the file as the apps left it, without its colour groups or the blank lines they leave at the end
     if [[ -f $file ]]; then
-        awk '/^\[/ { skip = /^\[Colors:/ }
+        awk '/^\[/ { skip = /^\[Color(s|Effects):/ }
              skip { next }
              /^[[:space:]]*$/ { blanks++; next }
              { while (blanks) { print ""; blanks-- } print }' "$file"
