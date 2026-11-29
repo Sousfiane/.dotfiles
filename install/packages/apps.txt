@@ -17,6 +17,16 @@ unzip
 nodejs
 npm
 xdotool
+vim
+wget
+man-db
+openbsd-netcat
+lazygit
+claude-code                  # AUR
+
+# ---------- building ----------
+clang
+go
 
 # ---------- desktop apps ----------
 zen-browser-bin
@@ -25,22 +35,46 @@ sushi                        # Quick Look in Nautilus: Space previews the select
 libreoffice-fresh
 vesktop-bin                  # Discord (SUPER+C)
 localsend                    # floated by rules.lua
+gimp
+qbittorrent
+ffmpegthumbnailer            # video thumbnails in Nautilus
+scrcpy                       # the phone, on screen (brings adb)
+torbrowser-launcher
 
 # ---------- media ----------
 spotify-launcher
 spicetify-cli
 easyeffects                  # started by autostart.lua
+lsp-plugins-lv2              # EasyEffects' equalizer, compressor, gate, limiter
+calf                         # EasyEffects' stereo tools
 obs-studio-liberty
+obs-pipewire-audio-capture
+obs-vkcapture
+v4l2loopback-dkms            # OBS's virtual camera
 ffmpeg                       # discord-converter, to-mov and to-mp4 (aliases.zsh)
 imagemagick                  # the clipboard panel's image previews (services/ClipHistory.qml), else full-size copies
+
+# ---------- music (REAPER's plugins) ----------
+sitala-bin
+mtpdk
+neural-amp-modeler-ui-lv2
 
 # ---------- games ----------
 steam                        # from multilib (enabled by steps/pacman.sh)
 prismlauncher
+heroic-games-launcher-bin    # themed by config/theme/apps/heroic.sh (AUR)
+gamemode
+gamescope
+mangohud
+wine-staging
+winetricks
 nvibrant-bin
 protonhax                    # the er-* aliases (aliases.zsh)
 
 # ---------- system ----------
 nvtop
+lact                         # GPU clocks and fans: lactd.service
+smartmontools
+dosfstools
+rebuild-detector             # checkrebuild: AUR packages to rebuild after an update
 libva-utils
-os-prober                    # finds other systems for the boot menu
