@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # Dark Reader in Zen, in the current palette: its page background and text from the palette's base and
-# text, dark or light as the palette is. apply.sh runs it only while Zen is closed (when Zen is open, as Zen
-# restarts for its own theme), since Dark Reader reads its settings once as it starts and saves over them.
+# text, dark or light as the palette is. zen.sh runs it only while Zen is closed (when Zen is open without
+# our script, once it closes), since Dark Reader reads its settings once as it starts and saves over them.
 #
 # They're in the profile's storage-sync-v2.sqlite (extension storage.sync), where Dark Reader loads them
 # from while "Synchronize settings" is on, its default. Only the theme's colours and mode change; the rest

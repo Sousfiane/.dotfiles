@@ -2,9 +2,8 @@
 # Zen: its userChrome.css, userContent.css and user.js in each profile, written from the theme (Zen can
 # only read its own format), and Dark Reader's colours (darkreader.py). Zen reads them only as it starts. Open, it
 # follows through a script of ours in it (install/zen, installed by name: install.sh zen), Dark Reader too. Without it,
-# or if it doesn't say it's done, Zen is closed (TERM to its main process: a normal quit, the session saved)
-# and opened again, its tabs restored and its windows where they were (reopen.sh). Dark Reader's colours are
-# written in between, as it saves over them while Zen runs; when Zen is closed, at once.
+# or if it doesn't say it's done, Zen takes them the next time it opens, Dark Reader's colours being written as it
+# closes: it saves over them while Zen runs.
 
 set -uo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/../lib.sh"
@@ -94,18 +93,12 @@ if main=$(pgrep -o -x zen-bin); then
             for _ in $(seq 32); do
                 read -r pid time 2>/dev/null <"${XDG_RUNTIME_DIR:-/tmp}/theme-live-zen"
                 [[ $pid == "$1" ]] || break
-                ((time >= $3)) && exit 0
+                ((time >= $2)) && exit 0
                 sleep 0.25
             done
-            "$2" save zen
-            kill -TERM "$1"
-            for _ in $(seq 75); do
-                if ! kill -0 "$1" 2>/dev/null; then
-                    "${@:4}"
-                    exec "$2" start zen "uwsm-app -- zen.desktop"
-                fi
-                sleep 0.2
-            done' _ "$main" "$(dirname "${BASH_SOURCE[0]}")/../reopen.sh" "$started" "${darkreader[@]}" >/dev/null 2>&1
+            notify-send -a Theme "Zen" "It takes the new theme the next time it opens"
+            tail --pid="$1" -f /dev/null
+            "${@:3}"' _ "$main" "$started" "${darkreader[@]}" >/dev/null 2>&1
     fi
 elif command -v python3 >/dev/null; then
     "${darkreader[@]}"

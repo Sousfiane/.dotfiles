@@ -1,6 +1,6 @@
 # Nautilus follows the theme as it changes. GTK reads ~/.config/gtk-4.0/gtk.css once, as an app starts; this reads it
 # too, over that, and again each time it's another file (config/theme/apps/gtk.sh links it to the palette's). Loaded
-# by nautilus-python. The marker tells gtk.sh that the Nautilus running now needs no restart: its pid.
+# by nautilus-python.
 
 import os
 
@@ -10,7 +10,6 @@ gi.require_version("Gtk", "4.0")
 from gi.repository import Gdk, Gio, GLib, GObject, Gtk, Nautilus
 
 CSS = os.path.expanduser("~/.config/gtk-4.0/gtk.css")
-MARKER = os.path.join(GLib.get_user_runtime_dir(), "theme-live-nautilus")
 
 
 class LiveTheme(GObject.GObject, Nautilus.InfoProvider):
@@ -35,8 +34,6 @@ def start():
     monitor = Gio.File.new_for_path(CSS).monitor_file(Gio.FileMonitorFlags.WATCH_MOVES, None)
     monitor.connect("changed", load)
     load()
-    with open(MARKER, "w") as f:
-        f.write(str(os.getpid()))
     return False
 
 

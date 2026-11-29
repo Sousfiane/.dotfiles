@@ -9,7 +9,7 @@
 #   theme_write <path> <fn> a file written from what a function prints (the apps/ scripts)
 #   theme_header <mark>     the note at the top of such a file
 #   theme_render <name>     a template of apps/templates, its {{colour}}s filled in
-#   theme_detach <cmd...>   runs a command in the background, outliving the script (an app's restart)
+#   theme_detach <cmd...>   runs a command in the background, outliving the script
 
 THEME_DIR="$HOME/.config/theme"            # theme.json and palettes/ (config/theme in the dotfiles)
 THEME_STATE="$HOME/.local/state/theme"     # the choices, out of the repo: palette, fonts.json
@@ -77,8 +77,7 @@ theme_render() {
         | gsub("\\{\\{(?<name>\\w+)\\}\\}"; $values[.name] // error("no colour named \(.name)"))'
 }
 
-# runs a command in the background, on its own: an app's restart (close it, wait, open it again), which takes
-# longer than the apps/ script asking for it. As its own transient unit, so it's in no one's process group or
+# runs a command in the background, on its own: one that takes longer than the apps/ script asking for it. As its own transient unit, so it's in no one's process group or
 # cgroup: whatever started apply.sh (a terminal closed, the shell reloading) can go without taking it along.
 # Outside systemd (an install from a tty), just detached
 theme_detach() {

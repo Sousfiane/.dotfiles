@@ -8,10 +8,9 @@
 #
 # First the merged theme every app reads, ~/.local/state/theme/current.json (merge.sh): when it can't be
 # made (a file that doesn't parse), or didn't change (a file saved as it was), nothing else happens. Then
-# each app's own script in apps/, side by side, which does
-# all that app needs and nothing else: writes the files it can only read in its own format, then reloads
-# it, or restarts it where it was when it only reads them as it starts (reopen.sh: Zen, Nautilus or Spotify
-# without our script in them):
+# each app's own script in apps/, side by side, which does all that app needs and nothing else: writes the files
+# it can only read in its own format, then reloads it. Zen, Spotify and Nautilus, which only read them as they
+# start, follow through a script of ours in each; without it they take the theme the next time they open:
 #
 #   discord    its palette over rin's Rosé Pine theme; Vesktop reloads it by itself
 #   gtk        theme, colour scheme, font and icons (gsettings), GTK 4's gtk.css; Nautilus follows (its extension)
@@ -21,8 +20,7 @@
 #   qt         qt6ct's files and kdeglobals; open apps follow
 #   spotify    spicetify's scheme; follows (its extension)
 #   tmux       sources its config (it reads the theme itself)
-#   zen        its userChrome.css, userContent.css, user.js and Dark Reader's colours; follows (install.sh zen), or
-#              restarts
+#   zen        its userChrome.css, userContent.css, user.js and Dark Reader's colours; follows (install.sh zen)
 #
 # Quickshell, Neovim and zsh follow current.json by themselves. A new app is a new script in apps/.
 
