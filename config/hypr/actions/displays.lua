@@ -12,6 +12,9 @@
 -- The screens are placed side by side, in the order they're defined. A screen that's off keeps its room only when it's
 -- left of all those that are on: there the others needn't move, and between two it would be a gap the cursor can't
 -- cross. Moving and rotating a screen doesn't blink it; another mode or scale does (MonitorRule.cpp, compare()).
+--
+-- The main screen is where the cursor starts (cursor:default_monitor) and what X11 apps and games take as the primary
+-- one. Which is kept in ~/.local/state/hypr/main when it isn't the one config/monitors.lua says.
 local M = {}
 
 local state = require("lib.state")
@@ -19,7 +22,7 @@ local state = require("lib.state")
 local TRIAL = 15
 local STATE = state.DIR .. "displays"
 
-local screens = {} -- in order: { output, mode, scale, room, position, off, toggle } (define())
+local screens = {} -- in order: { output, mode, scale, room, position, main, off, toggle } (define())
 local saved = {} -- output -> its changes: { mode, scale, transform, vrr, disabled }
 local trial = nil -- { output, want }, what's tried instead of its saved changes
 local sent = {} -- output -> its rule as last given to Hyprland: { text, vrr }
@@ -220,6 +223,70 @@ function M.apply()
 	end
 end
 
+---------- the main screen ----------
+
+local function default_main()
+	for _, s in ipairs(screens) do
+		if s.main then
+			return s.output
+		end
+	end
+end
+
+local function main()
+	local file = io.open(state.DIR .. "main", "r")
+	if file == nil then
+		return default_main()
+	end
+	local output = file:read("*l")
+	file:close()
+	return output or default_main()
+end
+
+-- the one X11 is told: the main one, or while it's off the first that's on, left to right
+local function primary(wanted)
+	local on = hl.get_monitors()
+	local order = { wanted }
+	for _, s in ipairs(screens) do
+		order[#order + 1] = s.output
+	end
+	for _, output in ipairs(order) do
+		for _, m in ipairs(on) do
+			if is(m, output) then
+				return m.name
+			end
+		end
+	end
+end
+
+-- XWayland forgets its primary as that screen goes, so it's told again at every change; only when it isn't already.
+-- Not at the login screen, which has no X11 app.
+local greeter = os.getenv("QS_GREETER_HOME") ~= nil
+local telling = nil
+local function set_main()
+	local wanted = main()
+	hl.config({ cursor = { default_monitor = wanted or "" } })
+	if wanted == nil or greeter then
+		return
+	end
+	if telling ~= nil then
+		telling:set_enabled(false)
+	end
+	-- once XWayland has the screens as they are now
+	telling = hl.timer(function()
+		telling = nil
+		local name = primary(wanted)
+		if name ~= nil then
+			hl.exec_cmd(
+				("xrandr --query | grep -q '^%s connected primary' || xrandr --output '%s' --primary"):format(
+					name,
+					name
+				)
+			)
+		end
+	end, { timeout = 1000, type = "oneshot" })
+end
+
 local function tell(what)
 	hl.dispatch(hl.dsp.event("displays," .. what))
 end
@@ -228,6 +295,7 @@ end
 
 -- A screen, left to right:
 --   output, mode, scale   as in hl.monitor()
+--   main                  true on the main one
 --   room                  its width in the layout, when the mode is a word ("preferred")
 --   off, toggle           for one turned on and off elsewhere (the TV): whether it's off, and what changes it
 function M.define(s)
@@ -240,6 +308,7 @@ function M.load()
 		screen(output)
 	end
 	M.apply()
+	set_main()
 end
 
 ---------- what the panel calls ----------
@@ -360,10 +429,28 @@ function M.power(output, on, sure)
 	tell("done")
 end
 
+-- the main screen, at once
+function M.main(output)
+	if output == default_main() then
+		os.remove(state.DIR .. "main")
+	else
+		local file = state.writer("main")
+		if file ~= nil then
+			file:write(output .. "\n")
+			file:close()
+		end
+	end
+	set_main()
+	tell("done")
+end
+
 ---------- screens coming and going ----------
 
 local function recheck()
-	hl.timer(M.apply, { timeout = 300, type = "oneshot" })
+	hl.timer(function()
+		M.apply()
+		set_main()
+	end, { timeout = 300, type = "oneshot" })
 end
 
 hl.on("hyprland.start", recheck)

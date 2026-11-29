@@ -23,7 +23,12 @@ displays.define({
 	end,
 	toggle = tv.toggle,
 })
-displays.define({ output = "desc:ASUSTek COMPUTER INC VG259QR M5LMQS094202", mode = "1920x1080@165", scale = 1 })
+displays.define({
+	output = "desc:ASUSTek COMPUTER INC VG259QR M5LMQS094202",
+	mode = "1920x1080@165",
+	scale = 1,
+	main = true,
+})
 displays.define({ output = "desc:iiyama Corporation PL2488H 0", mode = "1920x1080@60", scale = 1 })
 
 displays.load()

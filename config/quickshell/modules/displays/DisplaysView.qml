@@ -195,6 +195,10 @@ ColumnLayout {
             if (!event.isAutoRepeat)
                 toggle(display);
             break;
+        case Qt.Key_M:
+            if (display?.on)
+                Displays.setMain(display);
+            break;
         case Qt.Key_D:
             if (display?.changed && !trial)
                 Displays.reset(display);
@@ -275,6 +279,8 @@ ColumnLayout {
                 selected: view.index === index
                 canToggle: !view.trial && (!display.on || Displays.onCount > 1)
                 onSelectRequested: view.selectScreen(index)
+                main: display.output === Displays.main
+                onMainRequested: Displays.setMain(display)
                 onToggled: if (canToggle)
                     view.toggle(display)
             }
@@ -311,6 +317,6 @@ ColumnLayout {
     }
 
     Hint {
-        text: view.trial ? "Enter keep • Esc go back" : view.rows.length === 0 ? "Tab screen • o turn it on • Esc close" : view.dirty ? "j k setting • h l choice • Enter apply • Esc discard" : "Tab screen • o on/off • j k setting • h l choice" + (view.display?.changed ? " • d default" : "") + " • Esc close"
+        text: view.trial ? "Enter keep • Esc go back" : view.rows.length === 0 ? "Tab screen • o turn it on • Esc close" : view.dirty ? "j k setting • h l choice • Enter apply • Esc discard" : "Tab screen • o on/off • m main • j k setting • h l choice" + (view.display?.changed ? " • d default" : "") + " • Esc close"
     }
 }

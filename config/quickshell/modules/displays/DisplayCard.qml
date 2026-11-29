@@ -3,14 +3,16 @@ import QtQuick.Layouts
 import qs.config
 import qs.components.ui
 
-// A screen in the displays panel: its name, what it shows, and its switch.
+// A screen in the displays panel: its name, what it shows, whether it's the main one, and its switch.
 SelectableCard {
     id: root
 
     required property var display
     property bool canToggle: true
+    property bool main: false
 
     signal toggled
+    signal mainRequested
 
     Layout.fillWidth: true
     implicitHeight: 52
@@ -49,6 +51,14 @@ SelectableCard {
                 text: root.display.name + " • " + (root.display.on ? `${root.display.width}×${root.display.height} • ${Math.round(root.display.rate)} Hz` + (root.display.scale !== 1 ? ` • ${Math.round(root.display.scale * 100)}%` : "") : "off")
                 elide: Text.ElideRight
             }
+        }
+
+        // on the main one, and to make it the selected one
+        Pill {
+            visible: root.main || (root.selected && root.display.on)
+            text: root.main ? "Main" : "Make main"
+            active: root.main
+            onClicked: root.mainRequested()
         }
 
         Toggle {

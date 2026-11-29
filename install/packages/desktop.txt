@@ -10,6 +10,7 @@ uwsm                         # session manager: apps are started with uwsm-app
 xdg-desktop-portal-hyprland  # screen sharing, file pickers
 qt5-wayland
 qt6-wayland
+xorg-xrandr                  # the main screen, for X11 apps (hypr/actions/displays.lua)
 greetd                       # the login screen with the Quickshell greeter, instead (install.sh greeter)
 
 # ---------- Quickshell and what it calls ----------

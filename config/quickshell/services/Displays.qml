@@ -17,6 +17,8 @@ Singleton {
     //   modes    [{ size: "1920x1080", rates: ["165.00", ...] }], the largest first
     //   changed  it isn't as config/hypr/config/monitors.lua has it
     property var list: []
+    // the main one's output (the cursor starts there, X11 apps have it as their primary screen)
+    property string main: ""
     readonly property int onCount: list.filter(s => s.on).length
 
     onOpenChanged: if (open)
@@ -31,6 +33,8 @@ Singleton {
         saved.reload();
         reader.running = false;
         reader.running = true;
+        mainReader.running = false;
+        mainReader.running = true;
     }
 
     // a mode set takes a moment, and one change brings several events
@@ -46,6 +50,18 @@ Singleton {
         command: ["hyprctl", "monitors", "all", "-j"]
         stdout: StdioCollector {
             onStreamFinished: root.parse(text)
+        }
+    }
+
+    Process {
+        id: mainReader
+        command: ["hyprctl", "getoption", "cursor:default_monitor", "-j"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                try {
+                    root.main = JSON.parse(text).str;
+                } catch (e) {}          // killed for a newer read
+            }
         }
     }
 
@@ -145,6 +161,12 @@ Singleton {
                     on: on
                 }) : o);
         run(`power(${JSON.stringify(s.output)}, ${on}, ${sure})`);
+    }
+    function setMain(s) {
+        if (s.output === main)
+            return;
+        main = s.output;
+        run(`main(${JSON.stringify(s.output)})`);
     }
     function keep() {
         run("keep()");
