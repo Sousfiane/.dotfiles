@@ -10,15 +10,16 @@
 # made (a file that doesn't parse), or didn't change (a file saved as it was), nothing else happens. Then
 # each app's own script in apps/, which does
 # all that app needs and nothing else: writes the files it can only read in its own format, then reloads
-# it, or restarts it where it was when it only reads them as it starts (reopen.sh):
+# it, or restarts it where it was when it only reads them as it starts (reopen.sh: Zen, and Nautilus or Spotify
+# without our extension):
 #
 #   discord    its palette over rin's Rosé Pine theme; Vesktop reloads it by itself
-#   gtk        theme, colour scheme, font and icons (gsettings), GTK 4's gtk.css; Nautilus restarts
+#   gtk        theme, colour scheme, font and icons (gsettings), GTK 4's gtk.css; Nautilus follows (its extension)
 #   heroic     its own custom theme, picked in its settings; its page reloads (a game goes on)
 #   hyprland   hyprtoolkit's file; Hyprland reloads
 #   kitty      reloads (it reads the theme itself)
 #   qt         qt6ct's files and kdeglobals; open apps follow
-#   spotify    restarts with the new spicetify scheme
+#   spotify    spicetify's scheme; follows (its extension)
 #   tmux       sources its config (it reads the theme itself)
 #   zen        its userChrome.css, userContent.css, user.js and Dark Reader's colours; restarts
 #

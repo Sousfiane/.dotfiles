@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # GTK apps: the theme, its colour scheme, the app font and the icon theme (gsettings), and GTK 4's gtk.css,
-# a link to the theme's own. An open Nautilus read gtk.css when it started and never again: it's closed and
-# opened again, on its folders, where it was (reopen.sh).
+# a link to the theme's own. GTK reads gtk.css once, as an app starts: Nautilus follows it through an extension of its
+# own (local/share/nautilus-python); one that runs without it is closed and opened again, on its folders, where it was
+# (reopen.sh).
 
 set -uo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/../lib.sh"
@@ -24,10 +25,11 @@ link="$HOME/.config/gtk-4.0/gtk.css"
 if [[ -f $css && ( -L $link || ! -e $link ) && $(readlink "$link") != "$css" ]]; then
     mkdir -p "$(dirname "$link")"
     ln -sfn "$css" "$link"
-    # an open Nautilus read gtk.css when it started and never again: it's closed and its windows opened
-    # again, each on its folder (tabs come back as their window's first folder), where it was. In the
-    # background
-    if pgrep -x nautilus >/dev/null && command -v busctl >/dev/null; then
+    # an open Nautilus without the extension (which leaves its pid) is closed and its windows opened again, each on
+    # its folder (tabs come back as their window's first folder), where it was. In the background
+    nautilus=$(pgrep -o -x nautilus) || true
+    live=$(cat "${XDG_RUNTIME_DIR:-/tmp}/theme-live-nautilus" 2>/dev/null) || true
+    if [[ -n $nautilus && $nautilus != "$live" ]] && command -v busctl >/dev/null; then
         theme_detach bash -c '
             export locations=$(busctl --user --json=short get-property org.freedesktop.FileManager1 \
                 /org/freedesktop/FileManager1 org.freedesktop.FileManager1 OpenWindowsWithLocations |

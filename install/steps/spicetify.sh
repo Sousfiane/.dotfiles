@@ -31,7 +31,7 @@ spicetify -q config \
     current_theme Ziro \
     color_scheme "$SCHEME" \
     sidebar_config 0 \
-    extensions adblock.js
+    extensions 'adblock.js|live-theme.js'
 success "spicetify configured"
 
 # spicetify restarts Spotify after applying, starting it even when it wasn't open. spotify-themed starts it

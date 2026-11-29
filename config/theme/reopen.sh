@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# An app the theme closes (apply.sh: Zen, Spotify, Nautilus, which only take a new palette as they start)
-# opens again where it was, silently: on the workspaces its windows were on, the workspace shown and the
+# An app the theme closes (apply.sh: Zen, which only takes a new palette as it starts; Spotify and Nautilus without
+# our extension) opens again where it was, silently: on the workspaces its windows were on, the workspace shown and the
 # focus left as they are.
 #
 #   reopen.sh save <class>              before closing it: where its windows are (by title)

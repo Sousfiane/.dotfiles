@@ -33,6 +33,7 @@ go
 # ---------- desktop apps ----------
 zen-browser-bin
 nautilus
+nautilus-python              # its extension that follows the theme (local/share/nautilus-python)
 sushi                        # Quick Look in Nautilus: Space previews the selected file
 libreoffice-fresh
 vesktop-bin                  # Discord (SUPER+C)
