@@ -97,6 +97,7 @@ Singleton {
     // ---------- transparency ----------
     readonly property real alpha: theme.opacity.panel             // bar, dropdowns, toasts, OSD
     readonly property real surfaceAlpha: theme.opacity.control    // rows, buttons and inputs drawn on top of those
+    readonly property real terminalAlpha: theme.opacity.terminal  // the fullscreen title bar, as kitty and hyprbars
 
     // `c` with opacity `a` (0..1)
     function withAlpha(c, a) {

@@ -18,7 +18,7 @@ Rectangle {
     readonly property int edgePad: 8
 
     height: barHeight
-    color: Theme.withAlpha(Theme.base, 0.8)
+    color: Theme.withAlpha(Theme.base, Theme.terminalAlpha)
 
     Text {
         anchors.centerIn: parent
@@ -27,7 +27,7 @@ Rectangle {
         elide: Text.ElideRight
         text: root.target?.title ?? ""
         color: Theme.text
-        font.family: "JetBrainsMonoNL NF"
+        font.family: Theme.fonts.mono
         font.pixelSize: 12             // hyprbars bar_text_size is in pixels
         font.weight: Font.DemiBold     // bar_text_weight = "semibold"
     }
