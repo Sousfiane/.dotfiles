@@ -30,6 +30,20 @@ enable_user() {
 }
 
 enable_user hypridle.service           # screens off when idle
+enable_user ssh-agent.socket           # holds the SSH keys (SSH_AUTH_SOCK, in config/uwsm/env)
+
+# a key goes in the agent the first time its passphrase is typed, until the end of the session
+ssh_config="$HOME/.ssh/config"
+if grep -qis '^[[:space:]]*AddKeysToAgent' "$ssh_config"; then
+    success "AddKeysToAgent already set in ~/.ssh/config"
+else
+    mkdir -p -m 700 "$HOME/.ssh"
+    # at the top: below a Host block it would only count for that host
+    { printf 'AddKeysToAgent yes\n'; [[ ! -s $ssh_config ]] || { echo; cat "$ssh_config"; }; } >"$ssh_config.tmp"
+    chmod 600 "$ssh_config.tmp"
+    mv "$ssh_config.tmp" "$ssh_config"
+    success "AddKeysToAgent set in ~/.ssh/config"
+fi
 
 # Quickshell, from its unit in the repo (install/units): `enable` with a path links it in, then enables it
 shell_unit="$DOTFILES/install/units/quickshell.service"

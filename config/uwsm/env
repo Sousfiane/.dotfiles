@@ -4,6 +4,9 @@
 #
 # uwsm sets XDG_CURRENT_DESKTOP, XDG_SESSION_DESKTOP and XDG_SESSION_TYPE itself, from Hyprland's desktop entry.
 
+# the SSH agent (ssh-agent.socket, enabled by install/steps/services.sh)
+export SSH_AUTH_SOCK="$XDG_RUNTIME_DIR/ssh-agent.socket"
+
 # cursor size
 export XCURSOR_SIZE=24
 

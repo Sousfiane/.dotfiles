@@ -140,9 +140,9 @@ Singleton {
 
     // ---------- SSH passphrase ----------
 
-    // No SSH agent holds the key, so a remote command that needs it fails. The panel then asks for the
+    // Until the SSH agent holds the key, a remote command that needs it fails. The panel then asks for the
     // passphrase and runs the command again with scripts/askpass.sh answering ssh's prompt. The passphrase
-    // only lives in that one command's environment; nothing keeps it afterwards.
+    // only lives in that one command's environment; the agent keeps the key for the session (AddKeysToAgent).
     property var authJob: null
     readonly property bool askingPass: authJob !== null
     readonly property string askpass: Quickshell.shellDir + "/scripts/askpass.sh"
