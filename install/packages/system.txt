@@ -9,6 +9,7 @@ linux
 linux-firmware
 linux-headers
 amd-ucode
+intel-ucode
 mkinitcpio
 grub
 efibootmgr
@@ -19,3 +20,4 @@ wpa_supplicant
 # ---------- the steps themselves ----------
 git                          # bootstrap.sh
 yay                          # steps/yay.sh
+sddm                         # steps/services.sh, when there's no login screen

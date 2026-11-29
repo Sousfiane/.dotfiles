@@ -19,10 +19,10 @@ It clones this repo to `~/.dotfiles` and runs `install/install.sh`, which goes t
 
 | Step | Does |
 |---|---|
+| `links` | links the files where their folder says (see below) |
 | `pacman` | enables multilib, full system upgrade |
 | `yay` | builds the AUR helper |
 | `packages` | installs `packages/desktop.txt`, `packages/apps.txt` and the driver for each GPU found (`packages/gpu/nvidia.txt`, `amd.txt`, `intel.txt`; both on a laptop with two), removes `packages/remove.txt` (what archinstall adds that the desktop replaces) |
-| `links` | links the files where their folder says (see below) |
 | `services` | enables NetworkManager, Bluetooth and the session's user services (Quickshell, hypridle), and installs sddm when there's no login screen yet |
 | `system` | the apps' theme, zsh as the login shell |
 
@@ -31,7 +31,7 @@ It clones this repo to `~/.dotfiles` and runs `install/install.sh`, which goes t
 Every step checks before it acts, so running it again is safe. Afterwards:
 
 ```sh
-~/.dotfiles/install/install.sh packages links   # only some steps (after a git pull)
+~/.dotfiles/install/install.sh links packages   # only some steps (after a git pull)
 ~/.dotfiles/install/install.sh check            # installed packages vs. the lists
 ```
 

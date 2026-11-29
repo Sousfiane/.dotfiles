@@ -2,7 +2,7 @@
 # The dotfiles' only entry point. Run it as your user (sudo is asked once, when needed).
 #
 #   install/install.sh                    every step, in order
-#   install/install.sh packages links     only these steps (after a `git pull`, say)
+#   install/install.sh links packages     only these steps (after a `git pull`, say)
 #   install/install.sh check              how the installed packages differ from the lists
 #   install/install.sh calendar           an optional step: runs only when named
 #
@@ -10,15 +10,16 @@
 
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
-# the order steps run in; each is install/steps/<name>.sh
-STEPS=(pacman yay packages links services system)
+# the order steps run in; each is install/steps/<name>.sh. links first: it needs nothing installed, it's the one
+# that asks questions, and a package that fails to build doesn't leave the machine without its configs
+STEPS=(links pacman yay packages services system)
 # steps a full install leaves out, run by name whenever: calendar needs the desktop session (the keyring),
 # spicetify needs Spotify opened once, plugins needs Hyprland running (autostart.lua opens it at the first login),
 # greeter replaces the login screen (it asks before switching)
 OPTIONAL=(calendar spicetify plugins greeter)
 
-# the steps sudo is asked for up front. links and system only write in the home (system's chsh asks for the
-# password itself), and the optional ones ask when they get there
+# the steps sudo is asked for up front. links only writes in the home, system uses sudo just to change the login
+# shell, and the optional ones ask when they get there
 SUDO_STEPS=(pacman yay packages services)
 
 LOG="$HOME/.cache/dotfiles-install.log"
@@ -107,9 +108,10 @@ if $needs_sudo; then
     trap 'kill $SUDO_KEEPALIVE 2>/dev/null' EXIT
 fi
 
-for s in "${selected[@]}"; do
+for i in "${!selected[@]}"; do
+    s=${selected[i]}
     title "$s"
-    bash "$INSTALL_DIR/steps/$s.sh"
+    bash "$INSTALL_DIR/steps/$s.sh" || fail "$s failed (above). To go on from there: install/install.sh ${selected[*]:i}"
 done
 
 title "Done"

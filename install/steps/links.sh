@@ -17,33 +17,22 @@
 
 source "$(dirname "${BASH_SOURCE[0]}")/../lib.sh"
 
-# whether `entry` belongs in the links: not something git ignores (a cache written next to a script)
-tracked() {
-    [[ -e $1 ]] && ! git -C "$DOTFILES" check-ignore -q -- "$1"
-}
-
-# every link the layout asks for, as "source<TAB>target" (bash's * skips dot entries)
+# every link the layout asks for, as "source<TAB>target": from the files git tracks or would (not those it
+# ignores), each cut down to the entry that's linked
 plan() {
-    local app dir entry
-    for entry in "$DOTFILES"/config/*; do
-        [[ -f $entry ]] && tracked "$entry" && printf '%s\t%s\n' "$entry" "$HOME/.config/${entry##*/}"
-    done
-    for app in "$DOTFILES"/config/*/; do
-        app=${app%/}
-        for entry in "$app"/*; do
-            tracked "$entry" && printf '%s\t%s\n' "$entry" "$HOME/.config/${app##*/}/${entry##*/}"
-        done
-    done
-    for entry in "$DOTFILES"/home/*; do
-        tracked "$entry" && printf '%s\t%s\n' "$entry" "$HOME/.${entry##*/}"
-    done
-    for dir in "$DOTFILES"/local/*/; do
-        dir=${dir%/}
-        for entry in "$dir"/*; do
-            tracked "$entry" && printf '%s\t%s\n' "$entry" "$HOME/.local/${dir##*/}/${entry##*/}"
-        done
-    done
-    return 0
+    local top app entry src dst
+    git -C "$DOTFILES" -c core.quotePath=false ls-files -co --exclude-standard config home local |
+        while IFS=/ read -r top app entry _; do
+            case $top in
+                config) src=$app${entry:+/$entry} dst=.config/$src ;;
+                home) src=$app dst=.$app entry="" ;;
+                local) src=$app/$entry dst=.local/$src ;;
+            esac
+            [[ $app == .* || $entry == .* ]] && continue
+            [[ $top == local && -z $entry ]] && continue
+            [[ -e $DOTFILES/$top/$src ]] || continue        # deleted, but still in git's index
+            printf '%s\t%s\n' "$DOTFILES/$top/$src" "$HOME/$dst"
+        done | sort -u
 }
 
 # ---------- a real file in the way ----------
@@ -71,7 +60,13 @@ resolve() {
     esac
 }
 
-# deals with something that isn't ours at `dst`; fails when it stays where it is
+stuck() {
+    warn "skipped ${1/#$HOME/\~}: it couldn't be moved or removed (above)"
+    skipped=$((skipped + 1))
+}
+
+# deals with something that isn't ours at `dst`; fails when it stays where it is (called with ||, where set -e
+# doesn't stop at an error)
 conflict() {
     local dst=$1
     resolve "$dst"
@@ -84,11 +79,11 @@ conflict() {
         backup)
             local backup="$dst.backup"
             [[ -e $backup || -L $backup ]] && backup="$dst.backup.$(date +%Y%m%d%H%M%S)"
-            mv "$dst" "$backup"
+            mv "$dst" "$backup" || { stuck "$dst"; return 1; }
             info "moved ${dst/#$HOME/\~} to ${backup/#$HOME/\~}"
             ;;
         overwrite)
-            rm -rf "$dst"
+            rm -rf "$dst" || { stuck "$dst"; return 1; }
             info "removed ${dst/#$HOME/\~}"
             ;;
     esac
@@ -124,7 +119,7 @@ link() {
     fi
 
     mkdir -p "$(dirname "$dst")"
-    ln -s "$src" "$dst"
+    ln -sT "$src" "$dst"         # -T: never inside a folder that's at `dst`
     success "linked ${dst/#$HOME/\~}"
     linked=$((linked + 1))
 }
@@ -147,9 +142,10 @@ clean() {
 
 # ---------- run ----------
 
+links=$(plan) || fail "git couldn't list the dotfiles' files (above)"
 while IFS=$'\t' read -r src dst; do
     link "$src" "$dst"
-done < <(plan)
+done <<<"$links"
 
 clean
 

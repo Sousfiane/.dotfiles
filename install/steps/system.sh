@@ -17,7 +17,7 @@ zsh_path=$(command -v zsh) || fail "zsh isn't installed (it's in packages/apps.t
 if [[ $(getent passwd "$USER" | cut -d: -f7) == "$zsh_path" ]]; then
     success "zsh already the login shell"
 else
-    info "Making zsh the login shell (asks for your password)"
-    chsh -s "$zsh_path"
+    info "Making zsh the login shell"
+    sudo chsh -s "$zsh_path" "$USER"
     success "zsh is the login shell (from the next login)"
 fi

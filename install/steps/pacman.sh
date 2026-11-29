@@ -9,6 +9,7 @@ if grep -q "^\[multilib\]" /etc/pacman.conf; then
 else
     info "Enabling multilib"
     sudo sed -i '/^#\[multilib\]/,/Include/s/^#//' /etc/pacman.conf
+    grep -q "^\[multilib\]" /etc/pacman.conf || fail "No [multilib] section in /etc/pacman.conf to enable: add it there"
     success "multilib enabled"
 fi
 

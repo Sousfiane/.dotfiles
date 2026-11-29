@@ -21,7 +21,7 @@ fi
 # the Ziro colour scheme that goes with the current palette; spotify-themed runs this step again when the
 # palette changes
 source "$DOTFILES/config/theme/lib.sh"
-SCHEME=$(jq -r '.spicetify' "$(theme_current)" 2>/dev/null)
+SCHEME=$(jq -r '.spicetify' "$(theme_current)" 2>/dev/null) || true
 [[ -n $SCHEME && $SCHEME != null ]] || SCHEME=rose-pine
 
 # fields left out keep spicetify's defaults
