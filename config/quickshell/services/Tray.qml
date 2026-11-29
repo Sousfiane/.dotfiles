@@ -41,7 +41,7 @@ Singleton {
 
     // ---------- the icons ----------
 
-    // left: the app's own action (most bring their window back). Apps that can't do that get launched again
+    // left: the app's window if it has one open, wherever it is. Else its own action (most bring their window back). Apps that can't do that get launched again
     // from their desktop entry, which for single-instance apps (Steam, Vesktop...) brings the running window
     // up; with no entry to launch, the menu. Right: the menu.
     function click(item, button) {
@@ -49,6 +49,8 @@ Singleton {
             openMenu(item);
         else if (button === Qt.MiddleButton)
             item.secondaryActivate();
+        else if (windowFor(item))
+            focusWindow(windowFor(item));
         else if (!item.onlyMenu && !menuOnly.includes(item.id))
             item.activate();
         else if (entry(item))
@@ -60,9 +62,23 @@ Singleton {
     // the desktop entry behind a tray item: its id is usually the app's ("steam"), sometimes with a suffix
     // ("vesktop_status_icon_1")
     function entry(item) {
-        const id = item.id ?? "";
-        const base = id.replace(/[_-]status[_-]?icon.*$/i, "").replace(/[_-]client$/i, "");
-        return Apps.entryFor(base) ?? Apps.entryFor(item.title);
+        return Apps.entryFor(baseId(item)) ?? Apps.entryFor(item.title);
+    }
+
+    function baseId(item) {
+        return (item.id ?? "").replace(/[_-]status[_-]?icon.*$/i, "").replace(/[_-]client$/i, "");
+    }
+
+    // the app's open window, or null
+    function windowFor(item) {
+        const e = entry(item);
+        const names = [baseId(item), item.title ?? "", e?.id ?? "", e?.startupClass ?? ""];
+        return Windows.windowFor(names.map(s => s.toLowerCase()).filter(s => s !== ""));
+    }
+
+    function focusWindow(w) {
+        Panels.hide("tray");
+        Windows.focus(w);
     }
 
     // ---------- apps with nothing to activate ----------

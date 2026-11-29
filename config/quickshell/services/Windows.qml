@@ -5,7 +5,7 @@ import QtQuick
 import qs.config
 
 // Hyprland windows: what app a window is, and acting on one (the dock, the workspace cards, the
-// notifications going to their app).
+// notifications and the tray going to their app).
 Singleton {
     // a window's app id (Wayland) or class (XWayland), "" when unknown
     function windowClass(w) {
@@ -22,6 +22,16 @@ Singleton {
     // the "0x..." address Hyprland's selectors take
     function address(w) {
         return "0x" + String(w.address).replace(/^0x/, "");
+    }
+
+    // the most recently focused window of the app going by one of `names` (lowercase), or null
+    function windowFor(names) {
+        const matches = Hyprland.toplevels.values.filter(w => {
+            const cls = windowClass(w).toLowerCase();
+            return cls !== "" && names.some(n => cls === n || cls.endsWith("." + n) || n.endsWith("." + cls));
+        });
+        matches.sort((a, b) => (a.lastIpcObject?.focusHistoryID ?? 1e9) - (b.lastIpcObject?.focusHistoryID ?? 1e9));
+        return matches[0] ?? null;
     }
 
     function focus(w) {

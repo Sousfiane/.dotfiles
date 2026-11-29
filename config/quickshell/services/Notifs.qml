@@ -83,21 +83,11 @@ Singleton {
         return names.map(s => s.toLowerCase()).filter(s => s !== "");
     }
 
-    // the app's most recently focused window, or null
-    function windowFor(names) {
-        const matches = Hyprland.toplevels.values.filter(w => {
-            const cls = Windows.windowClass(w).toLowerCase();
-            return cls !== "" && names.some(n => cls === n || cls.endsWith("." + n) || n.endsWith("." + cls));
-        });
-        matches.sort((a, b) => (a.lastIpcObject?.focusHistoryID ?? 1e9) - (b.lastIpcObject?.focusHistoryID ?? 1e9));
-        return matches[0] ?? null;
-    }
-
     // a click on a toast or a history entry
     function activate(n: Notif) {
         const invoked = invokeDefault(n.notification);
         const desktop = desktopEntryFor(n);
-        const win = windowFor(namesFor(n, desktop));
+        const win = Windows.windowFor(namesFor(n, desktop));
 
         Panels.hide("notifs");
 
