@@ -1,9 +1,3 @@
-hl.config({
-	animations = {
-		enabled = true,
-	},
-})
-
 -- Same curves and durations as quickshell/config/Motion.qml (speed is in tenths of a second):
 --   move  (easeInOutQuart) A -> B, both on screen   2   = 200 ms
 --   enter (easeOutExpo)    arriving                  2   = 200 ms

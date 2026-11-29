@@ -37,39 +37,21 @@ if hl.plugin.hyprbars ~= nil then
 		},
 	})
 
-	-- Buttons are placed from the edge inward: the first one added sits rightmost.
-	-- Plain dots, no icons: red closes, gold fullscreens, blue toggles floating, iris toggles the popout.
-	local dsp = function(d)
-		return "hyprctl dispatch '" .. d .. "'"
+	-- Buttons are placed from the edge inward: the first one added sits rightmost. Plain dots, no icons.
+	-- A Lua function is a valid dispatch: the last two are SUPER + SHIFT + F's and SUPER + P's own toggles.
+	local buttons = {
+		{ color = "love", action = "hl.dsp.window.close()" },
+		{ color = "gold", action = "hl.dsp.window.fullscreen()" },
+		{ color = "foam", action = 'require("actions.floating").toggle' },
+		{ color = "iris", action = 'require("actions.popout").toggle' },
+	}
+	for _, b in ipairs(buttons) do
+		hl.plugin.hyprbars.add_button({
+			bg_color = theme.rgb(b.color),
+			fg_color = theme.rgb("base"),
+			size = 12,
+			icon = "",
+			action = "hyprctl dispatch '" .. b.action .. "'",
+		})
 	end
-	hl.plugin.hyprbars.add_button({
-		bg_color = theme.rgb("love"),
-		fg_color = theme.rgb("base"),
-		size = 12,
-		icon = "",
-		action = dsp("hl.dsp.window.close()"),
-	})
-	hl.plugin.hyprbars.add_button({
-		bg_color = theme.rgb("gold"),
-		fg_color = theme.rgb("base"),
-		size = 12,
-		icon = "",
-		action = dsp("hl.dsp.window.fullscreen()"),
-	})
-	-- the same toggle as SUPER + SHIFT + F (actions/floating.lua)
-	hl.plugin.hyprbars.add_button({
-		bg_color = theme.rgb("foam"),
-		fg_color = theme.rgb("base"),
-		size = 12,
-		icon = "",
-		action = dsp('require("actions.floating").toggle'),
-	})
-	-- a lua function is a valid dispatch: the same toggle as SUPER + P (actions/popout.lua)
-	hl.plugin.hyprbars.add_button({
-		bg_color = theme.rgb("iris"),
-		fg_color = theme.rgb("base"),
-		size = 12,
-		icon = "",
-		action = dsp('require("actions.popout").toggle'),
-	})
 end

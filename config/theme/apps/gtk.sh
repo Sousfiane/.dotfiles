@@ -6,7 +6,7 @@
 set -uo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/../lib.sh"
 
-file=$(theme_current)
+theme_load
 
 if command -v gsettings >/dev/null; then
     GNOME=org.gnome.desktop.interface
@@ -34,7 +34,8 @@ if [[ -f $css && ( -L $link || ! -e $link ) && $(readlink "$link") != "$css" ]];
                 jq -r ".data[][0] // empty")
             "$1" save org.gnome.Nautilus
             nautilus -q
-            while pgrep -x nautilus >/dev/null; do sleep 0.2; done
+            for _ in $(seq 75); do pgrep -x nautilus >/dev/null || break; sleep 0.2; done
+            pgrep -x nautilus >/dev/null && exit     # still there after 15 s: left as it is
             exec "$1" start org.gnome.Nautilus "while IFS= read -r uri; do
                 [[ -n \$uri ]] && uwsm-app -- nautilus --new-window \"\$uri\"
             done <<<\"\$locations\""' _ "$(dirname "${BASH_SOURCE[0]}")/../reopen.sh" >/dev/null 2>&1

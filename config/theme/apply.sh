@@ -41,7 +41,7 @@ esac
 
 status=0
 for app in "$dir"/apps/*.sh; do
-    if ! "$app"; then
+    if ! "$app" 9>&-; then       # without the lock: what it starts may outlive this
         echo "apply.sh: ${app##*/} failed" >&2
         status=1
     fi

@@ -22,13 +22,13 @@ mkdir -p "$THEME_STATE"
 [[ -s $THEME_STATE/palette ]] || jq -r '.palette // "rose-pine"' "$THEME_DIR/theme.json" >"$THEME_STATE/palette"
 [[ -s $THEME_STATE/fonts.json ]] || echo '{}' >"$THEME_STATE/fonts.json"
 
-fonts="$THEME_STATE/fonts.json"
-jq -e 'type == "object"' "$fonts" >/dev/null 2>&1 || fonts=<(echo '{}')   # one that doesn't parse is ignored
+# the fonts picked; a file that doesn't parse is ignored
+fonts=$(jq -ce 'select(type == "object")' "$THEME_STATE/fonts.json" 2>/dev/null) || fonts='{}'
 
 name=$(theme_palette_name)
-merged=$(jq -s --arg name "$name" '.[0] as $t | .[1] as $f | .[2] as $p
-    | ($t | .font += $f) + $p + {palette: $name}' \
-    "$THEME_DIR/theme.json" "$fonts" "$THEME_DIR/palettes/$name.json") || {
+merged=$(jq -s --arg name "$name" --argjson fonts "$fonts" '.[0] as $t | .[1] as $p
+    | ($t | .font += $fonts) + $p + {palette: $name}' \
+    "$THEME_DIR/theme.json" "$THEME_DIR/palettes/$name.json") || {
     echo "merge.sh: theme.json or palettes/$name.json doesn't parse: current.json left as it was" >&2
     exit 1
 }

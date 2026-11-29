@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# tmux's colours and status bar, from ~/.config/theme/theme.json and the palette it names (config/theme in
-# the dotfiles), which quickshell, Hyprland, kitty and Neovim read too. tmux.conf runs this with
+# tmux's colours and status bar, from the merged theme (~/.local/state/theme/current.json), which quickshell,
+# Hyprland, kitty and Neovim read too. tmux.conf runs this with
 # run-shell, so it applies on start and whenever the config is sourced again.
 #
 #   left:   session name (love while the prefix is pressed)

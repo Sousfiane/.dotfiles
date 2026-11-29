@@ -9,9 +9,9 @@
 # The colour scheme's name, which its popup shows, is Dark Reader's own when one has these colours (Rosé
 # Pine: dark is Rosé Pine, light is Dawn), the palette's otherwise.
 #
-#   darkreader.py <theme.json>     the merged theme (~/.local/state/theme/current.json) or a palette
+#   darkreader.py <theme.json> <profile>...     the merged theme (~/.local/state/theme/current.json) or a
+#                                               palette, and Zen's profile folders (zen.sh finds them)
 
-import configparser
 import json
 import os
 import sqlite3
@@ -19,23 +19,6 @@ import sys
 import zipfile
 
 EXT = "addon@darkreader.org"
-HOME = os.path.expanduser("~")
-
-
-def profiles():
-    # each profile listed in Zen's profiles.ini that has been opened (it has a prefs.js)
-    for root in (f"{HOME}/.config/zen", f"{HOME}/.zen"):
-        ini = configparser.RawConfigParser()
-        if not ini.read(f"{root}/profiles.ini"):
-            continue
-        for section in ini.sections():
-            path = ini.get(section, "Path", fallback=None)
-            if not path:
-                continue
-            if ini.get(section, "IsRelative", fallback="1") == "1":
-                path = os.path.join(root, path)
-            if os.path.isfile(f"{path}/prefs.js"):
-                yield path
 
 
 def builtin_scheme(profile, which, bg, fg):
@@ -69,7 +52,7 @@ def main():
     bg, fg = palette["colors"]["base"], palette["colors"]["text"]
     which, prefix = ("DARK", "darkScheme") if dark else ("LIGHT", "lightScheme")
 
-    for profile in profiles():
+    for profile in sys.argv[2:]:
         db_path = f"{profile}/storage-sync-v2.sqlite"
         if not os.path.isfile(db_path):
             continue

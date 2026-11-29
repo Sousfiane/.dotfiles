@@ -11,7 +11,7 @@ bindkey -e
 source_if_exists $HOME/.config/zsh/prompt.zsh
 source_if_exists $HOME/.config/zsh/aliases.zsh
 source_if_exists $HOME/.config/zsh/history.zsh
-source_if_exists <(fzf --zsh)
+(( $+commands[fzf] )) && source <(fzf --zsh)
 
 # fzf's and ls's colours follow the theme (set in zprofile): checked again before every prompt and command,
 # and before fzf's key bindings and tab completion
@@ -89,10 +89,8 @@ bindkey '^[[Z' undo                                             # Shift+tab undo
 zmodload zsh/complist
 bindkey -M menuselect '^[[Z' reverse-menu-complete              # Shift+tab in the completion menu: previous entry
 
-# Theming section
-autoload -U compinit colors
-compinit -d
-colors
+autoload -Uz compinit
+compinit
 
 # less: the prompt and the search matches
 export LESS_TERMCAP_se=$'\E[0m'

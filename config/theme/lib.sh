@@ -32,11 +32,16 @@ theme_current() {
     printf '%s\n' "$THEME_CURRENT"
 }
 
-# what an apps/ script starts with: the merged theme, and the status it exits with
+# what an apps/ script starts with: the merged theme, and the status it exits with. Without a theme that can be
+# read, the script stops there: it would write its files with no colours in them
 # shellcheck disable=SC2034
 theme_load() {
     file=$(theme_current)
     theme=$(<"$file")
+    if ! jq -e '.colors | type == "object"' >/dev/null 2>&1 <<<"$theme"; then
+        echo "${0##*/}: can't read the theme in $file" >&2
+        exit 1
+    fi
     status=0
 }
 

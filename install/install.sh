@@ -103,7 +103,7 @@ if $needs_sudo; then
         sudo -n true
         sleep 50
         kill -0 "$$" 2>/dev/null || exit
-    done 2>/dev/null &
+    done &>/dev/null &       # off the log too: its last sleep would keep tee, and whoever reads it, waiting
     SUDO_KEEPALIVE=$!
     trap 'kill $SUDO_KEEPALIVE 2>/dev/null' EXIT
 fi

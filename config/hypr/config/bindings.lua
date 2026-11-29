@@ -1,9 +1,3 @@
--- Mod keys
-local mod = "SUPER"
-local shift = "SHIFT"
-local ctrl = "CTRL"
-local alt = "ALT"
-
 -- Quickshell commands (menus, volume, media, OSD): `qs ipc call <target> <function>`
 local qs = "qs ipc call "
 
@@ -11,15 +5,15 @@ local qs = "qs ipc call "
 -- 🪟 Window management
 --------------------------------------------------
 
-hl.bind(mod .. " + Q", hl.dsp.window.close(), { description = "Close active window" })
+hl.bind("SUPER + Q", hl.dsp.window.close(), { description = "Close active window" })
 
-hl.bind(mod .. " + F", hl.dsp.window.fullscreen(), { description = "Toggle fullscreen" })
+hl.bind("SUPER + F", hl.dsp.window.fullscreen(), { description = "Toggle fullscreen" })
 
-hl.bind(mod .. " + " .. shift .. " + F", require("actions.floating").toggle, { description = "Toggle floating and resize window" })
+hl.bind("SUPER + SHIFT + F", require("actions.floating").toggle, { description = "Toggle floating and resize window" })
 
-hl.bind(mod .. " + P", require("actions.popout").toggle, { description = "Toggle picture-in-picture / popup mode" })
+hl.bind("SUPER + P", require("actions.popout").toggle, { description = "Toggle picture-in-picture / popup mode" })
 
-hl.bind(mod .. " + T", require("actions.tv").toggle, { description = "Toggle the TV (left of the main screen)" })
+hl.bind("SUPER + T", require("actions.tv").toggle, { description = "Toggle the TV (left of the main screen)" })
 
 --------------------------------------------------
 -- 🚀 Menus
@@ -37,25 +31,21 @@ local menus = {
 	{ key = "S", target = "screenshot", description = "Menu: Screenshot" },
 	{ key = "Escape", target = "power", description = "Menu: Power" },
 	-- SUPER + / : on the French layout / is SHIFT + :, so SHIFT is part of the bind
-	{ key = shift .. " + slash", target = "keybinds", description = "Menu: Keybinds" },
-	{ key = alt .. " + Space", target = "hub", description = "Menu: Hub" },
+	{ key = "SHIFT + slash", target = "keybinds", description = "Menu: Keybinds" },
+	{ key = "ALT + Space", target = "hub", description = "Menu: Hub" },
 }
 
 for _, m in ipairs(menus) do
-	hl.bind(mod .. " + " .. m.key, hl.dsp.exec_cmd(qs .. m.target .. " toggle"), { description = m.description })
+	hl.bind("SUPER + " .. m.key, hl.dsp.exec_cmd(qs .. m.target .. " toggle"), { description = m.description })
 end
 
 --------------------------------------------------
 -- 🔌 Session
 --------------------------------------------------
 
-hl.bind(mod .. " + Backspace", hl.dsp.exec_cmd(qs .. "lock lock"), { description = "Lock screen" })
+hl.bind("SUPER + Backspace", hl.dsp.exec_cmd(qs .. "lock lock"), { description = "Lock screen" })
 
-hl.bind(
-	mod .. " + " .. shift .. " + Backspace",
-	hl.dsp.exec_cmd("uwsm stop"),
-	{ description = "Stop session / Logout" }
-)
+hl.bind("SUPER + SHIFT + Backspace", hl.dsp.exec_cmd("uwsm stop"), { description = "Stop session / Logout" })
 
 --------------------------------------------------
 -- 🪄 App switcher
@@ -64,15 +54,27 @@ hl.bind(
 -- the app switcher (macOS's Cmd + Tab, with ALT: SUPER + Tab is the workspaces). ALT + ² (the key above Tab,
 -- by keycode) goes through the windows of the app in front, as Cmd + ` does. Letting go of ALT goes to the
 -- chosen one: passed on to the apps too (non_consuming), and a no-op when the switcher isn't open
-hl.bind(alt .. " + Tab", hl.dsp.exec_cmd(qs .. "switcher next apps"), { description = "App switcher: next app" })
-hl.bind(alt .. " + " .. shift .. " + Tab", hl.dsp.exec_cmd(qs .. "switcher prev apps"), { description = "App switcher: previous app" })
-hl.bind(alt .. " + code:49", hl.dsp.exec_cmd(qs .. "switcher next windows"), { description = "App switcher: next window of the app" })
+hl.bind("ALT + Tab", hl.dsp.exec_cmd(qs .. "switcher next apps"), { description = "App switcher: next app" })
 hl.bind(
-	alt .. " + " .. shift .. " + code:49",
+	"ALT + SHIFT + Tab",
+	hl.dsp.exec_cmd(qs .. "switcher prev apps"),
+	{ description = "App switcher: previous app" }
+)
+hl.bind(
+	"ALT + code:49",
+	hl.dsp.exec_cmd(qs .. "switcher next windows"),
+	{ description = "App switcher: next window of the app" }
+)
+hl.bind(
+	"ALT + SHIFT + code:49",
 	hl.dsp.exec_cmd(qs .. "switcher prev windows"),
 	{ description = "App switcher: previous window of the app" }
 )
-hl.bind(alt .. " + Alt_L", hl.dsp.exec_cmd(qs .. "switcher commit"), { release = true, non_consuming = true, description = "App switcher: go (ALT let go)" })
+hl.bind(
+	"ALT + Alt_L",
+	hl.dsp.exec_cmd(qs .. "switcher commit"),
+	{ release = true, non_consuming = true, description = "App switcher: go (ALT let go)" }
+)
 
 --------------------------------------------------
 -- 🖥️ Applications
@@ -81,28 +83,28 @@ hl.bind(alt .. " + Alt_L", hl.dsp.exec_cmd(qs .. "switcher commit"), { release =
 -- the terminal always opens a new one, here; the others go to the app when it's open (actions/apps.lua)
 local apps = require("actions.apps")
 
-hl.bind(mod .. " + Return", hl.dsp.exec_cmd("uwsm-app -- xdg-terminal-exec"), { description = "Open terminal" })
+hl.bind("SUPER + Return", hl.dsp.exec_cmd("uwsm-app -- xdg-terminal-exec"), { description = "Open terminal" })
 
 hl.bind(
-	mod .. " + " .. shift .. " + Return",
+	"SUPER + SHIFT + Return",
 	hl.dsp.exec_cmd("uwsm-app -- xdg-terminal-exec --app-id=FloatingTerm"),
 	{ description = "Open floating terminal" }
 )
 
 hl.bind(
-	mod .. " + E",
+	"SUPER + E",
 	apps.focus_or_open("org.gnome.Nautilus", "uwsm-app -- nautilus"),
 	{ description = "Go to or open file manager (Nautilus)" }
 )
 
 hl.bind(
-	mod .. " + B",
+	"SUPER + B",
 	apps.focus_or_open("zen", "uwsm-app -- zen-browser"),
 	{ description = "Go to or open browser (Zen)" }
 )
 
 hl.bind(
-	mod .. " + C",
+	"SUPER + C",
 	apps.focus_or_open("vesktop", "uwsm-app -- vesktop"),
 	{ description = "Go to or open chat (Vesktop)" }
 )
@@ -114,7 +116,7 @@ hl.bind(
 -- Quickshell is a user service (install/units/quickshell.service): restarted through it, so it stays one that
 -- comes back after a crash (a `qs` killed and started by hand would run outside it)
 hl.bind(
-	mod .. " + " .. shift .. " + R",
+	"SUPER + SHIFT + R",
 	hl.dsp.exec_cmd("systemctl --user restart quickshell"),
 	{ description = "Restart Quickshell" }
 )
@@ -123,60 +125,48 @@ hl.bind(
 -- 🧭 Focus (vim-style)
 --------------------------------------------------
 
-hl.bind(mod .. " + H", hl.dsp.layout("focus l"), { description = "Focus window left" })
-hl.bind(mod .. " + J", hl.dsp.layout("focus d"), { description = "Focus window down" })
-hl.bind(mod .. " + K", hl.dsp.layout("focus u"), { description = "Focus window up" })
-hl.bind(mod .. " + L", hl.dsp.layout("focus r"), { description = "Focus window right" })
+hl.bind("SUPER + H", hl.dsp.layout("focus l"), { description = "Focus window left" })
+hl.bind("SUPER + J", hl.dsp.layout("focus d"), { description = "Focus window down" })
+hl.bind("SUPER + K", hl.dsp.layout("focus u"), { description = "Focus window up" })
+hl.bind("SUPER + L", hl.dsp.layout("focus r"), { description = "Focus window right" })
 
 --------------------------------------------------
 -- 🔄 Swap windows
 --------------------------------------------------
 
-hl.bind(mod .. " + " .. shift .. " + H", hl.dsp.layout("swapcol l"), { description = "Swap column left" })
-hl.bind(mod .. " + " .. shift .. " + L", hl.dsp.layout("swapcol r"), { description = "Swap column right" })
+hl.bind("SUPER + SHIFT + H", hl.dsp.layout("swapcol l"), { description = "Swap column left" })
+hl.bind("SUPER + SHIFT + L", hl.dsp.layout("swapcol r"), { description = "Swap column right" })
 
 --------------------------------------------------
 -- 🖱️ The strip (scrolling layout), as on a trackpad
 --------------------------------------------------
 
 -- the wheel goes along the strip, column by column (down is right); with SHIFT, workspace by workspace
-hl.bind(mod .. " + mouse_down", hl.dsp.layout("focus r"), { description = "Focus column right (wheel)" })
-hl.bind(mod .. " + mouse_up", hl.dsp.layout("focus l"), { description = "Focus column left (wheel)" })
-hl.bind(
-	mod .. " + " .. shift .. " + mouse_down",
-	hl.dsp.focus({ workspace = "m+1" }),
-	{ description = "Next workspace (wheel)" }
-)
-hl.bind(
-	mod .. " + " .. shift .. " + mouse_up",
-	hl.dsp.focus({ workspace = "m-1" }),
-	{ description = "Previous workspace (wheel)" }
-)
+hl.bind("SUPER + mouse_down", hl.dsp.layout("focus r"), { description = "Focus column right (wheel)" })
+hl.bind("SUPER + mouse_up", hl.dsp.layout("focus l"), { description = "Focus column left (wheel)" })
+hl.bind("SUPER + SHIFT + mouse_down", hl.dsp.focus({ workspace = "m+1" }), { description = "Next workspace (wheel)" })
+hl.bind("SUPER + SHIFT + mouse_up", hl.dsp.focus({ workspace = "m-1" }), { description = "Previous workspace (wheel)" })
 
 -- the column's width, through the layout's widths (⅓, ½, ⅔, full: scrolling:explicit_column_widths), as
 -- macOS tiles a window to halves and thirds
 -- (CTRL: SUPER + ALT + a letter is OBS's)
-hl.bind(mod .. " + R", hl.dsp.layout("colresize +conf"), { description = "Column wider (⅓ ½ ⅔ full)" })
-hl.bind(mod .. " + " .. ctrl .. " + R", hl.dsp.layout("colresize -conf"), { description = "Column narrower" })
-hl.bind(mod .. " + " .. ctrl .. " + mouse_up", hl.dsp.layout("colresize +conf"), { description = "Column wider (wheel)" })
-hl.bind(
-	mod .. " + " .. ctrl .. " + mouse_down",
-	hl.dsp.layout("colresize -conf"),
-	{ description = "Column narrower (wheel)" }
-)
+hl.bind("SUPER + R", hl.dsp.layout("colresize +conf"), { description = "Column wider (⅓ ½ ⅔ full)" })
+hl.bind("SUPER + CTRL + R", hl.dsp.layout("colresize -conf"), { description = "Column narrower" })
+hl.bind("SUPER + CTRL + mouse_up", hl.dsp.layout("colresize +conf"), { description = "Column wider (wheel)" })
+hl.bind("SUPER + CTRL + mouse_down", hl.dsp.layout("colresize -conf"), { description = "Column narrower (wheel)" })
 
 --------------------------------------------------
 -- 🔀 Move workspace between monitors
 --------------------------------------------------
 
 hl.bind(
-	mod .. " + " .. ctrl .. " + H",
+	"SUPER + CTRL + H",
 	hl.dsp.workspace.move({ monitor = "l" }),
 	{ description = "Move workspace to left monitor" }
 )
 
 hl.bind(
-	mod .. " + " .. ctrl .. " + L",
+	"SUPER + CTRL + L",
 	hl.dsp.workspace.move({ monitor = "r" }),
 	{ description = "Move workspace to right monitor" }
 )
@@ -185,39 +175,30 @@ hl.bind(
 -- 📑 Workspaces
 --------------------------------------------------
 
--- 1 to 9, by keycode: the number row, whatever it types
-local codes = { 10, 11, 12, 13, 14, 15, 16, 17, 18 }
-
-for i, code in ipairs(codes) do
-	hl.bind(mod .. " + code:" .. code, hl.dsp.focus({ workspace = i }), { description = "Switch to workspace " .. i })
+-- by keycode (1 is 10, 9 is 18): the number row, whatever it types
+for i = 1, 9 do
+	local code = 9 + i
+	hl.bind("SUPER + code:" .. code, hl.dsp.focus({ workspace = i }), { description = "Switch to workspace " .. i })
 	hl.bind(
-		mod .. " + " .. shift .. " + code:" .. code,
+		"SUPER + SHIFT + code:" .. code,
 		hl.dsp.window.move({ workspace = i }),
 		{ description = "Move window to workspace " .. i }
 	)
 end
 
-hl.bind(mod .. " + TAB", hl.dsp.focus({ workspace = "m+1" }), { description = "Next workspace" })
+hl.bind("SUPER + TAB", hl.dsp.focus({ workspace = "m+1" }), { description = "Next workspace" })
 
-hl.bind(mod .. " + " .. shift .. " + TAB", hl.dsp.focus({ workspace = "m-1" }), { description = "Previous workspace" })
+hl.bind("SUPER + SHIFT + TAB", hl.dsp.focus({ workspace = "m-1" }), { description = "Previous workspace" })
 
-hl.bind(
-	mod .. " + " .. ctrl .. " + TAB",
-	hl.dsp.focus({ workspace = "previous" }),
-	{ description = "Toggle previous workspace" }
-)
+hl.bind("SUPER + CTRL + TAB", hl.dsp.focus({ workspace = "previous" }), { description = "Toggle previous workspace" })
 
-hl.bind(
-	mod .. " + " .. shift .. " + N",
-	hl.dsp.focus({ workspace = "empty" }),
-	{ description = "Go to first empty workspace" }
-)
+hl.bind("SUPER + SHIFT + N", hl.dsp.focus({ workspace = "empty" }), { description = "Go to first empty workspace" })
 
 --------------------------------------------------
 -- 🖱️ Mouse actions
 --------------------------------------------------
 
-hl.bind(mod .. " + mouse:272", hl.dsp.window.drag(), { mouse = true, description = "Drag window" })
+hl.bind("SUPER + mouse:272", hl.dsp.window.drag(), { mouse = true, description = "Drag window" })
 
 --------------------------------------------------
 -- 🔊 Volume (Quickshell shows the OSD)
@@ -279,8 +260,8 @@ local obs = {
 
 for _, o in ipairs(obs) do
 	hl.bind(
-		mod .. " + " .. alt .. " + " .. o.key,
-		hl.dsp.send_shortcut({ mods = mod .. " + " .. alt, key = o.key, window = "class:^(obs)$" }),
+		"SUPER + ALT + " .. o.key,
+		hl.dsp.send_shortcut({ mods = "SUPER + ALT", key = o.key, window = "class:^(obs)$" }),
 		{ description = o.description }
 	)
 end

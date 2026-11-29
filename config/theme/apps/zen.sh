@@ -10,12 +10,6 @@ source "$(dirname "${BASH_SOURCE[0]}")/../lib.sh"
 
 theme_load
 
-# its colours as they were, to tell whether they change
-zen_colors() {
-    cat "$HOME"/.config/zen/*/chrome/userChrome.css "$HOME"/.zen/*/chrome/userChrome.css 2>/dev/null | md5sum
-}
-zen_before=$(zen_colors)
-
 # ---------- Zen browser ----------
 
 # Zen's own colours are CSS variables (zen-theme.css in its omni.ja), most derived from one accent: they're
@@ -60,6 +54,14 @@ zen_profiles() {
     done | sort -u
 }
 
+mapfile -t profiles < <(zen_profiles)
+
+# its colours as they are, to tell whether they change
+zen_colors() {
+    cat "${profiles[@]/%//chrome/userChrome.css}" 2>/dev/null </dev/null | md5sum
+}
+zen_before=$(zen_colors)
+
 # a file written here, or none yet: one the user made themselves is never replaced
 ours() {
     [[ ! -e $1 ]] || grep -q "Written by ~/.config/theme/" "$1"
@@ -67,7 +69,7 @@ ours() {
 
 zen() {
     local profile file status=0
-    while IFS= read -r profile; do
+    for profile in "${profiles[@]}"; do
         for file in chrome/userChrome.css:zen_chrome chrome/userContent.css:zen_content user.js:zen_prefs; do
             if ours "$profile/${file%%:*}"; then
                 theme_write "$profile/${file%%:*}" "${file##*:}" || status=1
@@ -75,13 +77,13 @@ zen() {
                 echo "zen.sh: $profile/${file%%:*} isn't one of these files: left as it is" >&2
             fi
         done
-    done < <(zen_profiles)
+    done
     return $status
 }
 
 zen || status=1
 
-darkreader=(python3 -I "$(dirname "${BASH_SOURCE[0]}")/darkreader.py" "$file")
+darkreader=(python3 -I "$(dirname "${BASH_SOURCE[0]}")/darkreader.py" "$file" "${profiles[@]}")
 if main=$(pgrep -o -x zen-bin); then
     if [[ $(zen_colors) != "$zen_before" ]]; then
         theme_detach bash -c '

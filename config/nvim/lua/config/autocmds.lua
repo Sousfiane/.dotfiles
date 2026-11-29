@@ -48,7 +48,11 @@ vim.api.nvim_create_autocmd("LspAttach", {
 			vim.api.nvim_create_autocmd("LspDetach", {
 				group = highlight,
 				buffer = buf,
-				callback = function()
+				callback = function(detached)
+					-- another server leaving this buffer (eslint, next to ts_ls) changes nothing
+					if detached.data.client_id ~= client.id then
+						return
+					end
 					vim.lsp.buf.clear_references()
 					vim.api.nvim_del_augroup_by_id(highlight)
 				end,

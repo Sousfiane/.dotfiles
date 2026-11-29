@@ -10,10 +10,6 @@ hl.config({
 
 	decoration = {
 		rounding = theme.radius.large, -- the corners of every surface, the shell's too (Theme.radiusLarge)
-		rounding_power = 2,
-
-		active_opacity = 1.0,
-		inactive_opacity = 1.0,
 
 		shadow = {
 			-- soft and diffuse so no dark ring hugs the border (keeps it the same colour as the bar underline)
@@ -28,8 +24,6 @@ hl.config({
 			enabled = true,
 			size = 6,
 			passes = 3,
-
-			vibrancy = 0.1696,
 		},
 	},
 })
