@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 # The imports of Quickshell's QML, for qml.sh: every type of the shell a file uses comes from its own folder or
 # an import, no import of the shell's folders is unused, no two files share a type's name, and no inline component
-# is based on a type of its own folder (the running shell refuses it, though it compiles alone).
+# is based on a type of its own folder (the running shell refuses it, though it compiles alone). And no JavaScript
+# that QML's engine lacks: it compiles too, and fails when it's reached.
 #
 #   qml_imports.py <config/quickshell>
 #
@@ -16,6 +17,17 @@ from pathlib import Path
 root = Path(sys.argv[1])
 files = {str(p.relative_to(root)): p.read_text() for p in sorted(root.rglob("*.qml"))}
 problems = []
+
+# what Qt 6.12's engine doesn't have (typeof each in a Component.onCompleted says), of what one might write
+MISSING_METHODS = (
+    "at|flat|flatMap|findLast|findLastIndex|toSorted|toReversed|toSpliced|with|replaceAll|matchAll|trimStart|trimEnd"
+    "|isWellFormed|finally"
+)
+MISSING_NAMES = (
+    r"Object\.(?:fromEntries|hasOwn|groupBy)|Promise\.(?:allSettled|any|withResolvers)"
+    r"|structuredClone|queueMicrotask|globalThis|WeakRef"
+)
+MISSING = re.compile(rf"\.(?:{MISSING_METHODS})\s*\(|\b(?:{MISSING_NAMES})\b")
 
 by_name = defaultdict(list)
 for path in files:
@@ -36,6 +48,10 @@ for path, text in files.items():
     here = os.path.dirname(path)
     body = code(text)
     imports = {m.replace(".", "/") for m in re.findall(r"^import qs\.([\w.]+)", text, re.MULTILINE)}
+    for m in MISSING.finditer(body):
+        line = text[: text.find(m.group())].count("\n") + 1
+        problems.append(f"{path}:{line}: {m.group().strip('.( ')} isn't in QML's JavaScript")
+
     inline = dict(re.findall(r"\bcomponent (\w+)\s*:\s*(\w+)", body))
 
     for name, base in inline.items():

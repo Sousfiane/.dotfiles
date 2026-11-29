@@ -6,7 +6,8 @@
 #   theme.sh            against HEAD
 #   theme.sh <commit>   against that one (HEAD~3, main...)
 #
-# Also fails, whatever the commit, when a script fails, or leaves a {{name}} or a null in a file.
+# Also fails, whatever the commit, when a script fails, or leaves a {{name}} or a null in a file, or when merge.sh
+# takes a palette or a theme.json that lacks something, or touches the last good theme then.
 #
 # The scripts see nothing of the session (no environment, no D-Bus, no Hyprland), and the programs they would
 # reload, restart or ask are stand-ins that only note the call, so the calls are compared too.
@@ -93,4 +94,28 @@ for out in "$work"/now.out/*; do
         status=1
     fi
 done
+
+# a broken file is refused, and the theme made before it stays
+broken() {
+    local what=$1 file=$2 filter=$3 state="$home/.local/state/theme" good
+    rm -rf "$home"
+    mkdir -p "$home/.config" "$state"
+    cp -a "$work/now/config/theme" "$home/.config/theme"
+    echo rose-pine >"$state/palette"
+    sandboxed "$home/.config/theme/merge.sh" || { echo "merge.sh fails on the theme as it is"; return 1; }
+    good=$(cat "$state"/current.*)
+    jq "$filter" "$work/now/config/theme/$file" >"$home/.config/theme/$file"
+    sandboxed "$home/.config/theme/merge.sh" 2>/dev/null
+    if [[ $? -ne 1 || $(cat "$state"/current.*) != "$good" ]]; then
+        echo "merge.sh takes $what"
+        return 1
+    fi
+}
+broken "an empty palette" palettes/rose-pine.json empty || status=1
+broken "a palette without colours" palettes/rose-pine.json 'del(.colors)' || status=1
+broken "a palette with a colour missing" palettes/rose-pine.json 'del(.colors.iris)' || status=1
+broken "a colour that isn't one" palettes/rose-pine.json '.colors.iris = "purple"' || status=1
+broken "an empty theme.json" theme.json empty || status=1
+broken "a terminal colour the palette lacks" theme.json '.terminal.red = "nope"' || status=1
+
 exit $status

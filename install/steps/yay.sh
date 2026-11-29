@@ -3,7 +3,8 @@
 
 source "$(dirname "${BASH_SOURCE[0]}")/../lib.sh"
 
-if command -v yay &>/dev/null; then
+# run, not only found: after an upgrade of pacman's library (libalpm) an older yay doesn't start any more
+if yay --version &>/dev/null; then
     success "yay already installed"
     exit 0
 fi

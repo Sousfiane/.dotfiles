@@ -11,6 +11,9 @@ Description=Quickshell, the desktop shell
 PartOf=graphical-session.target
 After=graphical-session.target
 ConditionEnvironment=WAYLAND_DISPLAY
+# never given up on (by default systemd stops after 5 crashes in 10 s): it's the lock screen, and without it a locked
+# session can only be ended from another console
+StartLimitIntervalSec=0
 
 [Service]
 # exec: started once qs itself runs, so a qs that can't be run fails the start instead of looking started
@@ -24,7 +27,10 @@ Environment=MALLOC_CONF=thp:never,narenas:4
 # ($$ is a $ for the shell: systemd expands $ itself)
 ExecStart=/bin/sh -c 'v=/usr/share/glvnd/egl_vendor.d/10_nvidia.json; if [ -e /proc/driver/nvidia/version ] && [ -e "$$v" ]; then export __EGL_VENDOR_LIBRARY_FILENAMES="$$v"; fi; exec qs'
 Restart=on-failure
+# at once, then less and less often while it keeps failing (a broken QML file), up to every 30 s
 RestartSec=1
+RestartSteps=6
+RestartMaxDelaySec=30
 Slice=session-graphical.slice
 
 [Install]

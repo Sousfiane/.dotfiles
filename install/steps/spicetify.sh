@@ -60,7 +60,8 @@ entry="$HOME/.local/share/applications/spotify-launcher.desktop"
 if [[ ! -e $entry ]] || grep -q 'spotify-themed' "$entry"; then
     mkdir -p "$(dirname "$entry")"
     sed "s|^Exec=spotify-launcher|Exec=$HOME/.local/bin/spotify-themed|; s|^TryExec=spotify-launcher|TryExec=$HOME/.local/bin/spotify-themed|" \
-        /usr/share/applications/spotify-launcher.desktop >"$entry"
+        /usr/share/applications/spotify-launcher.desktop >"$entry.tmp" || { rm -f "$entry.tmp"; fail "spotify-launcher's menu entry isn't there"; }
+    mv -f "$entry.tmp" "$entry"
     success "Spotify opens through spotify-themed"
 else
     warn "${entry/#$HOME/\~} exists and isn't ours: left as it is"

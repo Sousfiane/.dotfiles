@@ -18,7 +18,12 @@ enable() {
 
 enable --system NetworkManager.service    # the network panel
 enable --system bluetooth.service         # the Bluetooth panel
-enable --system lactd.service             # GPU clocks and fans (lact, in packages/apps.txt)
+# GPU clocks and fans (lact, in packages/apps.txt: the install goes on without an app that couldn't be installed)
+if systemctl cat lactd.service &>/dev/null; then
+    enable --system lactd.service
+else
+    warn "lactd.service isn't there (lact isn't installed): left out"
+fi
 
 # the session's own daemons, as user services: uwsm starts them with the session (graphical-session.target),
 # systemd restarts them if they crash, and they stop when it ends
@@ -27,7 +32,7 @@ enable --user "$DOTFILES/install/units/quickshell.service"    # the shell, from 
 enable --user ssh-agent.socket           # holds the SSH keys (SSH_AUTH_SOCK, in config/uwsm/env)
 
 # a key goes in the agent the first time its passphrase is typed, until the end of the session
-ssh_config="$HOME/.ssh/config"
+ssh_config=$(readlink -m "$HOME/.ssh/config")       # the file itself, when it's a link
 if grep -qis '^[[:space:]]*AddKeysToAgent' "$ssh_config"; then
     success "AddKeysToAgent already set in ~/.ssh/config"
 else

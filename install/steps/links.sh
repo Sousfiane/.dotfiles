@@ -118,8 +118,12 @@ link() {
         conflict "$dst" || return 0
     fi
 
-    mkdir -p "$(dirname "$dst")"
-    ln -sT "$src" "$dst"         # -T: never inside a folder that's at `dst`
+    # -T: never inside a folder that's at `dst`
+    if ! mkdir -p "$(dirname "$dst")" || ! ln -sT "$src" "$dst"; then
+        warn "skipped ${dst/#$HOME/\~}: it couldn't be linked (above)"
+        skipped=$((skipped + 1))
+        return 0
+    fi
     success "linked ${dst/#$HOME/\~}"
     linked=$((linked + 1))
 }
