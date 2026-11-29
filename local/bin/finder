@@ -1,4 +1,8 @@
 #!/usr/bin/env bash
+# Finds a file under the current folder (from the home: the dotfiles too) with fzf, previewed (images by kitty,
+# the rest by tscat), and opens it: an image in Zen, anything else in Neovim. Ctrl+F in zsh.
+
+set -uo pipefail
 
 preview() {
     local file="$1"
@@ -53,7 +57,7 @@ if [[ $PWD == "$HOME" ]]; then
         --type f
         --follow
         --search-path "$HOME"
-        --search-path "$DOTFILES"
+        --search-path "${DOTFILES:-$HOME/.dotfiles}"
     )
 else
     fd_args=(

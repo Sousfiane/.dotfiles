@@ -2,19 +2,21 @@
 # Re-encodes a video to fit Discord's upload limit (under 20 MB): discord-converter video.mp4 writes
 # video_discord.mp4 next to it, and tries again 15% smaller if the first pass is still too big.
 
-INPUT="$1"
+set -uo pipefail
+
+INPUT="${1:-}"
 OUTPUT="${INPUT%.*}_discord.mp4"
 
 TARGET_MB=18.5
 AUDIO_BITRATE=96000
 
 if [ -z "$INPUT" ]; then
-    echo "Usage: $0 video.mp4"
+    echo "usage: discord-converter video.mp4" >&2
     exit 1
 fi
 
 if [ ! -f "$INPUT" ]; then
-    echo "File not found: $INPUT"
+    echo "discord-converter: no file $INPUT" >&2
     exit 1
 fi
 
@@ -53,7 +55,7 @@ DURATION=$(ffprobe -v error \
     "$INPUT")
 
 if ! awk -v d="$DURATION" 'BEGIN { exit !(d + 0 > 0) }'; then
-    echo "Couldn't read the duration of $INPUT (is it a video?)"
+    echo "discord-converter: couldn't read the duration of $INPUT (is it a video?)" >&2
     exit 1
 fi
 

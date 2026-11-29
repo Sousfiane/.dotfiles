@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# Runs a game with the gaming monitor's colours more vivid, and puts them back when it ends. In Steam's launch
+# options: game-vibrance %command%
 
 set -e
 

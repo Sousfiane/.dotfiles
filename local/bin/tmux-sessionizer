@@ -1,4 +1,10 @@
 #!/usr/bin/env bash
+# A tmux session per project: goes to the one of the folder picked with fzf (in ~/dev and the dotfiles), made
+# first if it isn't there. Ctrl+N in zsh and Neovim.
+#
+#   tmux-sessionizer [folder]   that folder instead of picking ("." the current one)
+
+set -uo pipefail
 
 preview='
     dir={}
@@ -74,7 +80,7 @@ fi
 selected_name=$(basename "$selected" | tr -d '.:')
 
 # no server yet (`pgrep tmux` would also find this script, named tmux-sessionizer)
-if [[ -z $TMUX ]] && ! tmux has-session 2>/dev/null; then
+if [[ -z ${TMUX:-} ]] && ! tmux has-session 2>/dev/null; then
     tmux new-session -s "$selected_name" -c "$selected"
     exit 0
 fi
