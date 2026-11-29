@@ -52,7 +52,7 @@ Singleton {
         else if (!item.onlyMenu && !menuOnly.includes(item.id))
             item.activate();
         else if (entry(item))
-            entry(item).execute();
+            Launcher.run(entry(item), null);
         else
             openMenu(item);
     }

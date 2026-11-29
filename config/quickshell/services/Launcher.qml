@@ -179,14 +179,14 @@ Singleton {
                 glyph: Icons.web,
                 name: url,
                 detail: "open",
-                run: () => Quickshell.execDetached(["xdg-open", url])
+                run: () => Quickshell.execDetached(["uwsm-app", "--", "xdg-open", url])
             });
         }
         rows.push({
             glyph: Icons.web,
             name: text,
             detail: "search the web",
-            run: () => Quickshell.execDetached(["xdg-open", Config.searchUrl + encodeURIComponent(text)])
+            run: () => Quickshell.execDetached(["uwsm-app", "--", "xdg-open", Config.searchUrl + encodeURIComponent(text)])
         });
         return rows;
     }
@@ -259,7 +259,8 @@ Singleton {
 
     // ---------- launching ----------
 
-    // starts a desktop entry (also used by the notification center), or one of its actions
+    // starts a desktop entry (also used by the notification center and the tray), or one of its actions. Through
+    // uwsm-app, as everything here that may start an app: in the shell's own unit, it would close when that restarts
     function run(entry, action) {
         const command = action ? action.command : entry.command;
         const cmd = entry.runInTerminal ? Config.floatingTerm(command) : command;
