@@ -46,7 +46,7 @@ torbrowser-launcher
 # ---------- media ----------
 spotify-launcher
 spicetify-cli
-easyeffects                  # started by autostart.lua
+easyeffects                  # a user service (steps/services.sh)
 lsp-plugins-lv2              # EasyEffects' equalizer, compressor, gate, limiter
 calf                         # EasyEffects' stereo tools
 obs-studio-liberty

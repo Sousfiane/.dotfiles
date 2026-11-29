@@ -1,11 +1,7 @@
--- The background daemons, each in uwsm's background slice (-s b). Apps opened later go to the default app
--- slice. Quickshell (the shell: bar, lock screen, polkit agent) and hypridle are user services instead,
--- which uwsm starts with the session and systemd restarts if they crash (install/steps/services.sh).
+-- Only Hyprland's plugins. What runs in the background (Quickshell, hypridle, the clipboard history, the Bluetooth
+-- agent, EasyEffects) is user services, which uwsm starts with the session and systemd restarts if they crash
+-- (install/units, install/steps/services.sh).
 hl.on("hyprland.start", function()
-	hl.exec_cmd("uwsm-app -s b -- wl-paste --watch clipvault store")
-	hl.exec_cmd("uwsm-app -s b -- bt-agent")
-	hl.exec_cmd("uwsm-app -s b -- easyeffects --service-mode -w")
-
 	-- the plugins (plugins.lua), once hyprpm has them; at the first login it doesn't yet, since hyprpm builds
 	-- them for the running Hyprland: a terminal runs install.sh's plugins step (it asks for sudo)
 	local user = os.getenv("USER") or ""

@@ -119,7 +119,7 @@ Singleton {
 
     // git commands run one after the other, so quick key presses never race each other.
     // Each job: { args, label, quiet, done }. `label` names it in the panel while it runs and in
-    // the message after; quiet jobs only speak up when they fail. `done(ok)` runs after it.
+    // the message after; quiet jobs only speak up when they fail, and not even then a fetch (no network). `done(ok)` runs after it.
     property var queue: []
 
     function run(args, label, quiet, done) {
@@ -207,6 +207,8 @@ Singleton {
                 message = j.pass ? "Wrong passphrase" : "";
                 messageError = !!j.pass;
             }
+        } else if (!ok && j.remote && j.quiet) {
+            // the panel's own fetch: it tries again the next time it opens
         } else if (!ok) {
             // git puts the reason last ("fatal: ...", "error: ..."), after hints
             const reason = code === 124 && j.remote ? "no answer, given up" : said.filter(l => /^(fatal|error):/.test(l)).pop() ?? said.pop() ?? "exit code " + code;

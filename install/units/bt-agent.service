@@ -1,0 +1,22 @@
+# The Bluetooth pairing agent (local/bin/bt-agent), for the Bluetooth panel.
+# A user service, so systemd starts it again if it crashes; uwsm starts it with the session and stops it at the end.
+# steps/services.sh enables it from here.
+
+[Unit]
+Description=Bluetooth pairing agent
+PartOf=graphical-session.target
+After=graphical-session.target
+ConditionEnvironment=WAYLAND_DISPLAY
+StartLimitIntervalSec=0
+
+[Service]
+Type=exec
+ExecStart=%h/.local/bin/bt-agent
+Restart=on-failure
+RestartSec=1
+RestartSteps=6
+RestartMaxDelaySec=30
+Slice=background-graphical.slice
+
+[Install]
+WantedBy=graphical-session.target

@@ -29,6 +29,14 @@ fi
 # systemd restarts them if they crash, and they stop when it ends
 enable --user hypridle.service           # screens off when idle
 enable --user "$DOTFILES/install/units/quickshell.service"    # the shell, from its unit in the repo
+enable --user "$DOTFILES/install/units/clipboard-history.service"
+enable --user "$DOTFILES/install/units/bt-agent.service"
+# an app, which the install may have gone on without
+if [[ -x /usr/bin/easyeffects ]]; then
+    enable --user "$DOTFILES/install/units/easyeffects.service"
+else
+    warn "EasyEffects isn't installed: its service is left out"
+fi
 enable --user ssh-agent.socket           # holds the SSH keys (SSH_AUTH_SOCK, in config/uwsm/env)
 
 # a key goes in the agent the first time its passphrase is typed, until the end of the session

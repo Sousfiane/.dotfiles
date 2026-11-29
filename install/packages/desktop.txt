@@ -16,7 +16,7 @@ greetd                       # the login screen with the Quickshell greeter, ins
 quickshell
 kitty                        # the terminal
 xdg-terminal-exec            # opens the terminal: SUPER + Return, and Quickshell's floating terminal
-clipvault-bin                # clipboard history: stored from autostart.lua, read by the panel
+clipvault-bin                # clipboard history: stored by a user service, read by the panel
 wl-clipboard                 # wl-paste / wl-copy, for the clipboard history
 grim                         # the lock screen's capture of each screen
 hyprshot                     # the screenshot panel
@@ -27,7 +27,7 @@ nm-connection-editor         # the network panel's "Edit"
 upower                       # device batteries the Bluetooth panel can't get from BlueZ
 libsecret                    # secret-tool: the calendar's password, from the keyring
 python                       # scripts/calendar.py
-python-dbus                  # bt-agent (started by autostart.lua)
+python-dbus                  # bt-agent (a user service: steps/services.sh)
 python-gobject               # bt-agent
 curl                         # weather
 ryzen_smu-dkms-git           # the hub's CPU power and thread temperatures (AMD, harmless elsewhere; AUR)

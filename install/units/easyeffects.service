@@ -1,0 +1,22 @@
+# EasyEffects in the background, without its window. Quit from its tray icon, it stays closed.
+# A user service, so systemd starts it again if it crashes; uwsm starts it with the session and stops it at the end.
+# steps/services.sh enables it from here.
+
+[Unit]
+Description=EasyEffects
+PartOf=graphical-session.target
+After=graphical-session.target
+ConditionEnvironment=WAYLAND_DISPLAY
+StartLimitIntervalSec=0
+
+[Service]
+Type=exec
+ExecStart=/usr/bin/easyeffects --service-mode -w
+Restart=on-failure
+RestartSec=1
+RestartSteps=6
+RestartMaxDelaySec=30
+Slice=background-graphical.slice
+
+[Install]
+WantedBy=graphical-session.target
