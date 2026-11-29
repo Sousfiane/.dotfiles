@@ -102,6 +102,16 @@ QtObject {
             pendingImage = source;
             image = source;
             saver.active = true;
+        } else if (source.startsWith("image://icon/")) {
+            // what Quickshell makes of an image sent as a path or an icon's name. A path as a file: one that's
+            // gone then fails to load, instead of drawing the placeholder of a missing icon
+            const name = source.slice("image://icon/".length);
+            if (name.startsWith("/")) {
+                image = Icons.source(name, true);
+            } else {
+                image = "";
+                appIcon = name;
+            }
         } else {
             image = source;
         }

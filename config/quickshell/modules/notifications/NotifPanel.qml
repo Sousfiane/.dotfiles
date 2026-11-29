@@ -1,5 +1,4 @@
 import Quickshell
-import Quickshell.Widgets
 import QtQuick
 import QtQuick.Layouts
 import qs.config
@@ -218,7 +217,7 @@ DropdownPanel {
                         }
                     }
 
-                    RowLayout {
+                    NotifContent {
                         id: itemCol
                         anchors {
                             left: parent.left
@@ -227,74 +226,23 @@ DropdownPanel {
                             margins: 10
                         }
                         spacing: 10
+                        notif: item.notif
+                        imageSize: 56
+                        iconSize: 32
+                        pictureTop: 2
+                        bodyLines: 4
 
-                        // same as the toast: a real image gets a larger rounded thumbnail, a plain app icon stays small.
-                        // Hidden if it doesn't load (a file gone since, an image never saved)
-                        ClippingRectangle {
-                            id: thumb
-                            readonly property bool isImage: item.notif.image !== ""
-                            visible: (isImage || item.notif.iconSource !== "") && pic.status !== Image.Error
-                            Layout.alignment: Qt.AlignTop
-                            Layout.topMargin: 2
-                            Layout.preferredWidth: isImage ? 56 : 32
-                            Layout.preferredHeight: isImage ? 56 : 32
-                            radius: isImage ? Theme.radius : 0
-                            color: "transparent"
-
-                            AppIcon {
-                                id: pic
-                                anchors.fill: parent
-                                source: thumb.isImage ? item.notif.image : item.notif.iconSource
-                                fillMode: thumb.isImage ? Image.PreserveAspectCrop : Image.PreserveAspectFit
-                            }
+                        Txt {
+                            variant: "dim"
+                            text: item.notif.timeText
                         }
 
-                        ColumnLayout {
-                            Layout.fillWidth: true
-                            Layout.alignment: Qt.AlignTop
-                            spacing: 2
-
-                            RowLayout {
-                                Layout.fillWidth: true
-                                spacing: 8
-
-                                Txt {
-                                    Layout.fillWidth: true
-                                    variant: "dim"
-                                    text: item.notif.appName
-                                    elide: Text.ElideRight
-                                }
-
-                                Txt {
-                                    variant: "dim"
-                                    text: item.notif.timeText
-                                }
-
-                                IconButton {
-                                    flat: true
-                                    icon: "×"
-                                    size: Theme.fontSize + 2
-                                    color: Theme.dim
-                                    onClicked: item.dismiss()      // ignored while already leaving
-                                }
-                            }
-
-                            Txt {
-                                Layout.fillWidth: true
-                                text: item.notif.summary
-                                wrapMode: Text.Wrap
-                                font.bold: true
-                            }
-
-                            Txt {
-                                Layout.fillWidth: true
-                                visible: item.notif.body !== ""
-                                variant: "row"
-                                text: item.notif.body
-                                wrapMode: Text.Wrap
-                                maximumLineCount: 4
-                                elide: Text.ElideRight
-                            }
+                        IconButton {
+                            flat: true
+                            icon: "×"
+                            size: Theme.fontSize + 2
+                            color: Theme.dim
+                            onClicked: item.dismiss()      // ignored while already leaving
                         }
                     }
                 }

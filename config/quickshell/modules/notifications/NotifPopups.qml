@@ -1,8 +1,6 @@
 import Quickshell
 import Quickshell.Wayland
-import Quickshell.Widgets
 import QtQuick
-import QtQuick.Layouts
 import qs.config
 import qs.services
 import qs.components.ui
@@ -94,9 +92,6 @@ PanelWindow {
             required property Notif modelData
             readonly property Notif notif: modelData
 
-            readonly property bool isImage: notif.image !== ""
-            readonly property bool hasPicture: isImage || notif.iconSource !== ""
-
             width: ListView.view.width
             implicitHeight: content.implicitHeight + 24
             radius: Theme.radiusLarge          // a surface, like the dropdowns and windows
@@ -113,7 +108,7 @@ PanelWindow {
                 onClicked: Notifs.activate(card.notif)
             }
 
-            RowLayout {
+            NotifContent {
                 id: content
                 anchors {
                     left: parent.left
@@ -122,50 +117,7 @@ PanelWindow {
                     margins: 12
                 }
                 spacing: 12
-
-                // a real image gets a larger rounded thumbnail, a plain app icon stays small
-                ClippingRectangle {
-                    visible: card.hasPicture
-                    Layout.alignment: Qt.AlignTop
-                    Layout.preferredWidth: card.isImage ? 64 : 40
-                    Layout.preferredHeight: card.isImage ? 64 : 40
-                    radius: card.isImage ? Theme.radius : 0
-                    color: "transparent"
-
-                    AppIcon {
-                        anchors.fill: parent
-                        source: card.isImage ? card.notif.image : card.notif.iconSource
-                        fillMode: card.isImage ? Image.PreserveAspectCrop : Image.PreserveAspectFit
-                    }
-                }
-
-                ColumnLayout {
-                    Layout.fillWidth: true
-                    Layout.alignment: Qt.AlignTop
-                    spacing: 2
-
-                    Txt {
-                        Layout.fillWidth: true
-                        variant: "dim"
-                        text: card.notif.appName
-                        elide: Text.ElideRight
-                    }
-
-                    Txt {
-                        Layout.fillWidth: true
-                        font.bold: true
-                        text: card.notif.summary
-                        wrapMode: Text.Wrap
-                    }
-
-                    Txt {
-                        Layout.fillWidth: true
-                        visible: card.notif.body !== ""
-                        variant: "row"
-                        text: card.notif.body
-                        wrapMode: Text.Wrap
-                    }
-                }
+                notif: card.notif
             }
         }
     }
