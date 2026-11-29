@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import qs.config
 import qs.services
+import qs.components.ui
 
 // icon + temperature, description, high/low and place (hub header, lockscreen)
 ColumnLayout {

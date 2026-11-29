@@ -1,11 +1,9 @@
 import Quickshell
 import Quickshell.Widgets
 import QtQuick
-import QtQuick.Controls
 import QtQuick.Layouts
 import qs.config
 import qs.services
-import qs.components.panel
 import qs.components.ui
 
 // The app launcher (SUPER + Space): search the installed apps and their actions, Enter starts one.
@@ -34,23 +32,15 @@ ColumnLayout {
         onAccepted: Launcher.launch(Launcher.results[list.currentIndex])
     }
 
-    ListView {
+    RowList {
         id: list
         Layout.fillWidth: true
         Layout.fillHeight: true
-        clip: true
         // diffed, so typing only adds and removes the rows that changed (icons aren't reloaded)
         model: ScriptModel {
             values: Launcher.results
         }
         currentIndex: 0
-
-        // rows leave a gutter for the scrollbar while it shows (same as ScrollList)
-        readonly property real rowWidth: width - (vbar.size < 1 ? vbar.width + 6 : 0)
-
-        ScrollBar.vertical: Scroller {
-            id: vbar
-        }
 
         delegate: Rectangle {
             id: row

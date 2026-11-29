@@ -1,10 +1,8 @@
 import Quickshell
 import QtQuick
-import QtQuick.Controls
 import QtQuick.Layouts
 import qs.config
 import qs.services
-import qs.components.panel
 import qs.components.ui
 
 // Keybinds: the Hyprland shortcuts, under the section headers of bindings.lua, filtered as you type (by what
@@ -59,21 +57,14 @@ ColumnLayout {
         text: "No shortcut matches"
     }
 
-    ListView {
+    RowList {
         id: list
         Layout.fillWidth: true
         Layout.fillHeight: true
-        clip: true
         spacing: 2
         boundsBehavior: Flickable.StopAtBounds
         model: ScriptModel {
             values: view.shown
-        }
-
-        readonly property real rowWidth: width - (vbar.size < 1 ? vbar.width + 6 : 0)
-
-        ScrollBar.vertical: Scroller {
-            id: vbar
         }
 
         // each row, with its section's name above it when it's the first of the section

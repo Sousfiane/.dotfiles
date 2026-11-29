@@ -1,11 +1,8 @@
 import QtQuick
-import QtQuick.Controls
 import QtQuick.Layouts
 
-import qs.config
-
 // A list that grows with its rows up to `maxHeight`, then scrolls, with a gutter for the scrollbar.
-ListView {
+RowList {
     id: root
 
     property real maxHeight: 420
@@ -26,14 +23,5 @@ ListView {
 
     Layout.fillWidth: true
     Layout.preferredHeight: shownHeight
-    clip: true
     spacing: 2
-
-    // rows size to this instead of `width`, leaving a gutter for the scrollbar while it shows
-    readonly property real rowWidth: width - (vbar.size < 1 ? vbar.width + 6 : 0)
-
-    // only shows when the list overflows maxHeight
-    ScrollBar.vertical: Scroller {
-        id: vbar
-    }
 }

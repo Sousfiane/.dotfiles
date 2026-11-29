@@ -4,6 +4,8 @@ import qs.config
 import qs.services
 import qs.components.panel
 import qs.components.ui
+import qs.modules.hub.home
+import qs.modules.hub.system
 import qs.modules.pickers
 
 // The hub (SUPER + ALT + Space, or the clock), in tabs:

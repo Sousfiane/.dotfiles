@@ -2,7 +2,6 @@ import QtQuick
 import QtQuick.Layouts
 import qs.config
 import qs.services
-import qs.components.panel
 import qs.components.ui
 
 // The theme picker: the palettes in ~/.config/theme/palettes, each with a strip of its colours, then the fonts

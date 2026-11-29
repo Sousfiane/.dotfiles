@@ -2,7 +2,6 @@ import QtQuick
 import QtQuick.Layouts
 import qs.config
 import qs.services
-import qs.components.panel
 import qs.components.ui
 
 // The screenshot menu (SUPER + S): region, window or a whole monitor, each with its letter or number.

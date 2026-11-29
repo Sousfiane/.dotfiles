@@ -3,6 +3,7 @@ import QtQuick.Layouts
 import qs.config
 import qs.services
 import qs.components.ui
+import qs.modules.weather
 
 // The hub's Home tab, one column: the day, what's playing, the toggles, the calendar and its events.
 // HubPanel keeps it while another tab shows (hidden, not removed), so the calendar keeps its month and day.

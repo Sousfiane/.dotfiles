@@ -4,7 +4,7 @@ import Quickshell.Services.Pam
 import QtQuick
 import qs.config
 import qs.services
-import qs.components.ui
+import qs.modules.weather
 
 // Session lock: LockFace (the wallpaper blurred, the clock, the password field: the same as the login
 // screen's), with the weather from the hub.

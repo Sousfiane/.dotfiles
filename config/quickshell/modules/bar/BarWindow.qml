@@ -5,7 +5,7 @@ import QtQuick.Layouts
 import qs.config
 import qs.services
 import qs.components.ui
-import qs.modules.bar.icons
+import qs.modules.bar.items
 
 // A monitor's bar: workspace dots on the left, the clock in the middle, the status icons on the right,
 // and a 1px underline. It hides when the monitor shows a fullscreen window and comes back at the top edge,

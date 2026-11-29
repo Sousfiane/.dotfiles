@@ -1,8 +1,6 @@
 import Quickshell
 import QtQuick
-import QtQuick.Controls
 import QtQuick.Layouts
-import qs.components.panel
 import qs.components.ui
 
 // What the Install and Remove pickers are: a search box over a list of packages, one picked with Enter or a
@@ -57,22 +55,15 @@ ColumnLayout {
         text: view.emptyText
     }
 
-    ListView {
+    RowList {
         id: list
         Layout.fillWidth: true
         Layout.fillHeight: true
-        clip: true
         spacing: 2
         model: ScriptModel {
             values: view.packages
         }
         currentIndex: 0
-
-        readonly property real rowWidth: width - (vbar.size < 1 ? vbar.width + 6 : 0)
-
-        ScrollBar.vertical: Scroller {
-            id: vbar
-        }
 
         delegate: PackageRow {
             required property var modelData

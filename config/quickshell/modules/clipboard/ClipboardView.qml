@@ -3,7 +3,6 @@ import Quickshell.Widgets
 import QtQuick
 import qs.config
 import qs.services
-import qs.components.panel
 import qs.components.ui
 
 // The clipboard history (SUPER + V): a searchable grid of text and images, Enter copies one again.
