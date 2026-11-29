@@ -179,8 +179,7 @@ PanelWindow {
             VolumeIcon {}
             BellIcon {}
             PowerIcon {
-                edge: "right"                         // last one: reaches the screen edge
-                edgeGap: rightItems.edgeGap
+                padRight: rightItems.edgeGap          // last one: reaches the screen edge
             }
         }
         // the shadow follows the underline's segments, so it stays open over attached dropdowns too.

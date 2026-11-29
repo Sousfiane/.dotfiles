@@ -21,8 +21,7 @@ Item {
     id: root
     required property ShellScreen screen
 
-    // looked up in the live list, as WsIcons does (the object monitorFor() hands out can go away)
-    readonly property HyprlandMonitor monitor: Hyprland.monitors.values.find(m => m.name === screen?.name) ?? null
+    readonly property HyprlandMonitor monitor: Screens.monitorOf(screen)
 
     readonly property var cols: Strip.columns(monitor)
     readonly property var view: Strip.viewport(monitor)

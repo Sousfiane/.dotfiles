@@ -84,10 +84,7 @@ Variants {
 
         // ---------- shown / hidden ----------
 
-        // looked up in the live list, not with monitorFor(): when the screens wake, the outputs go
-        // away and come back, and the object monitorFor() handed out can be dropped while the dock
-        // still holds it. This follows the monitor that is tracked now.
-        readonly property HyprlandMonitor monitor: Hyprland.monitors.values.find(m => m.name === screen?.name) ?? null
+        readonly property HyprlandMonitor monitor: Screens.monitorOf(screen)
         readonly property bool fullscreen: Fullscreen.on(screen?.name ?? "")
         // not known yet (monitor or workspace still missing after a reconnect) counts as not empty:
         // the dock stays hidden rather than stuck up

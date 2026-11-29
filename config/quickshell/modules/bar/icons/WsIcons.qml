@@ -14,9 +14,7 @@ Item {
     id: root
     required property ShellScreen screen
 
-    // looked up in the live list, not with monitorFor(): when the screens wake, the outputs go away
-    // and come back, and the object monitorFor() handed out can be dropped while the bar still holds it
-    readonly property HyprlandMonitor monitor: Hyprland.monitors.values.find(m => m.name === screen?.name) ?? null
+    readonly property HyprlandMonitor monitor: Screens.monitorOf(screen)
 
     // distance from the screen edge: the first cell reaches out to it
     property real edgeGap: 0

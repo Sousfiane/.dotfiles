@@ -39,7 +39,6 @@ Item {
     readonly property color stateColor: alert ? Theme.urgent : openHere ? Theme.accent : off ? Theme.dim : Theme.fg
     property color iconColor: stateColor
     property color labelColor: stateColor
-    readonly property bool hovered: mouse.containsMouse
 
     // extra children (a tooltip PopupWindow, a SystemClock...) go here
     default property alias extras: extraHolder.data
@@ -51,13 +50,10 @@ Item {
     implicitWidth: row.implicitWidth
     implicitHeight: row.implicitHeight
 
-    // the item at an end of the bar: its click area reaches the screen edge
-    property string edge: ""              // "" | "left" | "right"
-    property real edgeGap: 0              // its distance from that screen edge
-
-    // padding on each side; neighbours are 18 px apart, so 9 + 9 makes their areas just meet
-    readonly property real padLeft: edge === "left" ? edgeGap : 9
-    readonly property real padRight: edge === "right" ? edgeGap : 9
+    // padding on each side; neighbours are 18 px apart, so 9 + 9 makes their areas just meet. The last one's
+    // reaches the screen edge
+    readonly property real padLeft: 9
+    property real padRight: 9
 
     FontMetrics {
         id: glyphMetrics
