@@ -71,12 +71,14 @@ Singleton {
     // ---------- moving through it ----------
 
     function start(m, dir) {
+        Panels.closeAll();
         if (open && mode === m) {
             if (count > 0)
                 index = (index + dir + count) % count;
             return;
         }
-        Panels.closeAll();
+        focusTimer.stop();                // a choice still waiting gives way to this one
+        goingTo = null;
         Hyprland.refreshToplevels();
         mode = m;
         screenName = Hyprland.focusedMonitor?.name ?? "";
@@ -84,6 +86,27 @@ Singleton {
         pendingDir = dir;
         open = true;
         showTimer.restart();
+        // ALT was let go already (each key is its own process, and the two can arrive swapped): a quick tap
+        if (Date.now() - strayCommit < 150)
+            tapTimer.restart();
+        strayCommit = 0;
+    }
+
+    property real strayCommit: 0          // when ALT was last let go with the switcher closed
+
+    Timer {
+        id: tapTimer
+        interval: 60                      // the fresh list is read by then
+        onTriggered: root.commit()
+    }
+
+    // a panel opened over the switcher takes its place
+    Connections {
+        target: Panels
+        function onCurrentChanged() {
+            if (Panels.current !== "")
+                root.close();
+        }
     }
 
     // the first choice waits for the fresh list: the previous one going forward, the last one going back
@@ -94,19 +117,51 @@ Singleton {
         index = count === 1 ? 0 : (pendingDir > 0 ? 1 : count - 1)
 
     function commit() {
-        if (!open)
+        if (!open) {
+            strayCommit = Date.now();
             return;
+        }
         const i = index < 0 ? (count > 1 ? 1 : 0) : index;
         const target = mode === "apps" ? apps[i]?.windows[0] : appWindows[i];
         close();
-        if (target)
-            Windows.focus(target);
+        if (target) {
+            goingTo = target;
+            focusTimer.restart();
+        }
+    }
+
+    // The switcher's layer holds the keyboard: until it's gone, Hyprland refuses the focus, and as it goes it
+    // focuses the old window again. So the choice is focused once Hyprland has closed the layer (or after a
+    // moment: a quick tap may never have had one).
+    property var goingTo: null
+
+    function go() {
+        focusTimer.stop();
+        const t = goingTo;
+        goingTo = null;
+        if (t)
+            Windows.focus(t);
+    }
+
+    Connections {
+        target: Hyprland
+        function onRawEvent(event) {
+            if (event.name === "closelayer" && event.data === "qs-switcher" && root.goingTo)
+                root.go();
+        }
+    }
+
+    Timer {
+        id: focusTimer
+        interval: 150
+        onTriggered: root.go()
     }
 
     function close() {
         open = false;
         uiShown = false;
         showTimer.stop();
+        tapTimer.stop();
     }
 
     // quits the chosen app: every window of it closed, the list stays open

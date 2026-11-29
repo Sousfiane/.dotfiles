@@ -174,6 +174,9 @@ Scope {
 
         PanelWindow {
             screen: root.panel?.targetScreen ?? root.lockedScreen
+            // for good: it outlives its loader a moment, and following the monitor focused since, it would
+            // show up there
+            Component.onCompleted: screen = screen
             margins.top: Theme.barHeight
 
             // full-screen overlay for click-driven panels, a card-sized window for hover panels
