@@ -54,6 +54,6 @@ noto-fonts-cjk
 noto-fonts-emoji
 rose-pine-gtk-theme-full     # GTK themes and icons, all three variants (set by config/theme/apply.sh)
 libnotify                    # notify-send: the TV toggle, tv-audio, headset-toggle
-hyprqt6engine
+qt6ct-kde                    # Qt apps' theme, which open apps follow (config/theme/apps/qt.sh; AUR)
 darkly                       # Qt apps' widget style: rounded, modern (set by config/theme/apps/qt.sh)
 unicode-emoji                # the emoji list the launcher searches (":")

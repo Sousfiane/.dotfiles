@@ -17,7 +17,7 @@
 #   heroic     its own custom theme, picked in its settings; its page reloads (a game goes on)
 #   hyprland   hyprtoolkit's file; Hyprland reloads
 #   kitty      reloads (it reads the theme itself)
-#   qt         hyprqt6engine's files and kdeglobals
+#   qt         qt6ct's files and kdeglobals; open apps follow
 #   spotify    restarts with the new spicetify scheme
 #   tmux       sources its config (it reads the theme itself)
 #   zen        its userChrome.css, userContent.css, user.js and Dark Reader's colours; restarts

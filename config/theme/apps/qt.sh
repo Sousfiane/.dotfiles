@@ -1,98 +1,53 @@
 #!/usr/bin/env bash
-# Qt apps: hyprqt6engine (their platform theme, QT_QPA_PLATFORMTHEME in uwsm/env) and the Darkly style
-# can only read their own formats, so they're written from the theme:
-#   ~/.config/hypr/hyprqt6engine.conf          style, fonts, icons
-#   ~/.config/hypr/hyprqt6engine-colors.conf   colours
-#   ~/.config/kdeglobals                       KDE's colour groups ([Colors:*] only), which Darkly reads too
-# Qt apps read them as they start.
+# Qt apps: qt6ct (qt6ct-kde, their platform theme: QT_QPA_PLATFORMTHEME in uwsm/env) and the Darkly style can
+# only read their own formats, so they're written from the theme:
+#   ~/.config/qt6ct/colors/<palette>.colors    colours, a KDE colour scheme
+#   ~/.config/kdeglobals                       the same colours ([Colors:*] only), which Darkly reads
+#   ~/.config/qt6ct/qt6ct.conf                 style, fonts, icons, and which colours
+# Open apps follow: qt6ct watches its config. Each palette has its own file, since KDE's libraries keep a scheme
+# they've read: a new name is what makes them read it (a palette edited by hand shows in apps opened after).
 
 set -uo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/../lib.sh"
 
 theme_load
 
-# ---------- hyprqt6engine ----------
+scheme="$HOME/.config/qt6ct/colors/$(jq -r '.palette' "$file").colors"
 
-# Qt apps' platform theme (QT_QPA_PLATFORMTHEME=hyprqt6engine, in uwsm/env): hyprlang, like hyprtoolkit's.
-# The style is Darkly (rounded, from the AUR), which takes its colours from the palette below; without it
-# Qt falls back to Fusion
-hyprqt6engine() {
-    theme_header "#"
-    jq -r --arg colors "$HOME/.config/hypr/hyprqt6engine-colors.conf" '
+# ---------- qt6ct ----------
+
+# The style is Darkly (rounded, from the AUR), which takes its colours from the scheme below; without it Qt falls
+# back to Fusion
+qt6ct() {
+    theme_header ";"
+    jq -r --arg scheme "$scheme" '
         .font.appPointSize as $size
         | [
-            "theme {",
-            "    style = Darkly",
-            "    color_scheme = " + $colors,
-            "    icon_theme = " + .icons,
-            "    font = " + (.font.app // .font.ui),
-            "    font_size = \($size)",
-            "    font_fixed = " + .font.mono,
-            "    font_fixed_size = \($size)",
-            "}",
+            "[Appearance]",
+            "color_scheme_path=" + $scheme,
+            "custom_palette=true",
+            "icon_theme=" + .icons,
+            "standard_dialogs=default",
+            "style=Darkly",
             "",
-            "misc {",
-            "    single_click_activate = true",
-            "    menus_have_icons = true",
-            "    shortcuts_for_context_menus = true",
-            "}"
+            "[Fonts]",
+            "fixed=\"\(.font.mono),\($size)\"",
+            "general=\"\(.font.app // .font.ui),\($size)\"",
+            "",
+            "[Interface]",
+            "activate_item_on_single_click=1",
+            "menus_have_icons=true",
+            "show_shortcuts_in_context_menus=true"
         ] | join("\n")' <<<"$theme"
-}
-
-# ---------- Qt colours ----------
-
-# Qt's palette roles, in qt6ct's colour scheme format (hyprqt6engine reads it too): a palette colour's name
-# for each group, or a fixed #AARRGGBB. Columns: active, disabled, inactive
-qt_colors() {
-    theme_header ";"
-    echo "[ColorScheme]"
-    jq -r '
-        .colors as $c
-        | def role(name; a; d; i): {name: name, active: a, disabled: d, inactive: i};
-        [
-            role("WindowText";      "text";          "rose";          "text"),
-            role("Button";          "overlay";       "surface";       "overlay"),
-            role("Light";           "highlightHigh"; "highlightHigh"; "highlightHigh"),
-            role("Midlight";        "highlightMed";  "highlightMed";  "highlightMed"),
-            role("Dark";            "highlightLow";  "highlightLow";  "highlightLow"),
-            role("Mid";             "overlay";       "overlay";       "overlay"),
-            role("Text";            "muted";         "muted";         "muted"),
-            role("BrightText";      "love";          "love";          "love"),
-            role("ButtonText";      "rose";          "rose";          "rose"),
-            role("Base";            "overlay";       "overlay";       "overlay"),
-            role("Window";          "base";          "base";          "base"),
-            role("Shadow";          "overlay";       "overlay";       "overlay"),
-            role("Highlight";       "highlightHigh"; "highlightMed";  "highlightMed"),
-            role("HighlightedText"; "gold";          "highlightHigh"; "rose"),
-            role("Link";            "foam";          "subtle";        "pine"),
-            role("LinkVisited";     "iris";          "highlightHigh"; "muted"),
-            role("AlternateBase";   "surface";       "surface";       "surface"),
-            role("NoRole";          "#ff000000";     "#ff000000";     "#ff000000"),
-            role("ToolTipBase";     "highlightLow";  "highlightLow";  "highlightLow"),
-            role("ToolTipText";     "subtle";        "foam";          "iris"),
-            role("PlaceholderText"; "#809e9e9e";     "#809e9e9e";     "#809e9e9e")
-        ] as $roles
-        | ["active", "disabled", "inactive"][] as $group
-        | $group + "_colors=" + ($roles | map(.[$group] | if startswith("#") then . else "#ff" + ($c[.] | .[1:]) end) | join(", "))
-    ' <<<"$theme"
 }
 
 # ---------- KDE colours ----------
 
-# Darkly (and KDE apps) take some colours from KDE's colour groups in kdeglobals rather than from the Qt
-# palette: the menu bar from Header, text fields from View... Without them they fall back to KDE's light
-# defaults (dark menu bar text, white fields). The same palette names as qt_colors, for each group.
-# kdeglobals also holds the KDE apps' own settings (the file dialog's): those stay, only [Colors:*] is replaced
-kdeglobals() {
-    local file="$HOME/.config/kdeglobals"
-    # the file as the apps left it, without its colour groups or the blank lines they leave at the end
-    if [[ -f $file ]]; then
-        awk '/^\[/ { skip = /^\[Colors:/ }
-             skip { next }
-             /^[[:space:]]*$/ { blanks++; next }
-             { while (blanks) { print ""; blanks-- } print }' "$file"
-        echo
-    fi
+# A KDE colour scheme, which qt6ct makes Qt's palette from. It has to be one, named .colors: only then does it
+# tell KDE's libraries which scheme is in use. Without that, an app with a scheme manager of its own
+# (EasyEffects) switches itself to Breeze, light or dark
+colors() {
+    theme_header "#"
     jq -r '
         # "#rrggbb" to KDE'"'"'s "r,g,b"
         def hex: ascii_downcase | explode | reduce .[] as $d (0; . * 16 + (if $d >= 97 then $d - 87 else $d - 48 end));
@@ -124,8 +79,25 @@ kdeglobals() {
     ' <<<"$theme"
 }
 
-theme_write "$HOME/.config/hypr/hyprqt6engine.conf" hyprqt6engine || status=1
-theme_write "$HOME/.config/hypr/hyprqt6engine-colors.conf" qt_colors || status=1
+# Darkly takes some colours straight from kdeglobals: the menu bar from Header, text fields from View... Without
+# them they fall back to KDE's light defaults (dark menu bar text, white fields). kdeglobals also holds the KDE
+# apps' own settings (the file dialog's): those stay, only [Colors:*] is replaced
+kdeglobals() {
+    local file="$HOME/.config/kdeglobals"
+    # the file as the apps left it, without its colour groups or the blank lines they leave at the end
+    if [[ -f $file ]]; then
+        awk '/^\[/ { skip = /^\[Colors:/ }
+             skip { next }
+             /^[[:space:]]*$/ { blanks++; next }
+             { while (blanks) { print ""; blanks-- } print }' "$file"
+        echo
+    fi
+    colors | sed '1,/^$/d'        # without the header
+}
+
+# the config last: it's what open apps watch
+theme_write "$scheme" colors || status=1
 theme_write "$HOME/.config/kdeglobals" kdeglobals || status=1
+theme_write "$HOME/.config/qt6ct/qt6ct.conf" qt6ct || status=1
 
 exit $status
