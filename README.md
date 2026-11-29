@@ -41,6 +41,7 @@ Optional steps, by name, from a terminal in the desktop (each script's header ha
 ~/.dotfiles/install/install.sh plugins          # Hyprland's plugins, through hyprpm: opens by itself at the first login, again after a Hyprland upgrade
 ~/.dotfiles/install/install.sh calendar         # the Nextcloud calendar: server, user, app password (kept in the keyring)
 ~/.dotfiles/install/install.sh spicetify        # the Spotify theme, after opening and closing Spotify once
+~/.dotfiles/install/install.sh zen              # Zen follows the theme without restarting: a script of ours in the browser, owned by root
 ~/.dotfiles/install/install.sh greeter          # the login screen in the theme: greetd with a Quickshell greeter, instead of sddm
 ```
 
@@ -92,4 +93,4 @@ The hub's Theme picker does the same.
 - `config/theme/palettes/<name>.json`: the colours, and the GTK, spicetify and vivid themes that go with them
 - `~/.local/state/theme/`, out of the repo: the palette and fonts picked, and `current.json` (`current.lua` for Hyprland), all of it merged by `config/theme/merge.sh`. It's the one file every app reads
 
-A switch runs `config/theme/apply.sh`: it merges, then runs each script in `config/theme/apps/`. Nautilus and Spotify change as they run, through an extension of ours in each (`local/share/nautilus-python`, `config/spicetify/Extensions/live-theme.js`). A new app is a new script there; its header says what it writes and whether the app reloads or restarts. Quickshell, Neovim and zsh follow `current.json` by themselves. The files these scripts write aren't in the repo: change `theme.json`, the palette or the script instead.
+A switch runs `config/theme/apply.sh`: it merges, then runs each script in `config/theme/apps/`. Nautilus, Spotify and Zen change as they run, through a script of ours in each (`local/share/nautilus-python`, `config/spicetify/Extensions/live-theme.js`, `install/zen` with `install.sh zen`); without it they restart. A new app is a new script there; its header says what it writes and whether the app reloads or restarts. Quickshell, Neovim and zsh follow `current.json` by themselves. The files these scripts write aren't in the repo: change `theme.json`, the palette or the script instead.

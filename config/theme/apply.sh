@@ -8,10 +8,10 @@
 #
 # First the merged theme every app reads, ~/.local/state/theme/current.json (merge.sh): when it can't be
 # made (a file that doesn't parse), or didn't change (a file saved as it was), nothing else happens. Then
-# each app's own script in apps/, which does
+# each app's own script in apps/, side by side, which does
 # all that app needs and nothing else: writes the files it can only read in its own format, then reloads
-# it, or restarts it where it was when it only reads them as it starts (reopen.sh: Zen, and Nautilus or Spotify
-# without our extension):
+# it, or restarts it where it was when it only reads them as it starts (reopen.sh: Zen, Nautilus or Spotify
+# without our script in them):
 #
 #   discord    its palette over rin's Rosé Pine theme; Vesktop reloads it by itself
 #   gtk        theme, colour scheme, font and icons (gsettings), GTK 4's gtk.css; Nautilus follows (its extension)
@@ -21,7 +21,8 @@
 #   qt         qt6ct's files and kdeglobals; open apps follow
 #   spotify    spicetify's scheme; follows (its extension)
 #   tmux       sources its config (it reads the theme itself)
-#   zen        its userChrome.css, userContent.css, user.js and Dark Reader's colours; restarts
+#   zen        its userChrome.css, userContent.css, user.js and Dark Reader's colours; follows (install.sh zen), or
+#              restarts
 #
 # Quickshell, Neovim and zsh follow current.json by themselves. A new app is a new script in apps/.
 
@@ -40,10 +41,16 @@ case $? in
 *) exit 1 ;;
 esac
 
+# all at once, so they change together: none needs another
 status=0
+declare -A running
 for app in "$dir"/apps/*.sh; do
-    if ! "$app" 9>&-; then       # without the lock: what it starts may outlive this
-        echo "apply.sh: ${app##*/} failed" >&2
+    "$app" 9>&- &                # without the lock: what it starts may outlive this
+    running[$!]=${app##*/}
+done
+for pid in "${!running[@]}"; do
+    if ! wait "$pid"; then
+        echo "apply.sh: ${running[$pid]} failed" >&2
         status=1
     fi
 done

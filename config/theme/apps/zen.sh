@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Zen: its userChrome.css, userContent.css and user.js in each profile, written from the theme (Zen can
-# only read its own format), and Dark Reader's colours (darkreader.py). Zen reads them only as it starts: if
-# it's open and its colours changed, it's closed (TERM to its main process: a normal quit, the session saved)
+# only read its own format), and Dark Reader's colours (darkreader.py). Zen reads them only as it starts. Open, it
+# follows through a script of ours in it (install/zen, installed by name: install.sh zen), Dark Reader too. Without it,
+# or if it doesn't say it's done, Zen is closed (TERM to its main process: a normal quit, the session saved)
 # and opened again, its tabs restored and its windows where they were (reopen.sh). Dark Reader's colours are
 # written in between, as it saves over them while Zen runs; when Zen is closed, at once.
 
@@ -61,6 +62,7 @@ zen_colors() {
     cat "${profiles[@]/%//chrome/userChrome.css}" 2>/dev/null </dev/null | md5sum
 }
 zen_before=$(zen_colors)
+started=$(date +%s)
 
 # a file written here, or none yet: one the user made themselves is never replaced
 ours() {
@@ -70,6 +72,7 @@ ours() {
 zen() {
     local profile file status=0
     for profile in "${profiles[@]}"; do
+        # user.js last: it's what the script in Zen goes by
         for file in chrome/userChrome.css:zen_chrome chrome/userContent.css:zen_content user.js:zen_prefs; do
             if ours "$profile/${file%%:*}"; then
                 theme_write "$profile/${file%%:*}" "${file##*:}" || status=1
@@ -87,15 +90,23 @@ darkreader=(python3 -I "$(dirname "${BASH_SOURCE[0]}")/darkreader.py" "$file" "$
 if main=$(pgrep -o -x zen-bin); then
     if [[ $(zen_colors) != "$zen_before" ]]; then
         theme_detach bash -c '
+            # our script in Zen leaves its pid, and the time of the user.js it last applied
+            mark() { read -r pid time 2>/dev/null <"${XDG_RUNTIME_DIR:-/tmp}/theme-live-zen" && [[ $pid == "$1" ]]; }
+            if mark "$1"; then
+                for _ in $(seq 32); do
+                    mark "$1" && ((time >= $3)) && exit 0
+                    sleep 0.25
+                done
+            fi
             "$2" save zen
             kill -TERM "$1"
             for _ in $(seq 75); do
                 if ! kill -0 "$1" 2>/dev/null; then
-                    "${@:3}"
+                    "${@:4}"
                     exec "$2" start zen "uwsm-app -- zen.desktop"
                 fi
                 sleep 0.2
-            done' _ "$main" "$(dirname "${BASH_SOURCE[0]}")/../reopen.sh" "${darkreader[@]}" >/dev/null 2>&1
+            done' _ "$main" "$(dirname "${BASH_SOURCE[0]}")/../reopen.sh" "$started" "${darkreader[@]}" >/dev/null 2>&1
     fi
 elif command -v python3 >/dev/null; then
     "${darkreader[@]}"
