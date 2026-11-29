@@ -12,7 +12,7 @@ function M.toggle()
 		hl.dispatch(hl.dsp.window.float({ window = active }))
 		hl.dispatch(hl.dsp.window.clear_tags({ window = active }))
 	else
-		hl.dispatch(hl.dsp.window.float({ window = active }))
+		hl.dispatch(hl.dsp.window.float({ window = active, action = "enable" })) -- it may float already
 		hl.dispatch(hl.dsp.window.resize({ x = 640, y = 360, window = active }))
 		hl.dispatch(hl.dsp.window.center({ window = active }))
 		hl.dispatch(hl.dsp.window.pin({ window = active }))
