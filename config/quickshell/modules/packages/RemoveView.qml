@@ -6,7 +6,7 @@ import qs.components.ui
 // Remove: the packages installed on purpose, filtered as you type, and removed with what only they needed
 // (yay -Rns) in a floating terminal, where pacman asks before doing it. A package one of the dotfiles' lists
 // names says which: removing it here doesn't take it off the list.
-// Shown in its own panel and as the hub's tab (the package remover).
+// Shown in its own panel and as a page of the hub's settings.
 PackageView {
     id: view
 

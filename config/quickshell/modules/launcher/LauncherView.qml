@@ -9,7 +9,7 @@ import qs.components.ui
 // The app launcher (SUPER + Space): search the installed apps and their actions, Enter starts one.
 // = calculates, : finds an emoji, > runs a command, ? searches the web, / opens a file (the modes are
 // Launcher's).
-// Shown in its own panel and as the hub's tab (the app launcher).
+// Shown in its own panel and in the hub.
 ColumnLayout {
     id: view
     spacing: 8

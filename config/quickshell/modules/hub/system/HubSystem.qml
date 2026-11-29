@@ -3,16 +3,16 @@ import QtQuick.Layouts
 import qs.services
 import qs.components.ui
 
-// The hub's System tab, in two subtabs: the overview, btop-like (SystemOverview.qml), and the GPU, nvtop-like
-// (SystemGpu.qml), there only with an NVIDIA GPU. Each has its process list. Created only while the tab shows,
-// and SysMon reads only while it exists: for both, so the graphs carry on from one subtab to the other.
+// The settings' System page, in two tabs: the overview, btop-like (SystemOverview.qml), and the GPU, nvtop-like
+// (SystemGpu.qml), there only with an NVIDIA GPU. Each has its process list. Created only while the page shows,
+// and SysMon reads only while it exists: for both, so the graphs carry on from one tab to the other.
 //
-// Keys (HubPanel passes them on): h l / left right the subtabs, the rest to the process list (ProcessList.qml).
+// Keys (SettingsView passes them on): h l / left right the tabs, the rest to the process list (ProcessList.qml).
 ColumnLayout {
     id: root
     spacing: 10
 
-    property bool gpu: false             // the GPU subtab shows
+    property bool gpu: false             // the GPU tab shows
 
     Component.onCompleted: SysMon.useDetail()
     Component.onDestruction: SysMon.releaseDetail()

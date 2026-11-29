@@ -4,85 +4,162 @@ import qs.config
 import qs.services
 import qs.components.ui
 
-// One palette in the theme picker: a check on the current one, its name over a strip of its colours, dark
-// or light, and its number key. A click applies it.
-SelectableCard {
-    id: row
+// One palette in the theme picker, as macOS's appearances: a small desktop in its colours (the bar, a window,
+// its accents) over its name, ringed with the accent on the current one. A click applies it.
+Item {
+    id: root
 
     required property var modelData         // a Themes.palettes entry
     required property int index
+    property bool selected: false           // by the keyboard or the pointer
 
     readonly property bool current: modelData.id === Themes.current
+    readonly property var colors: modelData.colors
 
     signal pointed                          // the mouse is over it: the keyboard selection follows
 
-    implicitHeight: 56
+    implicitHeight: preview.height + 10 + name.implicitHeight + 2
 
-    RowLayout {
+    // the ring, around the preview with a gap
+    Rectangle {
         anchors {
-            fill: parent
-            leftMargin: 12
-            rightMargin: 12
+            fill: preview
+            margins: -4
         }
-        spacing: 12
-
-        // the current one
-        Txt {
-            Layout.preferredWidth: 18
-            horizontalAlignment: Text.AlignHCenter
-            text: row.current ? Icons.check : ""
-            color: Theme.accent
-            font.pixelSize: Theme.fontSize + 4
+        radius: Theme.radiusLarge + 4
+        color: "transparent"
+        border.width: 2
+        border.color: root.current ? Theme.accent : root.selected ? Theme.line : Theme.accentClear
+        Behavior on border.color {
+            CAnim {}
         }
+    }
 
-        ColumnLayout {
-            Layout.fillWidth: true
-            spacing: 6
+    Rectangle {
+        id: preview
+        anchors {
+            top: parent.top
+            left: parent.left
+            right: parent.right
+            margins: 4
+        }
+        height: Math.round(width * 0.58)
+        radius: Theme.radiusLarge
+        color: root.colors.overlay
 
-            Txt {
-                text: row.modelData.name
-                font.bold: row.selected || row.current
-                elide: Text.ElideRight
+        // the bar
+        Rectangle {
+            anchors {
+                top: parent.top
+                left: parent.left
+                right: parent.right
             }
+            height: 10
+            topLeftRadius: preview.radius
+            topRightRadius: preview.radius
+            color: root.colors.base
 
-            // the palette at a glance: its background, then its accents
-            Row {
-                spacing: 4
+            Rectangle {
+                anchors.centerIn: parent
+                width: 24
+                height: 3
+                radius: 1.5
+                color: root.colors.subtle
+            }
+        }
 
-                Repeater {
-                    model: ["base", "overlay", "text", "love", "gold", "rose", "pine", "foam", "iris"]
+        // a window: its dots, some text, its accents
+        Rectangle {
+            anchors {
+                fill: parent
+                leftMargin: parent.width * 0.12
+                rightMargin: parent.width * 0.12
+                topMargin: 10 + parent.height * 0.12
+                bottomMargin: parent.height * 0.12
+            }
+            radius: Theme.radius
+            color: root.colors.base
+            border.width: 1
+            border.color: root.colors.muted
+            clip: true
 
-                    delegate: Rectangle {
-                        required property string modelData
+            Column {
+                anchors {
+                    fill: parent
+                    margins: 8
+                }
+                spacing: 5
 
-                        width: 16
-                        height: 10
-                        radius: Theme.radiusSmall
-                        color: row.modelData.colors[modelData] ?? "transparent"
-                        border.width: 1
-                        border.color: Theme.withAlpha(Theme.line, 0.6)
+                Row {
+                    spacing: 3
+
+                    Repeater {
+                        model: ["love", "gold", "pine"]
+
+                        delegate: Rectangle {
+                            required property string modelData
+                            width: 5
+                            height: 5
+                            radius: 2.5
+                            color: root.colors[modelData]
+                        }
+                    }
+                }
+
+                Rectangle {
+                    width: parent.width * 0.7
+                    height: 3
+                    radius: 1.5
+                    color: root.colors.text
+                }
+
+                Rectangle {
+                    width: parent.width * 0.45
+                    height: 3
+                    radius: 1.5
+                    color: root.colors.subtle
+                }
+
+                Row {
+                    spacing: 4
+
+                    Repeater {
+                        model: ["rose", "foam", "iris"]
+
+                        delegate: Rectangle {
+                            required property string modelData
+                            width: 16
+                            height: 5
+                            radius: 2.5
+                            color: root.colors[modelData]
+                        }
                     }
                 }
             }
         }
+    }
 
-        Txt {
-            text: row.modelData.dark ? "dark" : "light"
-            color: Theme.dim
-            variant: "small"
+    Txt {
+        id: name
+        anchors {
+            top: preview.bottom
+            topMargin: 8
+            left: parent.left
+            right: parent.right
         }
-
-        KeyBadge {
-            text: row.index < 9 ? String(row.index + 1) : ""
-            visible: row.index < 9
-        }
+        horizontalAlignment: Text.AlignHCenter
+        variant: "dim"
+        color: root.current ? Theme.fg : Theme.dim
+        font.bold: root.current
+        text: root.modelData.name
+        elide: Text.ElideRight
     }
 
     MouseArea {
         anchors.fill: parent
         hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
-        onEntered: row.pointed()
-        onClicked: Themes.set(row.modelData.id)
+        onEntered: root.pointed()
+        onClicked: Themes.set(root.modelData.id)
     }
 }

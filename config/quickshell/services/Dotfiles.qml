@@ -40,7 +40,7 @@ Singleton {
 
     // ---------- panel ----------
 
-    readonly property bool open: Panels.isOpen("dotfiles")
+    readonly property bool open: Panels.isShown("dotfiles")      // its panel, or the hub's page
 
     function toggle() {
         Panels.toggle("dotfiles");

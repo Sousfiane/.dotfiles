@@ -5,7 +5,7 @@ import qs.services
 import qs.components.ui
 
 // The screenshot menu (SUPER + S): region, window or a whole monitor, each with its letter or number.
-// Shown in its own panel and as the hub's tab (the screenshot menu).
+// Shown in its own panel and in the hub.
 ColumnLayout {
     id: shot
     spacing: 12

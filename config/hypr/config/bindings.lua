@@ -40,6 +40,9 @@ for _, m in ipairs(menus) do
 	hl.bind("SUPER + " .. m.key, hl.dsp.exec_cmd(qs .. m.target .. " toggle"), { description = m.description })
 end
 
+-- as macOS's Cmd + , : on the page they were left on
+hl.bind("SUPER + comma", hl.dsp.exec_cmd(qs .. 'hub page ""'), { description = "Menu: Settings" })
+
 --------------------------------------------------
 -- 🔌 Session
 --------------------------------------------------

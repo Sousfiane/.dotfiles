@@ -13,6 +13,7 @@ Rectangle {
     property bool available: true     // false: dimmed and does nothing (no Wi-Fi card, no Bluetooth adapter)
 
     signal clicked
+    signal detail                    // right click: its page in the settings
 
     Layout.fillWidth: true
     Layout.preferredWidth: 1
@@ -53,7 +54,12 @@ Rectangle {
         anchors.fill: parent
         hoverEnabled: true
         cursorShape: root.available ? Qt.PointingHandCursor : Qt.ArrowCursor
-        onClicked: if (root.available)
-            root.clicked()
+        acceptedButtons: Qt.LeftButton | Qt.RightButton
+        onClicked: mouse => {
+            if (mouse.button === Qt.RightButton)
+                root.detail();
+            else if (root.available)
+                root.clicked();
+        }
     }
 }

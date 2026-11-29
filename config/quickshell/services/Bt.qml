@@ -56,7 +56,7 @@ Singleton {
         return "Not paired";
     }
 
-    readonly property bool open: Panels.isOpen("bluetooth")
+    readonly property bool open: Panels.isShown("bluetooth")      // its panel, or the hub's page
 
     function toggle() {
         Panels.toggle("bluetooth");

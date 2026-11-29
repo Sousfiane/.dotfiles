@@ -10,7 +10,7 @@ import qs.config
 Singleton {
     id: root
 
-    readonly property bool open: Panels.isOpen("network")
+    readonly property bool open: Panels.isShown("network")      // its panel, or the hub's page
 
     function toggle() {
         Panels.toggle("network");

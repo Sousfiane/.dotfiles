@@ -18,7 +18,7 @@ Singleton {
 
     // ---------- panel ----------
 
-    readonly property bool open: Panels.isOpen("updates")
+    readonly property bool open: Panels.isShown("updates")      // its panel, or the hub's page
 
     function toggle() {
         Panels.toggle("updates");

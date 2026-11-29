@@ -9,7 +9,7 @@ import qs.config
 Singleton {
     id: root
 
-    readonly property bool open: Panels.isShown("screenshot")      // its panel, or the hub's tab
+    readonly property bool open: Panels.isShown("screenshot")      // its panel, or in the hub
 
     function toggle() {
         Panels.toggle("screenshot");

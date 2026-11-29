@@ -8,7 +8,7 @@ import qs.components.ui
 // Keybinds: the Hyprland shortcuts, under the section headers of bindings.lua, filtered as you type (by what
 // they do or by their keys: "shift", "tab"). Read from Hyprland each time it opens, so it shows what's
 // really bound. Opened from the hub (?).
-// Shown in its own panel and as the hub's tab (the keybinds list).
+// Shown in its own panel and as a page of the hub's settings.
 ColumnLayout {
     id: view
 

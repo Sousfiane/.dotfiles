@@ -14,7 +14,7 @@ Singleton {
 
     readonly property var tabLabels: ["Playback", "Recording", "Output", "Input", "Config"]
 
-    readonly property bool open: Panels.isOpen("mixer")
+    readonly property bool open: Panels.isShown("mixer")      // its panel, or the hub's page
 
     function toggle() {
         Panels.toggle("mixer");

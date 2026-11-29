@@ -6,7 +6,7 @@ BarButton {
     icon: Icons.update
     label: Updates.count > 0 ? String(Updates.count) : ""
     alert: Updates.failed
-    open: Updates.open
+    open: Panels.isOpen("updates")
 
     onClicked: Updates.toggle()
 }

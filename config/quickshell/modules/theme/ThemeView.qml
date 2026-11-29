@@ -4,11 +4,11 @@ import qs.config
 import qs.services
 import qs.components.ui
 
-// The theme picker: the palettes in ~/.config/theme/palettes, each with a strip of its colours, then the fonts
+// The appearance: the palettes in ~/.config/theme/palettes, each as a small desktop in its colours, then the fonts
 // (the shell's, the terminal's and the apps'). Picking a palette switches the whole desktop live; the panel
 // stays open, so you can watch it change and try the next. A font opens the list of installed ones, each
 // drawn in itself, and picking one applies it the same way. Last, the dock: always shown or auto-hide.
-// Shown in its own panel and as the hub's tab (the theme picker).
+// Shown in its own panel and as a page of the hub's settings.
 ColumnLayout {
     id: menu
 
@@ -18,8 +18,9 @@ ColumnLayout {
     readonly property var fontChoices: fontRole === "mono" ? Themes.monoFonts : Themes.fonts
     Component.onCompleted: Themes.refresh()
 
-    spacing: 12
+    spacing: 14
 
+    readonly property int columns: Math.max(2, Math.min(4, Math.floor(width / 170)))
     readonly property int paletteCount: Themes.palettes.length
     // the dock row, after the fonts
     readonly property int dockIndex: paletteCount + Themes.fontRoles.length
@@ -73,6 +74,41 @@ ColumnLayout {
             openFonts(Themes.fontRoles[i - menu.paletteCount].key);
     }
 
+    // the palettes are a grid: j k go by row there, h l by one
+    function moveInGrid(event) {
+        const i = nav.index, n = menu.paletteCount;
+        switch (event.key) {
+        case Qt.Key_H:
+        case Qt.Key_Left:
+            if (i >= n)
+                return false;
+            nav.move(-1);
+            break;
+        case Qt.Key_L:
+        case Qt.Key_Right:
+            if (i >= n)
+                return false;
+            nav.select(Math.min(n - 1, i + 1));
+            break;
+        case Qt.Key_J:
+        case Qt.Key_Down:
+            if (i >= n)
+                return false;
+            nav.select(i + menu.columns < n ? i + menu.columns : n);
+            break;
+        case Qt.Key_K:
+        case Qt.Key_Up:
+            if (i > n)
+                return false;
+            nav.select(i === n ? n - 1 : Math.max(0, i - menu.columns));
+            break;
+        default:
+            return false;
+        }
+        event.accepted = true;
+        return true;
+    }
+
     Keys.onPressed: event => {
         if (menu.fontRole !== "") {
             if (fontNav.navigate(event))
@@ -88,7 +124,7 @@ ColumnLayout {
             return;
         }
 
-        if (nav.navigate(event))
+        if (moveInGrid(event) || nav.navigate(event))
             return;
         if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter || ((event.key === Qt.Key_L || event.key === Qt.Key_Right) && nav.index >= menu.paletteCount))
             menu.activate(nav.index);
@@ -108,38 +144,39 @@ ColumnLayout {
 
     PanelHeader {
         icon: Icons.palette
-        title: menu.fontRoleInfo ? menu.fontRoleInfo.label + " font" : "Theme"
+        title: menu.fontRoleInfo ? menu.fontRoleInfo.label + " font" : "Appearance"
         subtitle: menu.fontRoleInfo ? menu.fontRoleInfo.what : (Theme.palette?.name ?? "")
     }
 
-    Divider {}
-
     // ---------- main page: palettes ----------
-    ColumnLayout {
+    CardGroup {
         visible: menu.fontRole === ""
-        Layout.fillWidth: true
-        spacing: 4
+        title: "Theme"
+        padding: 12
 
-        Repeater {
-            model: Themes.palettes
+        GridLayout {
+            Layout.fillWidth: true
+            columns: menu.columns
+            columnSpacing: 12
+            rowSpacing: 12
 
-            delegate: PaletteCard {
-                Layout.fillWidth: true
-                selected: nav.index === index
-                onPointed: nav.select(index)
+            Repeater {
+                model: Themes.palettes
+
+                delegate: PaletteCard {
+                    Layout.fillWidth: true
+                    Layout.preferredWidth: 1
+                    selected: nav.index === index
+                    onPointed: nav.select(index)
+                }
             }
         }
     }
 
-    Divider {
-        visible: menu.fontRole === ""
-    }
-
     // ---------- main page: fonts ----------
-    ColumnLayout {
+    CardGroup {
         visible: menu.fontRole === ""
-        Layout.fillWidth: true
-        spacing: 4
+        title: "Fonts"
 
         Repeater {
             model: Themes.fontRoles
@@ -154,54 +191,53 @@ ColumnLayout {
         }
     }
 
-    Divider {
-        visible: menu.fontRole === ""
-    }
-
     // ---------- main page: the dock ----------
-    SelectableCard {
-        id: dockRow
-
+    CardGroup {
         visible: menu.fontRole === ""
-        Layout.fillWidth: true
-        implicitHeight: 44
-        selected: nav.index === menu.dockIndex
-        onSelectRequested: Dock.setAlwaysShow(!Dock.alwaysShow)
+        title: "Dock"
 
-        RowLayout {
-            anchors {
-                fill: parent
-                leftMargin: 12
-                rightMargin: 12
+        SelectableCard {
+            id: dockRow
+
+            Layout.fillWidth: true
+            implicitHeight: 44
+            selected: nav.index === menu.dockIndex
+            onSelectRequested: Dock.setAlwaysShow(!Dock.alwaysShow)
+
+            RowLayout {
+                anchors {
+                    fill: parent
+                    leftMargin: 12
+                    rightMargin: 12
+                }
+                spacing: 12
+
+                Txt {
+                    Layout.fillWidth: true
+                    text: "Always shown"
+                    font.bold: dockRow.selected
+                }
+
+                Txt {
+                    visible: !Dock.alwaysShow
+                    variant: "dim"
+                    text: "shows at the bottom edge"
+                }
+
+                Toggle {
+                    checked: Dock.alwaysShow
+                    onToggled: Dock.setAlwaysShow(!Dock.alwaysShow)
+                }
             }
-            spacing: 12
 
-            Txt {
-                Layout.preferredWidth: 70
-                text: "Dock"
-                font.bold: dockRow.selected
+            MouseArea {
+                anchors.fill: parent
+                z: -1
+                hoverEnabled: true
+                acceptedButtons: Qt.NoButton
+                cursorShape: Qt.PointingHandCursor
+                onEntered: nav.select(menu.dockIndex)
             }
-
-            Txt {
-                Layout.fillWidth: true
-                text: Dock.alwaysShow ? "Always shown" : "Hides, shows at the bottom edge"
-                color: Theme.dim
-                elide: Text.ElideRight
-            }
-
-            Toggle {
-                checked: Dock.alwaysShow
-                onToggled: Dock.setAlwaysShow(!Dock.alwaysShow)
-            }
-        }
-
-        MouseArea {
-            anchors.fill: parent
-            z: -1
-            hoverEnabled: true
-            acceptedButtons: Qt.NoButton
-            cursorShape: Qt.PointingHandCursor
-            onEntered: nav.select(menu.dockIndex)
         }
     }
 
@@ -222,6 +258,6 @@ ColumnLayout {
     }
 
     Hint {
-        text: menu.fontRole !== "" ? "j k select • Enter apply • h or Esc back" : "j k select • Enter apply / toggle • - + font size • number palette • Esc close"
+        text: menu.fontRole !== "" ? "j k select • Enter apply • h or Esc back" : "h j k l select • Enter apply / toggle • - + font size • number palette • Esc close"
     }
 }

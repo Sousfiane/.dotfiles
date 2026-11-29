@@ -5,7 +5,7 @@ import qs.services
 import qs.components.ui
 
 // The wallpaper picker (SUPER + W): a searchable grid of the images in ~/.wallpapers.
-// Shown in its own panel and as the hub's tab (the wallpaper picker).
+// Shown in its own panel and as a page of the hub's settings.
 GridPicker {
     id: view
     icon: Icons.wallpaper

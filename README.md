@@ -87,7 +87,7 @@ theme font app "Noto Sans"      # change one; `theme font app size 11`, `theme f
 theme apply                     # after editing theme.json or a palette by hand
 ```
 
-The hub's Theme picker does the same.
+The hub's Appearance page does the same.
 
 - `config/theme/theme.json`: fonts, radii, opacities, icons, the terminal's colours, and the default palette
 - `config/theme/palettes/<name>.json`: the colours, and the GTK, spicetify and vivid themes that go with them

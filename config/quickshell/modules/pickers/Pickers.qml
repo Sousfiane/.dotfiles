@@ -10,9 +10,9 @@ import qs.modules.screenshot
 import qs.modules.keybinds
 import qs.modules.packages
 
-// The pickers, each shown in its own panel (PickerPanels) and as a tab of the hub (HubPanel), in the hub's
-// order. A new one is a view and an entry here:
-//   id, label, icon   its panel's name (`qs ipc call <id> toggle`), and its tab
+// The pickers, each shown in its own panel (PickerPanels) and in the hub, as a tool (Panels.tools) or a page of
+// the settings (SettingsPages). A new one is a view and an entry here:
+//   id, label, icon   its panel's name (`qs ipc call <id> toggle`), and how the hub shows it
 //   key               opens it from the hub's Home
 //   size              its card, [width, height]: 0 = as tall as its content
 //   padding           its panel's (16 unless set)
@@ -40,10 +40,10 @@ Singleton {
         },
         {
             id: "theme",
-            label: "Theme",
+            label: "Appearance",
             icon: Icons.palette,
             key: "e",
-            size: [420, 0],
+            size: [600, 0],
             takesKeys: true,
             view: theme
         },

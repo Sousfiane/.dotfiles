@@ -17,7 +17,7 @@ Singleton {
 
     property string query: ""
 
-    readonly property bool open: Panels.isShown("launcher")      // its panel, or the hub's tab
+    readonly property bool open: Panels.isShown("launcher")      // its panel, or in the hub
 
     function toggle() {
         Panels.toggle("launcher");

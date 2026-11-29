@@ -5,7 +5,7 @@ import QtQuick.Layouts
 import qs.config
 import qs.components.ui
 
-// The hub's About tab, neofetch-like and just for fun: the Arch logo in the accent colour, the machine and
+// The settings' About page, neofetch-like and just for fun: the Arch logo in the accent colour, the machine and
 // the desktop in a list, and the palette's colours. Read once each time the tab is opened.
 Item {
     id: root

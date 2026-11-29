@@ -3,13 +3,18 @@ import QtQuick.Layouts
 import qs.config
 import qs.services
 import qs.components.ui
+import qs.modules.pickers
 import qs.modules.weather
 
-// The hub's Home tab, one column: the day, what's playing, the toggles, the calendar and its events.
-// HubPanel keeps it while another tab shows (hidden, not removed), so the calendar keeps its month and day.
+// The hub's Home, one column: the day, what's playing, the toggles, the calendar and its events, then the tools
+// and the settings. HubPanel keeps it while something else shows (hidden, not removed), so the calendar keeps its
+// month and day.
 ColumnLayout {
     id: root
     spacing: 12
+
+    // a tool, or a page of the settings
+    signal picked(string id)
 
     // Home's own keys: the calendar and the media. False for a key it doesn't use
     function handleKey(key) {
@@ -94,6 +99,7 @@ ColumnLayout {
             active: Net.wifiOn && Net.wifiDevice !== null
             available: Net.wifiDevice !== null
             onClicked: Net.toggleWifi()
+            onDetail: root.picked("network")
         }
 
         QuickToggle {
@@ -102,6 +108,7 @@ ColumnLayout {
             active: Bt.powered
             available: Bt.adapter !== null
             onClicked: Bt.togglePower()
+            onDetail: root.picked("bluetooth")
         }
 
         QuickToggle {
@@ -123,6 +130,7 @@ ColumnLayout {
             label: "TV"
             active: Toggles.tv
             onClicked: Toggles.toggleTv()
+            onDetail: root.picked("displays")
         }
     }
 
@@ -141,5 +149,39 @@ ColumnLayout {
         Layout.fillWidth: true
         day: calendar.selected
         today: calendar.today
+    }
+
+    Divider {}
+
+    // ---------- the tools, and the settings ----------
+    RowLayout {
+        Layout.fillWidth: true
+        spacing: 6
+
+        Repeater {
+            model: Pickers.all.filter(p => Panels.tools.includes(p.id))
+
+            delegate: IconPill {
+                required property var modelData
+
+                icon: modelData.icon
+                onClicked: root.picked(modelData.id)
+            }
+        }
+
+        Item {
+            Layout.fillWidth: true
+        }
+
+        Pill {
+            text: "Settings…"
+            implicitHeight: 28
+            fontSize: Theme.fontSize - 1
+            onClicked: root.picked(Panels.lastPage)
+        }
+    }
+
+    Hint {
+        text: "h l month • j k day • t today" + (Media.active ? " • p b n media" : "") + " • a c s tools • , settings • right-click a toggle for its page • Esc"
     }
 }

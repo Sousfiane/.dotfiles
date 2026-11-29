@@ -279,7 +279,7 @@ Scope {
                             return root.compact ? natural : Math.min(natural, parent.height - 16);
                         }
 
-                        // content that changes size (a prompt, a diff, a list growing, the hub's tabs, another
+                        // content that changes size (a prompt, a diff, a list growing, the hub's pages, another
                         // panel) resizes the card smoothly; not while it slides in or out, where it just takes its size
                         readonly property bool animates: area.settled && ((root.panel?.animateHeight ?? true) || root.switching)
                         width: targetWidth

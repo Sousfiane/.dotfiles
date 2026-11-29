@@ -6,7 +6,7 @@ BarButton {
     iconSize: Theme.fontSize + 1
     icon: !Bt.powered ? Icons.bluetoothOff : Bt.connected ? Icons.bluetoothConnected : Icons.bluetooth
     glyphs: [Icons.bluetooth, Icons.bluetoothConnected, Icons.bluetoothOff]
-    open: Bt.open
+    open: Panels.isOpen("bluetooth")
     off: !Bt.powered
 
     onClicked: Bt.toggle()

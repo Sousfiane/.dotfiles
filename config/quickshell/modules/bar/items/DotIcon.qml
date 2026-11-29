@@ -6,7 +6,7 @@ BarButton {
     icon: Icons.git
     label: Dotfiles.count > 0 ? String(Dotfiles.count) : ""
     alert: Dotfiles.failed
-    open: Dotfiles.open
+    open: Panels.isOpen("dotfiles")
 
     onClicked: Dotfiles.toggle()
 }

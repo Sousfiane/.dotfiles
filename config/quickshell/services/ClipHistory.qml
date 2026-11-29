@@ -9,7 +9,7 @@ import qs.config
 Singleton {
     id: root
 
-    readonly property bool open: Panels.isShown("clipboard")      // its panel, or the hub's tab
+    readonly property bool open: Panels.isShown("clipboard")      // its panel, or in the hub
     property string query: ""
     property var items: []                       // everything parsed from clipvault
 

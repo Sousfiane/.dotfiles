@@ -10,7 +10,7 @@ import QtQuick
 Singleton {
     id: root
 
-    readonly property bool open: Panels.isOpen("displays")
+    readonly property bool open: Panels.isShown("displays")      // its panel, or the hub's page
 
     // [{ output, name, title, port, on, width, height, rate, scale, transform, vrr, vrrCapable, modes, changed }]
     //   output   what Hyprland's rules name it by

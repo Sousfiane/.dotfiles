@@ -1,0 +1,185 @@
+pragma Singleton
+import Quickshell
+import QtQuick
+import qs.config
+import qs.services
+import qs.modules.pickers
+import qs.modules.network
+import qs.modules.bluetooth
+import qs.modules.displays
+import qs.modules.mixer
+import qs.modules.updates
+import qs.modules.dotfiles
+import qs.modules.hub.system
+
+// The settings' pages, in the sidebar's order, grouped. Most are also a panel of their own (the same view): its
+// name is the page's id, which its service goes by (Panels.isShown). A new page is an entry here:
+//   id, label, icon, tint    its row in the sidebar
+//   words                    what else the search finds it by
+//   view                     its content; from a picker (Pickers) when it is one
+//   fill                     as tall as the window (a list or a grid that scrolls), not its content
+//   ownFocus                 it has a search box, which takes the keyboard itself
+//   badge                    a count on its row, 0 = none
+Singleton {
+    id: root
+
+    readonly property var groups: [
+        [
+            {
+                id: "network",
+                label: "Network",
+                icon: Icons.web,
+                tint: Theme.pine,
+                words: "wifi wi-fi ethernet internet connection",
+                view: network
+            },
+            {
+                id: "bluetooth",
+                label: "Bluetooth",
+                icon: Icons.bluetooth,
+                tint: Theme.pine,
+                words: "devices headphones pair",
+                view: bluetooth
+            }
+        ],
+        [
+            {
+                id: "displays",
+                label: "Displays",
+                icon: Icons.shotMonitor,
+                tint: Theme.foam,
+                words: "screens monitors resolution refresh rate hz scale rotation vrr tv",
+                view: displays
+            },
+            {
+                id: "mixer",
+                label: "Sound",
+                icon: Icons.volumeHigh,
+                tint: Theme.love,
+                words: "audio volume mixer output input microphone",
+                view: mixer
+            }
+        ],
+        [
+            picker("theme", {
+                tint: Theme.iris,
+                words: "theme palette colors dark light font size dock"
+            }),
+            picker("wallpaper", {
+                tint: Theme.rose,
+                words: "background image",
+                fill: true,
+                ownFocus: true
+            }),
+            picker("keybinds", {
+                tint: Theme.subtle,
+                words: "keyboard shortcuts keys",
+                fill: true,
+                ownFocus: true
+            })
+        ],
+        [
+            {
+                id: "updates",
+                label: "Updates",
+                icon: Icons.update,
+                tint: Theme.gold,
+                words: "upgrade packages pacman yay software",
+                view: updates,
+                badge: Updates.count
+            },
+            picker("install", {
+                tint: Theme.gold,
+                words: "packages apps add aur pacman software",
+                fill: true,
+                ownFocus: true
+            }),
+            picker("remove", {
+                tint: Theme.gold,
+                words: "packages apps uninstall delete software",
+                fill: true,
+                ownFocus: true
+            }),
+            {
+                id: "dotfiles",
+                label: "Dotfiles",
+                icon: Icons.git,
+                tint: Theme.rose,
+                words: "git commit push config",
+                view: dotfiles,
+                badge: Dotfiles.count
+            }
+        ],
+        [
+            {
+                id: "system",
+                label: "System",
+                icon: Icons.system,
+                tint: Theme.subtle,
+                words: "monitor cpu memory gpu disk processes",
+                view: system,
+                fill: true,
+                async: true
+            },
+            {
+                id: "about",
+                label: "About",
+                icon: Icons.about,
+                tint: Theme.subtle,
+                words: "machine version kernel information",
+                view: about,
+                fill: true
+            }
+        ]
+    ]
+
+    readonly property var all: [].concat(...groups)
+
+    function find(id) {
+        return all.find(p => p.id === id) ?? null;
+    }
+
+    // a picker as a page: its icon, name and view, with what's said here
+    function picker(id, page) {
+        const p = Pickers.all.find(p => p.id === id);
+        return Object.assign({
+            id: id,
+            label: p.label,
+            icon: p.icon,
+            view: p.view
+        }, page);
+    }
+
+    Component {
+        id: network
+        NetView {}
+    }
+    Component {
+        id: bluetooth
+        BtView {}
+    }
+    Component {
+        id: displays
+        DisplaysView {}
+    }
+    Component {
+        id: mixer
+        MixerView {}
+    }
+    Component {
+        id: updates
+        UpdatesView {}
+    }
+    Component {
+        id: dotfiles
+        DotfilesView {}
+    }
+    Component {
+        id: system
+        HubSystem {}
+    }
+    Component {
+        id: about
+        HubAbout {}
+    }
+}

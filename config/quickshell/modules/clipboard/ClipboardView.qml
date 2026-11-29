@@ -6,7 +6,7 @@ import qs.services
 import qs.components.ui
 
 // The clipboard history (SUPER + V): a searchable grid of text and images, Enter copies one again.
-// Shown in its own panel and as the hub's tab (the clipboard history).
+// Shown in its own panel and in the hub.
 GridPicker {
     id: view
     icon: Icons.clipboard
