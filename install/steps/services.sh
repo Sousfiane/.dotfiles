@@ -54,22 +54,6 @@ else
     success "quickshell.service enabled (restarted if it crashes)"
 fi
 
-# the theme's old watcher (theme.path and theme.service): the `theme` command applies a change itself now
-# (their links point into the repo, at files that are gone: looked for as links, not as units)
-units="$HOME/.config/systemd/user"
-if [[ -L $units/theme.path || -L $units/theme.service ]]; then
-    systemctl --user stop theme.path 2>/dev/null || true
-    rm -f "$units/theme.path" "$units/theme.service" "$units/graphical-session.target.wants/theme.path"
-    systemctl --user daemon-reload
-    success "theme.path and theme.service removed (the theme command applies changes itself)"
-fi
-
-# Quickshell is the polkit agent now, and only one can register: the old one goes
-if systemctl --user is-enabled -q hyprpolkitagent.service 2>/dev/null; then
-    systemctl --user disable --now hyprpolkitagent.service
-    success "hyprpolkitagent.service disabled (Quickshell asks for passwords now)"
-fi
-
 # the login screen: sddm, installed only if there's none (the greeter step replaces it with greetd)
 current=$(readlink /etc/systemd/system/display-manager.service 2>/dev/null || true)
 if [[ -z $current ]]; then

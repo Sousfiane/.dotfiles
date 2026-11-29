@@ -99,17 +99,9 @@ conflict() {
 linked=0 kept=0 skipped=0
 
 link() {
-    local src=$1 dst=$2 current parent
+    local src=$1 dst=$2 current
 
-    # the folder it goes in is itself a link into the repo (an older layout linked whole app folders): `dst`
-    # is then the repo's own file, which must never be moved or deleted. The folder link goes, and a real
-    # folder takes its place
-    parent=$(dirname "$dst")
-    if [[ -L $parent && $(readlink -f "$parent") == "$DOTFILES"/* ]]; then
-        rm "$parent"
-        info "removed ${parent/#$HOME/\~} (a link to a whole folder of the dotfiles, from an older layout)"
-    fi
-    # any other way `dst` could still be a file of the repo: leave it alone
+    # a folder above `dst` links into the repo: it's the repo's own file, never moved or deleted
     if [[ ! -L $dst && -e $dst && $(realpath "$dst") == "$DOTFILES"/* ]]; then
         warn "skipped ${dst/#$HOME/\~}: it's a file of the dotfiles itself (a folder above it links into them)"
         skipped=$((skipped + 1))
@@ -123,7 +115,7 @@ link() {
             return 0
         fi
         if [[ $current == "$DOTFILES"/* || ! -e $dst ]]; then
-            rm "$dst"            # ours from an older layout, or broken: just replace it
+            rm "$dst"            # ours, to a file that moved, or broken: just replace it
         else
             conflict "$dst" || return 0
         fi
