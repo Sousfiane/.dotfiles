@@ -31,15 +31,9 @@ def start():
         if os.path.exists(CSS):
             provider.load_from_path(CSS)
 
-    # the folder: the link itself is replaced by another
-    global monitor
-    monitor = Gio.File.new_for_path(os.path.dirname(CSS)).monitor_directory(Gio.FileMonitorFlags.WATCH_MOVES, None)
-
-    def changed(_monitor, file, other, _event):
-        if CSS in [f.get_path() for f in (file, other) if f]:
-            load()
-
-    monitor.connect("changed", changed)
+    global monitor              # watches as long as it's kept
+    monitor = Gio.File.new_for_path(CSS).monitor_file(Gio.FileMonitorFlags.WATCH_MOVES, None)
+    monitor.connect("changed", load)
     load()
     with open(MARKER, "w") as f:
         f.write(str(os.getpid()))

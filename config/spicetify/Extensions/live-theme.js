@@ -1,29 +1,21 @@
 // Spotify follows the theme as it changes: `spicetify refresh` (config/theme/apps/spotify.sh) writes colors.css again
-// in Spotify's own folder, and this reads it every other second and puts a changed one over the one it started with.
+// in Spotify's own folder, and this reads it every other second, over the one it started with.
 (function liveTheme() {
     const link = document.querySelector('link.userCSS[href*="colors.css"]');
     if (!link)
         return;
-    const style = document.createElement("style");
-    let last = null;
+    const style = document.body.appendChild(document.createElement("style"));
 
-    async function check() {
+    async function follow() {
         try {
-            const answer = await fetch(link.href, { cache: "no-store" });
-            const css = await answer.text();
-            if (!answer.ok || !/--spice-main:[\s\S]*}\s*$/.test(css) || css === last)
-                return;
-            // the first is the one already shown
-            if (last !== null) {
+            const css = await (await fetch(link.href, { cache: "no-store" })).text();
+            // whole, not half written
+            if (css !== style.textContent && /--spice-main:[\s\S]*}\s*$/.test(css))
                 style.textContent = css;
-                document.body.append(style);
-            }
-            last = css;
         } catch (e) {
-            // half written, or gone for a moment: the next time
+            // gone for a moment: the next time
         }
+        setTimeout(follow, 2000);
     }
-
-    check();
-    setInterval(check, 2000);
+    follow();
 })();

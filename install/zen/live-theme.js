@@ -5,8 +5,7 @@
 // folder, owned by root, and stays short. It takes nothing from the home but:
 //   - the two stylesheets Zen loads from the profile anyway (chrome/userChrome.css, userContent.css)
 //   - from ~/.local/state/theme/current.json: dark or light, three colours (#rrggbb, nothing else) and a name
-// It opens no port, runs no command, and loads no code from anywhere else. In Dark Reader it runs the few lines of
-// tellDarkReader() below.
+// It opens no port, runs no command, and loads no code from anywhere else. In Dark Reader it runs tellDarkReader().
 //
 // config/theme/apps/zen.sh writes user.js last: once that's another file, everything is applied. Then it leaves in
 // $XDG_RUNTIME_DIR/theme-live-zen "<pid> <user.js's time, in seconds>", which zen.sh waits for before it would restart
@@ -16,43 +15,39 @@
     "use strict";
 
     const { IOUtils, PathUtils, WebExtensionPolicy } = Cu.getGlobalForObject(Services);
-    const { setInterval, setTimeout } = ChromeUtils.importESModule("resource://gre/modules/Timer.sys.mjs");
-    const COLOUR = /^#[0-9a-f]{6}$/i;
-    const DARK_READER = "addon@darkreader.org";
+    const { setTimeout, clearTimeout } = ChromeUtils.importESModule("resource://gre/modules/Timer.sys.mjs");
+    const profile = (...path) => PathUtils.join(Services.dirsvc.get("ProfD", Ci.nsIFile).path, ...path);
+    const env = (name, ...path) => PathUtils.join(Services.env.get(name), ...path);
 
     async function readTheme() {
-        const path = PathUtils.join(Services.env.get("HOME"), ".local", "state", "theme", "current.json");
-        const { dark, name, colors } = JSON.parse(await IOUtils.readUTF8(path));
-        const theme = { dark: dark !== false, name: String(name), base: colors.base, text: colors.text, iris: colors.iris };
-        for (const c of [theme.base, theme.text, theme.iris])
-            if (typeof c !== "string" || !COLOUR.test(c))
-                throw new Error("a colour isn't #rrggbb");
-        if (!/^[\p{L}\p{N} _-]{1,40}$/u.test(theme.name))
-            theme.name = "Custom";
-        return theme;
+        const { dark, name, colors: { base, text, iris } } = await IOUtils.readJSON(env("HOME", ".local", "state", "theme", "current.json"));
+        if (![base, text, iris].every(c => /^#[0-9a-f]{6}$/i.test(c)))
+            throw new Error("a colour isn't #rrggbb");
+        return { dark: dark !== false, name: String(name), base, text, iris };
     }
 
-    // over the ones read as Zen started: as an agent sheet, whose !important wins over theirs. As data, which makes each
-    // version another sheet
-    const shown = new Map();
-    async function swapSheet(path) {
-        const service = Cc["@mozilla.org/content/style-sheet-service;1"].getService(Ci.nsIStyleSheetService);
-        const uri = Services.io.newURI("data:text/css;charset=utf-8," + encodeURIComponent(await IOUtils.readUTF8(path)));
-        const old = shown.get(path);
-        if (old?.spec === uri.spec)
+    // over the ones read as Zen started: an agent sheet, whose !important wins over theirs. As data: each version is
+    // another sheet
+    const sheets = Cc["@mozilla.org/content/style-sheet-service;1"].getService(Ci.nsIStyleSheetService);
+    let sheet = null;
+    async function setSheet() {
+        const css = await Promise.all(["userChrome.css", "userContent.css"].map(f => IOUtils.readUTF8(profile("chrome", f))));
+        const next = Services.io.newURI("data:text/css;charset=utf-8," + encodeURIComponent(css.join("\n")));
+        if (sheet?.spec === next.spec)
             return;
-        service.loadAndRegisterSheet(uri, service.AGENT_SHEET);
-        if (old)
-            service.unregisterSheet(old, service.AGENT_SHEET);
-        shown.set(path, uri);
+        sheets.loadAndRegisterSheet(next, sheets.AGENT_SHEET);
+        if (sheet)
+            sheets.unregisterSheet(sheet, sheets.AGENT_SHEET);
+        sheet = next;
     }
 
     // the same as zen.sh's user.js
-    function setPrefs(theme) {
-        Services.prefs.setIntPref("zen.view.window.scheme", theme.dark ? 0 : 1);
-        Services.prefs.setIntPref("layout.css.prefers-color-scheme.content-override", theme.dark ? 0 : 1);
-        Services.prefs.setStringPref("zen.theme.accent-color", theme.iris);
-        Services.prefs.setStringPref("browser.display.background_color.dark", theme.base);
+    function setPrefs({ dark, base, iris }) {
+        const { prefs } = Services;
+        prefs.setIntPref("zen.view.window.scheme", dark ? 0 : 1);
+        prefs.setIntPref("layout.css.prefers-color-scheme.content-override", dark ? 0 : 1);
+        prefs.setStringPref("zen.theme.accent-color", iris);
+        prefs.setStringPref("browser.display.background_color.dark", base);
     }
 
     // Runs inside Dark Reader's background page: a frame with one of its own settings pages sends the message those send
@@ -70,86 +65,64 @@
     }
 
     // as darkreader.py does while Zen is closed: only the mode and that mode's colours
-    async function setDarkReader(theme) {
+    let restart = 0;
+    async function setDarkReader({ dark, name, base, text }) {
+        clearTimeout(restart);
         const { AddonManager } = ChromeUtils.importESModule("resource://gre/modules/AddonManager.sys.mjs");
-        const { extensionStorageSync } = ChromeUtils.importESModule("resource://gre/modules/ExtensionStorageSync.sys.mjs");
-        const addon = await AddonManager.getAddonByID(DARK_READER);
-        const extension = WebExtensionPolicy.getByID(DARK_READER)?.extension;
-        if (!addon?.isActive || !extension)
+        const { extensionStorageSync: storage } = ChromeUtils.importESModule("resource://gre/modules/ExtensionStorageSync.sys.mjs");
+        const addon = await AddonManager.getAddonByID("addon@darkreader.org");
+        const extension = addon?.isActive && WebExtensionPolicy.getByID(addon.id)?.extension;
+        if (!extension)
             return;
-        const now = await extensionStorageSync.get(extension, ["theme", "syncSettings"]);
-        if (now.syncSettings === false)
-            return;
-        const which = theme.dark ? "dark" : "light";
+        const which = dark ? "dark" : "light";
         const wanted = {
-            mode: theme.dark ? 1 : 0,
-            [which + "SchemeBackgroundColor"]: theme.base,
-            [which + "SchemeTextColor"]: theme.text,
-            [which + "ColorScheme"]: theme.name,
+            mode: dark ? 1 : 0,
+            [which + "SchemeBackgroundColor"]: base,
+            [which + "SchemeTextColor"]: text,
+            [which + "ColorScheme"]: name,
         };
-        if (Object.keys(wanted).every(k => now.theme?.[k] === wanted[k]))
+        const saved = () => storage.get(extension, ["theme", "syncSettings"]);
+        const done = ({ theme, syncSettings }) => syncSettings === false || Object.keys(wanted).every(k => theme?.[k] === wanted[k]);
+        if (done(await saved()))
             return;
+
         const page = [...extension.views].find(v => v.viewType === "background")?.xulBrowser;
         page?.messageManager.loadFrameScript("data:application/javascript;charset=utf-8," + encodeURIComponent(`(${tellDarkReader})(${JSON.stringify(wanted)})`), false);
 
-        // it saves what it was told within a second or so: when it hasn't, it's restarted on the new colours. Not
-        // waited for: the rest is done
-        setTimeout(async () => {
-            try {
-                const { theme: saved } = await extensionStorageSync.get(extension, ["theme"]);
-                if (Object.keys(wanted).every(k => saved?.[k] === wanted[k]) || darkReaderWanted !== wanted)
-                    return;
-                await extensionStorageSync.set(extension, { theme: Object.assign({}, saved, wanted) });
-                await addon.reload();
-            } catch (e) {
-                Cu.reportError("live-theme: Dark Reader: " + e);
-            }
-        }, page ? 3000 : 0);
-        darkReaderWanted = wanted;
-    }
-    let darkReaderWanted = null;
-
-    async function mark(time) {
-        const dir = Services.env.get("XDG_RUNTIME_DIR");
-        if (dir)
-            await IOUtils.writeUTF8(PathUtils.join(dir, "theme-live-zen"), `${Services.appinfo.processID} ${Math.floor(time / 1000)}\n`);
+        // it saves what it was told within a second or so: when it hasn't, it's restarted on the new colours
+        restart = setTimeout(async () => {
+            const now = await saved();
+            if (done(now))
+                return;
+            await storage.set(extension, { theme: { ...now.theme, ...wanted } });
+            await addon.reload();
+        }, 3000);
     }
 
-    let applied = 0, busy = false;
-
-    async function check(profile) {
-        if (busy)
-            return;
-        busy = true;
+    // one file's date, five times a second. The first time, it's what Zen has just started with
+    let applied = 0;
+    async function follow() {
         try {
-            const { lastModified } = await IOUtils.stat(PathUtils.join(profile, "user.js"));
+            const { lastModified } = await IOUtils.stat(profile("user.js"));
             if (lastModified !== applied) {
-                // the first time, it's what Zen has just started with
-                if (applied !== 0) {
+                if (applied) {
                     const theme = await readTheme();
-                    for (const sheet of ["userChrome.css", "userContent.css"])
-                        await swapSheet(PathUtils.join(profile, "chrome", sheet));
+                    await setSheet();
                     setPrefs(theme);
                     await setDarkReader(theme);
                 }
                 applied = lastModified;
-                await mark(lastModified);
+                await IOUtils.writeUTF8(env("XDG_RUNTIME_DIR", "theme-live-zen"), `${Services.appinfo.processID} ${Math.floor(applied / 1000)}\n`);
             }
         } catch (e) {
-            // tried again at the next check; without the mark, zen.sh restarts Zen
+            // tried again the next time; without the mark, zen.sh restarts Zen
             Cu.reportError("live-theme: " + e);
         }
-        busy = false;
+        setTimeout(follow, 200);
     }
 
-    const start = {
-        observe() {
-            Services.obs.removeObserver(start, "browser-delayed-startup-finished");
-            const profile = Services.dirsvc.get("ProfD", Ci.nsIFile).path;
-            check(profile);
-            // one file's date, five times a second
-            setInterval(() => check(profile), 200);
-        },
-    };
-    Services.obs.addObserver(start, "browser-delayed-startup-finished");
+    Services.obs.addObserver(function start(_, topic) {
+        Services.obs.removeObserver(start, topic);
+        follow();
+    }, "browser-delayed-startup-finished");
 })();

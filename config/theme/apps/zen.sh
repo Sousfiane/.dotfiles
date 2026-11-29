@@ -91,13 +91,12 @@ if main=$(pgrep -o -x zen-bin); then
     if [[ $(zen_colors) != "$zen_before" ]]; then
         theme_detach bash -c '
             # our script in Zen leaves its pid, and the time of the user.js it last applied
-            mark() { read -r pid time 2>/dev/null <"${XDG_RUNTIME_DIR:-/tmp}/theme-live-zen" && [[ $pid == "$1" ]]; }
-            if mark "$1"; then
-                for _ in $(seq 32); do
-                    mark "$1" && ((time >= $3)) && exit 0
-                    sleep 0.25
-                done
-            fi
+            for _ in $(seq 32); do
+                read -r pid time 2>/dev/null <"${XDG_RUNTIME_DIR:-/tmp}/theme-live-zen"
+                [[ $pid == "$1" ]] || break
+                ((time >= $3)) && exit 0
+                sleep 0.25
+            done
             "$2" save zen
             kill -TERM "$1"
             for _ in $(seq 75); do
