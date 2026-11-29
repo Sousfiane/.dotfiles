@@ -82,7 +82,7 @@ fi
 selected=("$@")
 [[ ${#selected[@]} -eq 0 ]] && selected=("${STEPS[@]}")
 for s in "${selected[@]}"; do
-    [[ " ${STEPS[*]} ${OPTIONAL[*]} " == *" $s "* ]] || { usage; fail "Unknown step: $s"; }
+    [[ " ${STEPS[*]} ${OPTIONAL[*]} " == *" $s "* ]] || { usage >&2; fail "Unknown step: $s"; }
     [[ -f "$INSTALL_DIR/steps/$s.sh" ]] || fail "Missing step script: install/steps/$s.sh"
 done
 

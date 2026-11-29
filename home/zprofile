@@ -1,5 +1,7 @@
 [ -d "$HOME/.local/bin" ] && export PATH="$HOME/.local/bin:$PATH"
 
+export EDITOR=nvim VISUAL=nvim
+
 # the repo: always here (install/install.sh refuses to run from anywhere else)
 export DOTFILES="$HOME/.dotfiles"
 

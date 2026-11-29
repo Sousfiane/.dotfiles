@@ -9,7 +9,7 @@ export DOTFILES
 INSTALL_DIR="$DOTFILES/install"
 PACKAGES_DIR="$INSTALL_DIR/packages"
 
-# ---------- messages ----------
+# ---------- messages (warn and fail on stderr) ----------
 
 info() {
     printf "\r  [ \033[00;34m..\033[0m ] %b\n" "$1"
@@ -24,11 +24,11 @@ success() {
 }
 
 warn() {
-    printf "\r\033[2K  [\033[0;33mWARN\033[0m] %b\n" "$1"
+    printf "\r\033[2K  [\033[0;33mWARN\033[0m] %b\n" "$1" >&2
 }
 
 fail() {
-    printf "\r\033[2K  [\033[0;31mFAIL\033[0m] %b\n\n" "$1"
+    printf "\r\033[2K  [\033[0;31mFAIL\033[0m] %b\n\n" "$1" >&2
     exit 1
 }
 

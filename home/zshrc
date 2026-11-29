@@ -4,7 +4,8 @@ source_if_exists () {
     fi
 }
 
-export GIT_EDITOR=nvim
+# before anything binds a key: with EDITOR=nvim, zsh would start in its vi keymap
+bindkey -e
 
 # the prompt: directory, Git, and the last command's duration (config/zsh/prompt.zsh)
 source_if_exists $HOME/.config/zsh/prompt.zsh
@@ -54,10 +55,9 @@ zstyle ':completion:*' menu select                              # Highlight menu
 # Speed up completions
 zstyle ':completion:*' accept-exact '*(N)'
 zstyle ':completion:*' use-cache on
-zstyle ':completion:*' cache-path ~/.zsh/cache
+zstyle ':completion:*' cache-path "${XDG_CACHE_HOME:-$HOME/.cache}/zsh"
 
 ## Keybindings section
-bindkey -e
 bindkey '^[[7~' beginning-of-line                               # Home key
 bindkey '^[[H' beginning-of-line                                # Home key
 if [[ "${terminfo[khome]}" != "" ]]; then

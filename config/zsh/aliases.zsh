@@ -1,12 +1,12 @@
-alias shutdown='shutdown now'
+alias off='shutdown now'
 
-alias ls='ls --color'
+alias ls='ls --color=auto'
 alias cp="cp -i"
 alias df='df -h'
 alias free='free -m'
 
 alias vim='nvim'
-alias svim='sudo -E nvim'
+alias svim='sudoedit'
 
 alias c='clear'
 alias rs='clear && cd'
@@ -18,7 +18,7 @@ alias aliases='nvim $DOTFILES/config/zsh/aliases.zsh'
 
 alias neofetch='fastfetch --config neofetch.jsonc'
 
-alias gcc="gcc -Wall -Wextra -Werror"
+alias gccw="gcc -Wall -Wextra -Werror"
 
 alias er-death-counter='nohup protonhax run 1245620 "$HOME/Documents/ERDeathCounter/ER_DeathCounter.exe" > /tmp/er-death-counter.log 2>&1 &'
 alias er-tools='nohup protonhax run 1245620 "$HOME/Documents/EldenRingTool/EldenRingTool.exe" > /tmp/er-tools.log 2>&1 &'
