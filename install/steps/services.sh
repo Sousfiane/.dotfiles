@@ -27,7 +27,12 @@ fi
 
 # the session's own daemons, as user services: uwsm starts them with the session (graphical-session.target),
 # systemd restarts them if they crash, and they stop when it ends
-enable --user hypridle.service           # screens off when idle
+# before session-guard, which takes its place (and its D-Bus name)
+if systemctl --user is-enabled -q hypridle.service 2>/dev/null; then
+    systemctl --user disable hypridle.service
+    success "hypridle.service disabled"
+fi
+enable --user "$DOTFILES/install/units/session-guard.service"    # locks before sleep
 enable --user "$DOTFILES/install/units/quickshell.service"    # the shell, from its unit in the repo
 enable --user "$DOTFILES/install/units/clipboard-history.service"
 enable --user "$DOTFILES/install/units/bt-agent.service"

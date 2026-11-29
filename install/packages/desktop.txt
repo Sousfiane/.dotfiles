@@ -5,7 +5,6 @@
 # ---------- Hyprland ----------
 hyprland
 hyprpm                       # plugins (autostart.lua: hyprpm reload)
-hypridle                     # screens off when idle (a user service: steps/services.sh)
 uwsm                         # session manager: apps are started with uwsm-app
 xdg-desktop-portal-hyprland  # screen sharing, file pickers
 qt5-wayland
@@ -28,8 +27,8 @@ nm-connection-editor         # the network panel's "Edit"
 upower                       # device batteries the Bluetooth panel can't get from BlueZ
 libsecret                    # secret-tool: the calendar's password, from the keyring
 python                       # scripts/calendar.py
-python-dbus                  # bt-agent (a user service: steps/services.sh)
-python-gobject               # bt-agent
+python-dbus                  # bt-agent, session-guard (user services: steps/services.sh)
+python-gobject               # both too
 curl                         # weather
 ryzen_smu-dkms-git           # the hub's CPU power and thread temperatures (AMD, harmless elsewhere; AUR)
 

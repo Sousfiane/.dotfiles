@@ -40,15 +40,6 @@ Singleton {
 
     // ---------- keep awake ----------
 
-    // an idle inhibitor lock, which hypridle respects: the screens stay on and nothing locks. Held by a process
-    // that runs only while the toggle is on, and doesn't survive a restart of the shell
+    // the screens stay on and nothing locks (Idle). Doesn't survive a restart of the shell
     property bool keepAwake: false
-
-    Process {
-        running: root.keepAwake
-        command: ["systemd-inhibit", "--what=idle", "--who=Quickshell", "--why=Keep awake (the hub)", "sleep", "infinity"]
-        // it stopped or never started: show the toggle off again
-        onRunningChanged: if (!running)
-            root.keepAwake = false
-    }
 }

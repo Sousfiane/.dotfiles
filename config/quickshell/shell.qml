@@ -27,7 +27,7 @@ import qs.components.panel
 // needs.
 ShellRoot {
     // singletons are created on first use: these must exist from the start (the media keys' and the
-    // screen sharing picker's and the overview's IPC targets, the polkit agent, hypridle's times)
+    // screen sharing picker's and the overview's IPC targets, the polkit agent, the idle times)
     readonly property var startServices: [Media, Share, Polkit, Overview, Idle]
 
     Background {}

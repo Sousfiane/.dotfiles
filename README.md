@@ -23,7 +23,7 @@ It clones this repo to `~/.dotfiles` and runs `install/install.sh`, which goes t
 | `pacman` | enables multilib, full system upgrade |
 | `yay` | builds the AUR helper |
 | `packages` | installs `packages/desktop.txt`, `packages/apps.txt` and the driver for each GPU found (`packages/gpu/nvidia.txt`, `amd.txt`, `intel.txt`; both on a laptop with two), removes `packages/remove.txt` (what archinstall adds that the desktop replaces). A package that can't be installed is named and left out, unless the desktop needs it |
-| `services` | enables NetworkManager, Bluetooth and the session's user services (Quickshell, hypridle, the background daemons), and installs sddm when there's no login screen yet |
+| `services` | enables NetworkManager, Bluetooth and the session's user services (Quickshell, the session guard, the background daemons), and installs sddm when there's no login screen yet |
 | `system` | the apps' theme, zsh as the login shell |
 
 **The repo must live at `~/.dotfiles`:** configs and scripts refer to it there (`$DOTFILES`, set in `home/zprofile`), and `install.sh` refuses to run from anywhere else.
@@ -73,7 +73,8 @@ Each entry at the top of an app folder is one link, so a file added inside a sub
 The login screen (sddm, or greetd with the Quickshell greeter) starts Hyprland through **uwsm**, which runs the session as systemd units:
 
 - the environment (Wayland backends, NVIDIA variables...) is in `config/uwsm/env`, plus `env-hyprland` for Hyprland only, so every app gets it, D-Bus-activated ones included
-- Quickshell (`install/units/quickshell.service`) and hypridle are user services, started with the session and restarted if they crash; Quickshell is also the polkit agent (its password prompt)
+- Quickshell (`install/units/quickshell.service`) is a user service, started with the session and restarted if it crashes; it's also the polkit agent (its password prompt) and the idle daemon (`services/Idle.qml`: screens off, lock; the times are on the hub's Power page)
+- the session guard (`local/bin/session-guard`) is one too: it locks before sleep and for `loginctl lock-session`, and takes the apps' requests to stay awake (`org.freedesktop.ScreenSaver`, `systemd-inhibit --what=idle`) for Quickshell
 - the background daemons (clipboard history, the Bluetooth agent, EasyEffects) are user services too (`install/units`), in the background slice; `hypr/config/autostart.lua` only loads Hyprland's plugins
 - apps opened from the keybinds, the launcher and the dock go through `uwsm-app` too, and SUPER + SHIFT + Backspace (or the power menu) ends the session with `uwsm stop`
 

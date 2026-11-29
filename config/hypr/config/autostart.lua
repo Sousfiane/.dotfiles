@@ -1,5 +1,5 @@
--- Only Hyprland's plugins. What runs in the background (Quickshell, hypridle, the clipboard history, the Bluetooth
--- agent, EasyEffects) is user services, which uwsm starts with the session and systemd restarts if they crash
+-- Only Hyprland's plugins. What runs in the background (Quickshell, the session guard, the clipboard history, the
+-- Bluetooth agent, EasyEffects) is user services, which uwsm starts with the session and systemd restarts if they crash
 -- (install/units, install/steps/services.sh).
 hl.on("hyprland.start", function()
 	-- the plugins (plugins.lua), once hyprpm has them; at the first login it doesn't yet, since hyprpm builds

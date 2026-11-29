@@ -10,6 +10,10 @@ hl.config({
 		force_default_wallpaper = 0,
 		disable_hyprland_logo = true,
 		render_unfocused_fps = 60,
+		-- Quickshell turns the screens off when idle, and on again (services/Idle.qml): these are for when it
+		-- restarted in between, and no longer knows they're off
+		key_press_enables_dpms = true,
+		mouse_move_enables_dpms = true,
 	},
 
 	xwayland = {
