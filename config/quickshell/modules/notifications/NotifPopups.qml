@@ -85,6 +85,15 @@ PanelWindow {
             Anim {
                 property: "y"
             }
+            // one moved while still coming in: this takes over from its add transition, so it finishes it
+            Anim {
+                property: "x"
+                to: 0
+            }
+            Anim {
+                property: "opacity"
+                to: 1
+            }
         }
 
         delegate: Rectangle {
