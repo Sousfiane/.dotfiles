@@ -4,11 +4,16 @@
 # no pipefail: grep -q stops reading at its match, which would make bluetoothctl's side of the pipe fail
 set -u
 
+# without bluetoothd, bluetoothctl waits for it forever
+info() {
+    timeout 3s bluetoothctl info "$MAC" 2>/dev/null
+}
+
 MAC="A8:E6:E8:04:97:29"
 NAME="WH-CH720N"
 
 # Check whether the device is known/paired
-if ! bluetoothctl info "$MAC" 2>/dev/null | grep -q "Paired: yes"; then
+if ! info | grep -q "Paired: yes"; then
     notify-send \
         -u critical \
         "$NAME" \
@@ -17,7 +22,7 @@ if ! bluetoothctl info "$MAC" 2>/dev/null | grep -q "Paired: yes"; then
 fi
 
 # Check current connection state
-if bluetoothctl info "$MAC" 2>/dev/null | grep -q "Connected: yes"; then
+if info | grep -q "Connected: yes"; then
 
     # Added 3-second timeout here to prevent hanging if the headset loses signal mid-disconnect
     if timeout 3s bluetoothctl disconnect "$MAC" >/dev/null 2>&1; then

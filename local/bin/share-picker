@@ -27,7 +27,10 @@ trap 'rm -rf "$dir"' EXIT
 mkfifo "$dir/reply"
 exec 3<>"$dir/reply"
 
-if ! qs ipc call share pick "$dir/reply" "${XDPH_WINDOW_SHARING_LIST:-}" "${XDPH_WORKSPACE_SHARING_LIST_V3:-}" "$allow" >/dev/null 2>&1; then
+# a call that works prints nothing; its status alone says nothing of a target that isn't there. At most 5 s: a stuck
+# Quickshell never answers
+if ! said=$(timeout 5 qs ipc call share pick "$dir/reply" "${XDPH_WINDOW_SHARING_LIST:-}" "${XDPH_WORKSPACE_SHARING_LIST_V3:-}" "$allow" 2>&1) ||
+    [[ $said == *"not found"* ]]; then
     exec 3<&-
     rm -rf "$dir"
     exec hyprland-share-picker "$@"

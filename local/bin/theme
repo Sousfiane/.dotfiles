@@ -98,7 +98,7 @@ current=$(theme_palette_name)
 
 if [[ $# -eq 0 ]]; then
     for n in "${names[@]}"; do
-        title=$(jq -r '.name' "$dir/palettes/$n.json")
+        title=$(jq -er '.name' "$dir/palettes/$n.json" 2>/dev/null) || title="(can't be read)"
         if [[ $n == "$current" ]]; then
             printf '* %-18s %s\n' "$n" "$title"
         else
@@ -132,9 +132,14 @@ if [[ $wanted == "$current" && $saved == "$wanted" ]]; then
     exit 0
 fi
 
+title=$(jq -er '.name' "$dir/palettes/$wanted.json" 2>/dev/null) || {
+    echo "theme: palettes/$wanted.json can't be read: not switched" >&2
+    exit 1
+}
+
 # in one step (a new file renamed over the old), so nothing ever reads half a name
 mkdir -p "$(dirname "$state")"
 printf '%s\n' "$wanted" >"$state.tmp"
 mv "$state.tmp" "$state"
-jq -r '.name' "$dir/palettes/$wanted.json"
+echo "$title"
 "$dir/apply.sh"

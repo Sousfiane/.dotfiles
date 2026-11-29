@@ -11,34 +11,38 @@ bindkey -e
 source_if_exists $HOME/.config/zsh/prompt.zsh
 source_if_exists $HOME/.config/zsh/aliases.zsh
 source_if_exists $HOME/.config/zsh/history.zsh
-(( $+commands[fzf] )) && source <(fzf --zsh)
+(( $+commands[fzf] )) && source <(fzf --zsh 2>/dev/null)    # an fzf too old for it: no key bindings
 
 # fzf's and ls's colours follow the theme (set in zprofile): checked again before every prompt and command,
 # and before fzf's key bindings and tab completion
 source_if_exists $HOME/.config/zsh/theme.zsh
-autoload -Uz add-zsh-hook
-add-zsh-hook precmd shell_theme_refresh
-add-zsh-hook preexec shell_theme_refresh
-shell_theme_widgets fzf-file-widget fzf-cd-widget fzf-history-widget fzf-completion
+if (( $+functions[shell_theme_refresh] )); then
+    autoload -Uz add-zsh-hook
+    add-zsh-hook precmd shell_theme_refresh
+    add-zsh-hook preexec shell_theme_refresh
+    shell_theme_widgets fzf-file-widget fzf-cd-widget fzf-history-widget fzf-completion
+fi
 
 # The plugins come through zinit, not pacman: it also works on a machine without root
 # Set the directory we want to store zinit and plugins
 ZINIT_HOME="${XDG_DATA_HOME:-${HOME}/.local/share}/zinit/zinit.git"
 
 # Download Zinit, if it's not there yet
-if [ ! -d "$ZINIT_HOME" ]; then
-    mkdir -p "$(dirname $ZINIT_HOME)"
+if [[ ! -r $ZINIT_HOME/zinit.zsh ]]; then
+    mkdir -p "${ZINIT_HOME:h}"
     git clone https://github.com/zdharma-continuum/zinit.git "$ZINIT_HOME"
 fi
 
-# Source/Load zinit
-source "${ZINIT_HOME}/zinit.zsh"
+# Source/Load zinit, and the plugins; without it (no network yet) the shell goes without them
+if [[ -r $ZINIT_HOME/zinit.zsh ]]; then
+    source "$ZINIT_HOME/zinit.zsh"
 
-# Add in zsh plugins: syntax highlighting after those that make widgets, the history search after it
-zinit light zsh-users/zsh-completions
-zinit light zsh-users/zsh-autosuggestions
-zinit light zsh-users/zsh-syntax-highlighting
-zinit light zsh-users/zsh-history-substring-search
+    # syntax highlighting after those that make widgets, the history search after it
+    zinit light zsh-users/zsh-completions
+    zinit light zsh-users/zsh-autosuggestions
+    zinit light zsh-users/zsh-syntax-highlighting
+    zinit light zsh-users/zsh-history-substring-search
+fi
 
 setopt correct                                                  # Auto correct mistakes
 setopt extendedglob                                             # Extended globbing. Allows using regular expressions with *
@@ -98,7 +102,9 @@ export LESS_TERMCAP_so=$'\E[01;47;34m'
 export LESS=-R
 
 zmodload zsh/terminfo
-bindkey "$terminfo[kcuu1]" history-substring-search-up
-bindkey "$terminfo[kcud1]" history-substring-search-down
-bindkey '^[[A' history-substring-search-up
-bindkey '^[[B' history-substring-search-down
+# up and down: the plugin's search when it's loaded, zsh's own otherwise
+up=history-beginning-search-backward down=history-beginning-search-forward
+(( $+widgets[history-substring-search-up] )) && up=history-substring-search-up down=history-substring-search-down
+for key in "$terminfo[kcuu1]" '^[[A'; do [[ -n $key ]] && bindkey "$key" $up; done
+for key in "$terminfo[kcud1]" '^[[B'; do [[ -n $key ]] && bindkey "$key" $down; done
+unset up down key

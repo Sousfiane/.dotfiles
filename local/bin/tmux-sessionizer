@@ -60,7 +60,11 @@ fzf_args=(
 )
 
 if [[ $# -eq 1 ]]; then
-    [[ $1 == "." ]] && selected=$(pwd) || selected=$1
+    if [[ ! -d $1 ]]; then
+        echo "tmux-sessionizer: no folder $1" >&2
+        exit 1
+    fi
+    selected=$(realpath -- "$1")        # the session starts there wherever tmux's server runs
 else
     selected=$(
         fd \
@@ -78,7 +82,7 @@ if [[ -z "$selected" ]]; then
 fi
 
 # tmux turns "." and ":" in a session name into "_" itself; dropped here so the name is the one asked for
-selected_name=$(basename "$selected" | tr -d '.:')
+selected_name=$(basename -- "$selected" | tr -d '.:')
 
 # no server yet (`pgrep tmux` would also find this script, named tmux-sessionizer)
 if [[ -z ${TMUX:-} ]] && ! tmux has-session 2>/dev/null; then

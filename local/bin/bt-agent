@@ -76,7 +76,12 @@ def register():
     manager = dbus.Interface(
         dbus.SystemBus().get_object(BUS, "/org/bluez"), "org.bluez.AgentManager1"
     )
-    manager.RegisterAgent(AGENT_PATH, CAPABILITY)
+    try:
+        manager.RegisterAgent(AGENT_PATH, CAPABILITY)
+    except dbus.DBusException as e:
+        # registered by a first try whose next line failed
+        if e.get_dbus_name() != "org.bluez.Error.AlreadyExists":
+            raise
     manager.RequestDefaultAgent(AGENT_PATH)
     print("agent registered", flush=True)
 

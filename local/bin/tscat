@@ -2,7 +2,7 @@
 -- Prints a file highlighted as Neovim highlights it, with its tree-sitter parsers, in the current theme's
 -- colours: the previews of `finder` (and anything else that wants a coloured cat).
 --
---   tscat <file> [lines]      the first `lines` lines (200 by default)
+--   tscat <file> [lines]      the first `lines` lines (200 by default), 64 KB at most
 --
 -- Run by Neovim itself (`nvim -l`): no config is loaded, but the parsers and their queries are found where
 -- Neovim keeps them (~/.local/share/nvim/site, put there by nvim-treesitter, and Neovim's own). The colours
@@ -23,20 +23,25 @@ if not file then
 	io.stderr:write("tscat: can't read " .. path .. "\n")
 	os.exit(1)
 end
-local head = file:read(8192) or ""
+-- only the start: a minified file is one line of megabytes
+local text = file:read(64 * 1024) or ""
+file:close()
+local head = text:sub(1, 8192)
 if head:find("\0", 1, true) then
 	io.write("(binary file)\n")
 	os.exit(0)
 end
-file:seek("set", 0)
 local lines = {}
-for line in file:lines() do
+for line in text:gmatch("([^\n]*)\n?") do
 	lines[#lines + 1] = line:gsub("\r$", "")
 	if #lines >= max_lines then
 		break
 	end
 end
-file:close()
+-- the match after the last line is empty
+if #lines > 1 and lines[#lines] == "" then
+	lines[#lines] = nil
+end
 
 -- ---------- the colours: the theme's palette, used as Rosé Pine's Neovim theme uses it ----------
 

@@ -47,7 +47,7 @@ on() {
 
     # the TV's audio comes up a few seconds after its picture
     for _ in $(seq 40); do
-        port=$(ports | awk -F'\t' -v tv="$tv" '$3 == tv' | head -n1)
+        port=$(ports | awk -F'\t' -v tv="$tv" 'tv != "" && $3 == tv' | head -n1)
         [[ -z $port ]] && port=$(ports | while IFS=$'\t' read -r c p n; do
             [[ -n $p ]] && ! grep -qxF -- "$n" <<<"$others" && printf '%s\t%s\t%s\n' "$c" "$p" "$n"
         done | head -n1)
@@ -66,6 +66,7 @@ on() {
         pactl set-card-profile "$card" "$profile"
         wait_sink "$sink"
     fi
+    [[ -s $state ]] || return 0            # turned off again meanwhile: the sound is back already
     pactl set-default-sink "$sink"
 }
 

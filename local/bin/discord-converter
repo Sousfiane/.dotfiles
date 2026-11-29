@@ -5,7 +5,8 @@
 set -uo pipefail
 
 INPUT="${1:-}"
-OUTPUT="${INPUT%.*}_discord.mp4"
+NAME=${INPUT##*/}
+OUTPUT="${INPUT%"$NAME"}${NAME%.*}_discord.mp4"     # the name's own extension: ./a.b/clip has none
 
 TARGET_MB=18.5
 AUDIO_BITRATE=96000
