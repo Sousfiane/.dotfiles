@@ -18,16 +18,10 @@ ColumnLayout {
 
         onTextChanged: {
             Launcher.query = text;
-            list.currentIndex = 0;
-            list.positionViewAtBeginning();
+            list.reset();
         }
 
-        onMoved: direction => {
-            if (direction === "down")
-                list.incrementCurrentIndex();
-            else if (direction === "up")
-                list.decrementCurrentIndex();
-        }
+        onMoved: direction => list.step(direction)
         onAccepted: Launcher.launch(Launcher.results[list.currentIndex])
     }
 
@@ -103,7 +97,7 @@ ColumnLayout {
                 Txt {
                     visible: !!row.modelData.entry && !row.modelData.action && Dock.isPinned(row.modelData.entry.id)
                     variant: "dim"
-                    text: Icons.glyph(0xF0403)
+                    text: Icons.pin
                 }
 
                 // for an action, the app it belongs to

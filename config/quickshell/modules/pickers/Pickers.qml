@@ -10,7 +10,7 @@ import qs.modules.screenshot
 import qs.modules.keybinds
 import qs.modules.packages
 
-// The pickers, each shown in its own panel (PickerPanels) and in the hub, as a tool (Panels.tools) or a page of
+// The pickers, each shown in its own panel (PickerPanels) and in the hub, as a tool (Hub.tools) or a page of
 // the settings (SettingsPages). A new one is a view and an entry here:
 //   id, label, icon   its panel's name (`qs ipc call <id> toggle`), and how the hub shows it
 //   key               opens it from the hub's Home

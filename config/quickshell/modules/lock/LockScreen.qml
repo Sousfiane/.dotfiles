@@ -92,7 +92,7 @@ Scope {
             // the desktop as it was when locking: what the lockscreen fades in from and back out to
             Image {
                 anchors.fill: parent
-                source: surface.screen ? Icons.fileUrl(Lock.shotPath(surface.screen.name)) : ""
+                source: surface.screen ? Images.fileUrl(Lock.shotPath(surface.screen.name)) : ""
                 fillMode: Image.PreserveAspectCrop
                 cache: false
                 visible: content.opacity < 1      // fully covered once faded in: don't draw it every frame

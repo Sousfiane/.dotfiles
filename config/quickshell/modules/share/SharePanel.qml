@@ -133,30 +133,12 @@ DropdownPanel {
             }
         }
 
-        // ---------- tabs ----------
-        RowLayout {
-            Layout.fillWidth: true
-            spacing: 6
-
-            Repeater {
-                model: Share.tabs
-
-                delegate: Pill {
-                    required property string modelData
-                    required property int index
-
-                    // the region is always one: no count on it
-                    readonly property int count: index < 3 ? share.lists[index].length : 0
-
-                    Layout.fillWidth: true
-                    Layout.preferredWidth: 1
-                    fontSize: Theme.fontSize - 2
-                    active: Share.tab === index
-                    bold: active
-                    text: modelData + (count > 0 ? "  " + count : "")
-                    onClicked: Share.tab = index
-                }
-            }
+        TabRow {
+            labels: Share.tabs
+            // the region is always one: no count on it
+            counts: share.lists.slice(0, 3).map(l => l.length)
+            current: Share.tab
+            onPicked: index => Share.tab = index
         }
 
         GridView {
@@ -257,7 +239,7 @@ DropdownPanel {
                         AppIcon {
                             visible: tile.win !== null
                             implicitSize: 18
-                            source: tile.toplevel ? Apps.iconFor(tile.toplevel) : tile.win ? Icons.source(tile.entry?.icon ?? tile.win.cls.toLowerCase(), "application-x-executable") : ""
+                            source: tile.toplevel ? Apps.iconFor(tile.toplevel) : tile.win ? Images.icon(tile.entry?.icon ?? tile.win.cls.toLowerCase(), "application-x-executable") : ""
                         }
 
                         ColumnLayout {

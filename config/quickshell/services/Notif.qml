@@ -42,7 +42,7 @@ QtObject {
 
     // ---------- what the cards show ----------
 
-    readonly property string iconSource: appIcon === "" ? "" : Icons.source(appIcon, true)
+    readonly property string iconSource: appIcon === "" ? "" : Images.icon(appIcon, true)
 
     // the body as Text.StyledText: the markup notifications may use (b, i, u, links) is kept, images go (one would be
     // fetched from wherever it says), and anything else shows as it was written
@@ -121,7 +121,7 @@ QtObject {
             // gone then fails to load, instead of drawing the placeholder of a missing icon
             const name = source.slice("image://icon/".length);
             if (name.startsWith("/")) {
-                image = Icons.source(name, true);
+                image = Images.icon(name, true);
             } else {
                 image = "";
                 appIcon = name;
@@ -165,7 +165,7 @@ QtObject {
                             notif.savedImage = path;
                             // only if the app hasn't sent another one meanwhile
                             if (notif.image === notif.pendingImage)
-                                notif.image = Icons.fileUrl(path);
+                                notif.image = Images.fileUrl(path);
                         }
                         notif.saver.active = false;
                     }, Qt.size(128, 128));

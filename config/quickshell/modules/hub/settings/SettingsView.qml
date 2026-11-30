@@ -5,7 +5,7 @@ import qs.services
 import qs.components.ui
 
 // The hub's settings, as macOS's System Settings: the pages in a sidebar with a search field, the one on show
-// on the right. Only that one exists, so the others read nothing. Panels.hubTab says which.
+// on the right. Only that one exists, so the others read nothing. Hub.tab says which.
 //
 // Keys: a page's own come first; then Tab / Shift+Tab, and Ctrl+Tab / Ctrl+J K everywhere, go through the pages,
 // Ctrl+F searches, Alt+Left goes Home.
@@ -13,7 +13,7 @@ RowLayout {
     id: root
     spacing: 16
 
-    readonly property var page: SettingsPages.find(Panels.hubTab) ?? SettingsPages.all[0]
+    readonly property var page: SettingsPages.find(Hub.tab) ?? SettingsPages.all[0]
 
     // what the search leaves, grouped; all of them without one
     readonly property var groups: {
@@ -25,7 +25,7 @@ RowLayout {
     }
 
     function show(id) {
-        Panels.hubTab = id;
+        Hub.tab = id;
     }
 
     function step(d) {

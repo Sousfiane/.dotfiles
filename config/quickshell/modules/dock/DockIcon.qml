@@ -61,7 +61,7 @@ Item {
             anchors.bottomMargin: -tile.hop
             anchors.topMargin: tile.hop
             implicitSize: dock.iconSize
-            source: cell.isSep ? "" : Icons.source(cell.modelData.icon, "application-x-executable")
+            source: cell.isSep ? "" : Images.icon(cell.modelData.icon, "application-x-executable")
             opacity: area.pressed ? 0.7 : 1
         }
 

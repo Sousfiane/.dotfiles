@@ -15,21 +15,21 @@ import qs.modules.pickers
 //             day's events, then the tools and the way to the settings
 //   a tool    a picker that isn't a setting (the apps, the clipboard, a screenshot), as in its own panel
 //   settings  a sidebar and its pages (SettingsPages)
-// Panels.hubTab says what shows: "home", a tool's name or a page's. Only Home stays while something else shows, so
-// the rest reads nothing otherwise. It opens on Home unless a page is asked for (Panels.showHub); the card grows
+// Hub.tab says what shows: "home", a tool's name or a page's. Only Home stays while something else shows, so
+// the rest reads nothing otherwise. It opens on Home unless a page is asked for (Hub.show); the card grows
 // and shrinks from one to the other, and is the same size for every page.
 DropdownPanel {
     id: panel
     name: "hub"
     edge: "center"
     ipc: false
-    cardWidth: tool ? tool.size[0] : Panels.hubTab === "home" ? 420 : 940
+    cardWidth: tool ? tool.size[0] : Hub.tab === "home" ? 420 : 940
 
-    readonly property var tool: Panels.tools.includes(Panels.hubTab) ? Pickers.all.find(p => p.id === Panels.hubTab) : null
+    readonly property var tool: Hub.tools.includes(Hub.tab) ? Pickers.all.find(p => p.id === Hub.tab) : null
 
     readonly property var pages: SettingsPages.all
-    onPagesChanged: Panels.pages = pages
-    Component.onCompleted: Panels.pages = pages
+    onPagesChanged: Hub.pages = pages
+    Component.onCompleted: Hub.pages = pages
 
     // `qs ipc call hub page displays`: that page, "" for the last one
     // (a property: a child would be the panel's content)
@@ -43,11 +43,11 @@ DropdownPanel {
             panel.close();
         }
         function page(id: string): void {
-            const wanted = id || Panels.lastPage;
-            if (Panels.isShown("hub") && Panels.hubTab === wanted)
+            const wanted = id || Hub.lastPage;
+            if (Panels.isShown("hub") && Hub.tab === wanted)
                 panel.close();
             else if (SettingsPages.find(wanted))
-                Panels.showHub(wanted);
+                Hub.show(wanted);
         }
     }
 
@@ -55,11 +55,11 @@ DropdownPanel {
         id: hub
         spacing: 12
 
-        readonly property bool onHome: Panels.hubTab === "home"
+        readonly property bool onHome: Hub.tab === "home"
         readonly property bool onSettings: !onHome && !panel.tool
 
         // a closed hub is back on Home
-        Component.onDestruction: Panels.hubTab = "home"
+        Component.onDestruction: Hub.tab = "home"
 
         // back on Home: the hub takes the keys again
         onOnHomeChanged: if (onHome)
@@ -69,7 +69,7 @@ DropdownPanel {
             })
 
         function show(id) {
-            Panels.hubTab = id;
+            Hub.tab = id;
         }
 
         Shortcut {
@@ -84,7 +84,7 @@ DropdownPanel {
             const letter = event.text.toLowerCase();
             const picker = Pickers.all.find(p => p.key === letter);
             if (event.key === Qt.Key_Tab || letter === ",")
-                hub.show(Panels.lastPage);
+                hub.show(Hub.lastPage);
             else if (picker)
                 hub.show(picker.id);
             else if (!home.handleKey(event.key))

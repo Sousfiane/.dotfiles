@@ -69,7 +69,7 @@ GridPicker {
             Image {
                 anchors.fill: parent
                 visible: tile.imageReady
-                source: tile.imageReady ? Icons.fileUrl(tile.thumbnailPath) : ""
+                source: tile.imageReady ? Images.fileUrl(tile.thumbnailPath) : ""
                 sourceSize.width: 416
                 asynchronous: true
                 cache: true

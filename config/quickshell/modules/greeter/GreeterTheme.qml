@@ -44,14 +44,8 @@ Scope {
             onStreamFinished: {
                 const path = text.trim();
                 if (path !== "")
-                    root.wallpaper = Icons.fileUrl(path);
+                    root.wallpaper = Images.fileUrl(path);
             }
         }
-    }
-
-    // the palette's colours are hex strings: made a colour first (a string has no r, g, b: black)
-    function alpha(c, a) {
-        const k = Qt.tint(c, "transparent");
-        return Qt.rgba(k.r, k.g, k.b, a);
     }
 }

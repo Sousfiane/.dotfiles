@@ -18,30 +18,9 @@ Singleton {
         return current === name;
     }
 
-    // ---------- what the hub shows ----------
-
-    // what the hub shows: "home", one of its tools, or a page of its settings (SettingsPages). Most of these are
-    // also a panel of their own, by the same name
-    property string hubTab: "home"
-    readonly property var tools: ["launcher", "clipboard", "screenshot"]
-
-    // the settings' pages (SettingsPages, told by the hub), for the launcher
-    property var pages: []
-
-    // the settings' page shown last: what they open on
-    property string lastPage: "theme"
-    onHubTabChanged: if (hubTab !== "home" && !tools.includes(hubTab))
-        lastPage = hubTab
-
-    // the hub, on that page
-    function showHub(tab) {
-        hubTab = tab;
-        current = "hub";
-    }
-
     // a panel's content is on screen: in its own panel, or in the hub. What services go by
     function isShown(name) {
-        return current === name || (current === "hub" && hubTab === name);
+        return current === name || (current === "hub" && Hub.tab === name);
     }
 
     function show(name) {

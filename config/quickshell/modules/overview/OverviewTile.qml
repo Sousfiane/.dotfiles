@@ -1,5 +1,3 @@
-import Quickshell.Wayland
-import Quickshell.Widgets
 import QtQuick
 import qs.config
 import qs.services
@@ -27,18 +25,14 @@ Item {
         }
     }
 
-    ClippingRectangle {
+    WindowPreview {
+        id: picture
         anchors.fill: parent
-        radius: Theme.radius
+        source: again.off ? null : (root.toplevel.wayland ?? null)
+        live: root.live
         // see-through until the picture is there: the window itself shows, under the overview's first frames
-        color: Theme.withAlpha(Theme.surfaceSolid, picture.hasContent ? 1 : root.progress)
-
-        ScreencopyView {
-            id: picture
-            anchors.fill: parent
-            captureSource: again.off ? null : (root.toplevel.wayland ?? null)
-            live: root.live
-        }
+        background: Theme.withAlpha(Theme.surfaceSolid, hasContent ? 1 : root.progress)
+        chosen: root.chosen && !Overview.dragging
     }
 
     // a window resized (a column joined, left) ends the capture: it's begun again
@@ -49,14 +43,6 @@ Item {
         repeat: true
         running: Overview.open && (off || !picture.hasContent)
         onTriggered: off = !off
-    }
-
-    Rectangle {
-        anchors.fill: parent
-        radius: Theme.radius
-        color: "transparent"
-        border.width: root.chosen && !Overview.dragging ? 2 : 1
-        border.color: root.chosen && !Overview.dragging ? Theme.accent : Theme.withAlpha(Theme.fg, 0.15)
     }
 
     // where the window dragged would go: a bar beside the column, or the half of this one it would take

@@ -2,12 +2,14 @@ import Quickshell
 import QtQuick
 import QtQuick.Effects
 import QtQuick.Layouts
+import qs.config
+import qs.components.ui
 
 // What the lock screen and the login screen both show: the wallpaper blurred and darkened, the clock, the
 // user, the password field and the line under it. The same file is used by both, so they always match: the
 // lock screen (LockScreen.qml) and the greeter (greeter.qml, run as another user before logging in). That's
-// why it imports nothing from the shell (Theme reads the running user's home): the theme comes in as
-// properties, and typing goes out as signals, the host owns the password.
+// why it uses nothing that reads a file (Theme reads the running user's home), only Motion, Icons, Colors and the
+// animations: the theme comes in as properties, and typing goes out as signals, the host owns the password.
 //
 // Whatever is declared inside a LockFace { } goes over it and fades with it (the weather, the power buttons).
 Item {
@@ -46,23 +48,10 @@ Item {
     readonly property bool wallReady: wall.status !== Image.Loading
     readonly property bool shown: wallReady && !leaving
 
-    // the shell's motion (config/Motion.qml), copied since this file can't import it
-    readonly property int slowMs: 350
-    readonly property int fastMs: 120
-    readonly property var enterCurve: [0.16, 1, 0.3, 1, 1, 1]
-
-    // the palette's colours are hex strings: made a colour first (a string has no r, g, b: black)
-    function alpha(c, a) {
-        const k = Qt.tint(c, "transparent");
-        return Qt.rgba(k.r, k.g, k.b, a);
-    }
-
     opacity: shown ? 1 : 0
     Behavior on opacity {
-        NumberAnimation {
-            duration: root.slowMs
-            easing.type: Easing.BezierSpline
-            easing.bezierCurve: [0.77, 0, 0.175, 1, 1, 1]
+        Anim {
+            duration: Motion.slow
         }
     }
 
@@ -109,7 +98,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: root.alpha(root.colors.base, 0.45)
+        color: Colors.alpha(root.colors.base, 0.45)
     }
 
     // ---------- clock, user and password ----------
@@ -120,10 +109,9 @@ Item {
 
         scale: root.shown ? 1 : 0.96
         Behavior on scale {
-            NumberAnimation {
-                duration: root.slowMs
-                easing.type: Easing.BezierSpline
-                easing.bezierCurve: root.enterCurve
+            Anim {
+                duration: Motion.slow
+                curve: Motion.enter
             }
         }
 
@@ -197,16 +185,12 @@ Item {
                 implicitWidth: 320
                 implicitHeight: 52
                 radius: root.radius
-                color: root.alpha(root.colors.base, root.panelAlpha)
+                color: Colors.alpha(root.colors.base, root.panelAlpha)
                 border.width: 2
                 border.color: root.message !== "" ? root.colors.love : root.busy ? root.colors.gold : input.activeFocus ? root.colors.iris : root.colors.highlightMed
 
                 Behavior on border.color {
-                    ColorAnimation {
-                        duration: root.fastMs
-                        easing.type: Easing.BezierSpline
-                        easing.bezierCurve: root.enterCurve
-                    }
+                    CAnim {}
                 }
 
                 // shake on a wrong password
@@ -256,7 +240,7 @@ Item {
                     spacing: 12
 
                     Text {
-                        text: "\u{F033E}"               // md-lock
+                        text: Icons.lock
                         color: field.border.color
                         font.family: root.font
                         font.pixelSize: root.fontSize + 6
@@ -296,10 +280,9 @@ Item {
                                     opacity: 0
                                     Component.onCompleted: opacity = 1
                                     Behavior on opacity {
-                                        NumberAnimation {
-                                            duration: root.fastMs
-                                            easing.type: Easing.BezierSpline
-                                            easing.bezierCurve: root.enterCurve
+                                        Anim {
+                                            duration: Motion.fast
+                                            curve: Motion.enter
                                         }
                                     }
                                 }

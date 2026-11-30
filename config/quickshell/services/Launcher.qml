@@ -65,7 +65,7 @@ Singleton {
                 name: p.label,
                 detail: "settings",
                 icon: "",
-                run: () => Panels.showHub(p.id)
+                run: () => Hub.show(p.id)
             });
     }
 
@@ -294,7 +294,7 @@ Singleton {
         scored.push(...open.sort((x, y) => y.score - x.score).slice(0, 4));
 
         // the settings' pages
-        for (const p of Panels.pages) {
+        for (const p of Hub.pages) {
             let s = Infinity;
             for (const w of words)
                 s = Math.min(s, Math.max(Match.match(p.label, w, false) * 9, ...p.words.split(" ").map(x => x.startsWith(w) ? 500 : 0)));

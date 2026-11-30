@@ -76,6 +76,8 @@ Rectangle {
 
     // the columns, shared by the header and the rows
     component Cols: RowLayout {
+        id: cols
+
         property string name
         property string kind                 // the user, or what the GPU does for it
         property string pid
@@ -90,31 +92,27 @@ Rectangle {
 
         spacing: procBox.gpu ? 8 : 10
 
-        Txt {
+        ProcessCell {
             Layout.fillWidth: true
-            variant: parent.header ? "small" : "row"
-            font.bold: parent.header
-            color: parent.header ? Theme.accent : Theme.fg
-            text: parent.name
-            elide: Text.ElideRight
+            horizontalAlignment: Text.AlignLeft
+            variant: cols.header ? "small" : "row"
+            header: cols.header
+            text: cols.name
         }
 
-        Txt {
+        ProcessCell {
             Layout.preferredWidth: procBox.gpu ? 58 : 76
-            variant: "small"
-            font.bold: parent.header
-            color: parent.header ? Theme.accent : Theme.dim
-            text: parent.kind
-            elide: Text.ElideRight
+            horizontalAlignment: Text.AlignLeft
+            header: cols.header
+            ink: Theme.dim
+            text: cols.kind
         }
 
-        Txt {
+        ProcessCell {
             Layout.preferredWidth: 56
-            horizontalAlignment: Text.AlignRight
-            variant: "small"
-            font.bold: parent.header
-            color: parent.header ? Theme.accent : Theme.dim
-            text: parent.pid
+            header: cols.header
+            ink: Theme.dim
+            text: cols.pid
         }
 
         Item {
@@ -123,67 +121,49 @@ Rectangle {
 
             Meter {
                 anchors.fill: parent
-                visible: !parent.parent.header
-                fraction: parent.parent.busy
+                visible: !cols.header
+                fraction: cols.busy
             }
         }
 
-        Txt {
+        ProcessCell {
             visible: procBox.gpu
             Layout.preferredWidth: 34
-            horizontalAlignment: Text.AlignRight
-            variant: "small"
-            font.bold: parent.header
-            color: parent.header ? Theme.accent : Theme.fg
-            text: parent.gpu
+            header: cols.header
+            text: cols.gpu
         }
 
-        Txt {
+        ProcessCell {
             visible: procBox.gpu
             Layout.preferredWidth: 34
-            horizontalAlignment: Text.AlignRight
-            variant: "small"
-            font.bold: parent.header
-            color: parent.header ? Theme.accent : Theme.fg
-            text: parent.enc
+            header: cols.header
+            text: cols.enc
         }
 
-        Txt {
+        ProcessCell {
             visible: procBox.gpu
             Layout.preferredWidth: 34
-            horizontalAlignment: Text.AlignRight
-            variant: "small"
-            font.bold: parent.header
-            color: parent.header ? Theme.accent : Theme.fg
-            text: parent.dec
+            header: cols.header
+            text: cols.dec
         }
 
-        Txt {
+        ProcessCell {
             visible: procBox.gpu
             Layout.preferredWidth: 60
-            horizontalAlignment: Text.AlignRight
-            variant: "small"
-            font.bold: parent.header
-            color: parent.header ? Theme.accent : Theme.fg
-            text: parent.vram
+            header: cols.header
+            text: cols.vram
         }
 
-        Txt {
+        ProcessCell {
             Layout.preferredWidth: 48
-            horizontalAlignment: Text.AlignRight
-            variant: "small"
-            font.bold: parent.header
-            color: parent.header ? Theme.accent : Theme.fg
-            text: parent.cpu
+            header: cols.header
+            text: cols.cpu
         }
 
-        Txt {
+        ProcessCell {
             Layout.preferredWidth: 60
-            horizontalAlignment: Text.AlignRight
-            variant: "small"
-            font.bold: parent.header
-            color: parent.header ? Theme.accent : Theme.fg
-            text: parent.mem
+            header: cols.header
+            text: cols.mem
         }
     }
 

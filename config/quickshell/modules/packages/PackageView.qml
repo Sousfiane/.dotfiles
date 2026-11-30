@@ -34,15 +34,9 @@ ColumnLayout {
         Component.onCompleted: text = view.query
         onTextChanged: {
             view.searched(text);
-            list.currentIndex = 0;
-            list.positionViewAtBeginning();
+            list.reset();
         }
-        onMoved: direction => {
-            if (direction === "down")
-                list.incrementCurrentIndex();
-            else if (direction === "up")
-                list.decrementCurrentIndex();
-        }
+        onMoved: direction => list.step(direction)
         onAccepted: {
             const pkg = view.packages[list.currentIndex];
             if (pkg)

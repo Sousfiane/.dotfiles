@@ -148,29 +148,11 @@ ColumnLayout {
         title: "Mixer"
     }
 
-    // ---------- tabs ----------
-    RowLayout {
-        Layout.fillWidth: true
-        spacing: 6
-
-        Repeater {
-            model: Mixer.tabLabels
-
-            delegate: Pill {
-                required property string modelData
-                required property int index
-
-                readonly property int count: Mixer.listFor(index).length
-
-                Layout.fillWidth: true
-                Layout.preferredWidth: 1
-                fontSize: Theme.fontSize - 2
-                active: Mixer.tab === index
-                bold: active
-                text: modelData + (count > 0 ? "  " + count : "")
-                onClicked: Mixer.tab = index
-            }
-        }
+    TabRow {
+        labels: Mixer.tabLabels
+        counts: Mixer.tabLabels.map((l, i) => Mixer.listFor(i).length)
+        current: Mixer.tab
+        onPicked: index => Mixer.tab = index
     }
 
     // tabs 1-4: applications and devices

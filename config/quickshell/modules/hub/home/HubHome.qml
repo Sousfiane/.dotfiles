@@ -122,16 +122,16 @@ ColumnLayout {
         QuickToggle {
             icon: Icons.keepAwake
             label: "Awake"
-            active: Toggles.keepAwake
-            onClicked: Toggles.keepAwake = !Toggles.keepAwake
+            active: Idle.keepAwake
+            onClicked: Idle.keepAwake = !Idle.keepAwake
             onDetail: root.picked("idle")
         }
 
         QuickToggle {
-            icon: Toggles.tv ? Icons.tv : Icons.tvOff
+            icon: Tv.on ? Icons.tv : Icons.tvOff
             label: "TV"
-            active: Toggles.tv
-            onClicked: Toggles.toggleTv()
+            active: Tv.on
+            onClicked: Tv.toggle()
             onDetail: root.picked("displays")
         }
     }
@@ -161,7 +161,7 @@ ColumnLayout {
         spacing: 6
 
         Repeater {
-            model: Pickers.all.filter(p => Panels.tools.includes(p.id))
+            model: Pickers.all.filter(p => Hub.tools.includes(p.id))
 
             delegate: IconPill {
                 required property var modelData
@@ -179,7 +179,7 @@ ColumnLayout {
             text: "Settings…"
             implicitHeight: 28
             fontSize: Theme.fontSize - 1
-            onClicked: root.picked(Panels.lastPage)
+            onClicked: root.picked(Hub.lastPage)
         }
     }
 

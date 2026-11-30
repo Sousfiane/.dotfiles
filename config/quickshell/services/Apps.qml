@@ -56,7 +56,7 @@ Singleton {
         const entry = entryForWindow(w);
         const cls = Windows.appClass(w);
         const game = entry ? null : Games.gameFor(cls, w.title ?? "");
-        return Icons.source(entry?.icon ?? game?.art ?? cls.toLowerCase(), "application-x-executable");
+        return Images.icon(entry?.icon ?? game?.art ?? cls.toLowerCase(), "application-x-executable");
     }
 
     // starts a desktop entry, or one of its actions. Through uwsm-app, as everything here that may start an app: in

@@ -7,7 +7,7 @@ import qs.components.ui
 OptionList {
     icon: Icons.power
     title: "Power"
-    subtitle: Toggles.keepAwake ? "Kept awake: neither happens" : "It also locks before sleeping"
+    subtitle: Idle.keepAwake ? "Kept awake: neither happens" : "It also locks before sleeping"
 
     readonly property var times: [[60, "1 min"], [120, "2 min"], [300, "5 min"], [600, "10 min"], [900, "15 min"], [1800, "30 min"], [3600, "1 h"], [Idle.never, "Never"]]
 
@@ -50,7 +50,7 @@ OptionList {
                 {
                     key: "awake",
                     label: "Keep awake",
-                    value: Toggles.keepAwake,
+                    value: Idle.keepAwake,
                     options: [
                         {
                             label: "Off",
@@ -68,7 +68,7 @@ OptionList {
 
     onPicked: (key, value) => {
         if (key === "awake")
-            Toggles.keepAwake = value;
+            Idle.keepAwake = value;
         else
             Idle.set(key, value);
     }

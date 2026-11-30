@@ -1,6 +1,5 @@
 import Quickshell
 import Quickshell.Wayland
-import Quickshell.Widgets
 import QtQuick
 import qs.config
 import qs.services
@@ -181,24 +180,13 @@ Scope {
                             height: winRow.tileH
                             width: Math.max(100, Math.min(300, height * size[0] / Math.max(1, size[1])))
 
-                            ClippingRectangle {
+                            WindowPreview {
                                 anchors.fill: parent
+                                source: win.here ? (tile.modelData.wayland ?? null) : null
                                 radius: Theme.radiusLarge
-                                color: Theme.surface
-
-                                ScreencopyView {
-                                    anchors.fill: parent
-                                    captureSource: win.here ? (tile.modelData.wayland ?? null) : null
-                                    live: true
-                                }
-                            }
-
-                            Rectangle {
-                                anchors.fill: parent
-                                radius: Theme.radiusLarge
-                                color: "transparent"
-                                border.width: tile.chosen ? 2 : 1
-                                border.color: tile.chosen ? Theme.accent : Theme.withAlpha(Theme.fg, 0.12)
+                                background: Theme.surface
+                                chosen: tile.chosen
+                                outline: 0.12
                             }
 
                             MouseArea {

@@ -8,18 +8,6 @@ Singleton {
         return String.fromCodePoint(cp);
     }
 
-    // the url of a local file: a "#" or "?" in its name would end the path, a "%" start a code
-    function fileUrl(path) {
-        return "file://" + path.replace(/%/g, "%25").replace(/#/g, "%23").replace(/\?/g, "%3F");
-    }
-
-    // an Image source for an app icon, by theme name or path (a desktop entry, a notification, a
-    // game's cover). A path is loaded as is: Qt reads the format from the file, so Heroic's covers,
-    // cached without an extension, load too. `fallback` as Quickshell.iconPath takes it
-    function source(icon, fallback) {
-        return (icon ?? "").startsWith("/") ? fileUrl(icon) : Quickshell.iconPath(icon ?? "", fallback);
-    }
-
     // system
     readonly property string power: glyph(0xF0425)
     readonly property string lock: glyph(0xF033E)
@@ -126,6 +114,7 @@ Singleton {
     readonly property string ethernetOff: glyph(0xF0202)
 
     // tray
+    readonly property string pin: glyph(0xF0403)             // md-pin, in the dock
     readonly property string dots: glyph(0xF01D8)            // md-dots_horizontal, the drawer
     readonly property string chevronLeft: glyph(0xF0141)
     readonly property string chevronRight: glyph(0xF0142)

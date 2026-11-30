@@ -1,5 +1,6 @@
 import Quickshell
 import QtQuick
+import qs.config
 
 // Restart and shut down, in the greeter's corner. In test mode they only quit.
 Row {
@@ -13,12 +14,12 @@ Row {
     Repeater {
         model: [
             {
-                glyph: "\u{F0709}",            // md-restart
+                glyph: Icons.reboot,
                 label: "Restart",
                 command: ["systemctl", "reboot"]
             },
             {
-                glyph: "\u{F0425}",            // md-power
+                glyph: Icons.shutdown,
                 label: "Shut down",
                 command: ["systemctl", "poweroff"]
             }
@@ -32,9 +33,9 @@ Row {
             implicitHeight: 40
             radius: height / 2
             // the bar's fill, and its rows' on hover
-            color: mouse.containsMouse ? root.theme.alpha(root.theme.colors.overlay, root.theme.controlAlpha) : root.theme.alpha(root.theme.colors.base, root.theme.panelAlpha)
+            color: mouse.containsMouse ? Colors.alpha(root.theme.colors.overlay, root.theme.controlAlpha) : Colors.alpha(root.theme.colors.base, root.theme.panelAlpha)
             border.width: 1
-            border.color: mouse.containsMouse ? root.theme.colors.iris : root.theme.alpha(root.theme.colors.text, 0.12)
+            border.color: mouse.containsMouse ? root.theme.colors.iris : Colors.alpha(root.theme.colors.text, 0.12)
 
             Row {
                 id: row

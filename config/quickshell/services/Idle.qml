@@ -6,7 +6,7 @@ import Quickshell.Wayland
 import QtQuick
 
 // The screens going off and the session locking when idle, with the times of the hub's Power page (kept in
-// ~/.local/state/hypr/idle.json). Not while kept awake (Toggles), nor while something asks for it: over Wayland
+// ~/.local/state/hypr/idle.json). Not while kept awake, nor while something asks for it: over Wayland
 // (Hyprland doesn't count the time then), or over D-Bus (local/bin/session-guard, which also locks before sleep).
 Singleton {
     id: root
@@ -17,7 +17,10 @@ Singleton {
     property int screensOff: 600
     property int lockAfter: never
 
-    readonly property bool inhibited: Toggles.keepAwake || asked.text().trim() !== ""
+    // the hub's toggle: the screens stay on and nothing locks. Doesn't survive a restart of the shell
+    property bool keepAwake: false
+
+    readonly property bool inhibited: keepAwake || asked.text().trim() !== ""
 
     // ---------- what it does ----------
 

@@ -128,23 +128,13 @@ ColumnLayout {
                         Repeater {
                             model: combo.modelData
 
-                            delegate: Rectangle {
+                            delegate: KeyBadge {
                                 required property string modelData
 
-                                implicitWidth: Math.max(22, keyText.implicitWidth + 12)
                                 implicitHeight: 20
                                 radius: Theme.radiusSmall
-                                color: Theme.surface
-                                border.width: 1
-                                border.color: Theme.border
-
-                                Txt {
-                                    id: keyText
-                                    anchors.centerIn: parent
-                                    variant: "small"
-                                    color: Theme.fg
-                                    text: parent.modelData
-                                }
+                                textColor: Theme.fg
+                                text: modelData
                             }
                         }
                     }
