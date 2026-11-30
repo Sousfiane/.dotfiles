@@ -37,6 +37,14 @@ if [[ -x /usr/bin/easyeffects ]]; then
 else
     warn "EasyEffects isn't installed: its service is left out"
 fi
+# uwsm's app daemon, which is otherwise started by the first app opened, which then waits a second for it (uwsm-app's
+# sleep 1). uwsm's unit has no [Install], so nothing to enable: wanted by the session instead
+if [[ -L ${XDG_CONFIG_HOME:-$HOME/.config}/systemd/user/graphical-session.target.wants/wayland-wm-app-daemon.service ]]; then
+    success "wayland-wm-app-daemon.service already enabled"
+else
+    systemctl --user add-wants graphical-session.target wayland-wm-app-daemon.service
+    success "wayland-wm-app-daemon.service enabled"
+fi
 enable --user ssh-agent.socket           # holds the SSH keys (SSH_AUTH_SOCK, in config/uwsm/env)
 
 # a key goes in the agent the first time its passphrase is typed, until the end of the session

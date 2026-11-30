@@ -76,6 +76,7 @@ The login screen (sddm, or greetd with the Quickshell greeter) starts Hyprland t
 - Quickshell (`install/units/quickshell.service`) is a user service, started with the session and restarted if it crashes; it's also the polkit agent (its password prompt) and the idle daemon (`services/session/Idle.qml`: screens off, lock; the times are on the hub's Power page)
 - the session guard (`local/bin/session-guard`) is one too: it locks before sleep and for `loginctl lock-session`, and takes the apps' requests to stay awake (`org.freedesktop.ScreenSaver`, `systemd-inhibit --what=idle`) for Quickshell
 - the background daemons (clipboard history, the Bluetooth agent, EasyEffects) are user services too (`install/units`), in the background slice; `hypr/config/autostart.lua` only loads Hyprland's plugins
+- uwsm's app daemon starts with the session too, so that the first app opened doesn't wait for it
 - apps opened from the keybinds, the launcher and the dock go through `uwsm-app` too, and SUPER + SHIFT + Backspace (or the power menu) ends the session with `uwsm stop`
 
 ## Theme
