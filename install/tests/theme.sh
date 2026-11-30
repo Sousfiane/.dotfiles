@@ -8,7 +8,7 @@
 #
 # Also fails, whatever the commit, when a script fails, or leaves a {{name}} or a null in a file, or when merge.sh
 # takes a palette or a theme.json that lacks something, or touches the last good theme then, or when apply.sh
-# doesn't try a failed app again, or waits for one that hangs.
+# doesn't try a failed app again (that one alone), or waits for one that hangs, or misses a template that changed.
 #
 # The scripts see nothing of the session (no environment, no D-Bus, no Hyprland), and the programs they would
 # reload, restart or ask are stand-ins that only note the call, so the calls are compared too.
@@ -155,7 +155,35 @@ applying() {
     step "forced" "exit 1" 1 4 --force || return
     step "tried again after being forced" "exit 0" 0 5 || return
     echo rose-pine-moon >"$home/.local/state/theme/palette"
-    step "another palette" "exit 0" 0 6
+    step "another palette" "exit 0" 0 6 || return
+
+    # each app on its own: one that fails doesn't have the others run again, nor one whose template changed
+    printf '#!/bin/sh\n# other.tmpl\necho x >>"$HOME/others"\n' >"$theme/apps/other.sh"
+    chmod +x "$theme/apps/other.sh"
+    echo a >"$theme/apps/templates/other.tmpl"
+    others() {
+        [[ $(wc -l <"$home/others") -eq $2 ]] && return
+        echo "apply.sh, $1: the other app ran $(wc -l <"$home/others") times"
+        return 1
+    }
+    step "a new app" "exit 1" 0 6 || return
+    others "a new app" 1 || return
+    step "an app that fails, forced" "exit 1" 1 7 --force || return
+    others "forced" 2 || return
+    step "an app that fails again" "exit 1" 1 8 || return
+    others "an app that fails again" 2 || return
+    step "an app that works again" "exit 0" 0 9 || return
+    echo b >"$theme/apps/templates/other.tmpl"
+    step "another app's template changed" "exit 1" 0 9 || return
+    others "its template changed" 3 || return
+    echo "# changed" >>"$theme/apps/app.sh"
+    step "its script changed" "exit 0" 0 10 || return
+    others "another app's script changed" 3 || return
+
+    # the file from before the stamps were per app
+    rm -rf "$home/.local/state/theme/applied"
+    echo x >"$home/.local/state/theme/applied"
+    step "the stamp as it was before" "exit 0" 0 11
 }
 applying || status=1
 
