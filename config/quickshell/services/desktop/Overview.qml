@@ -1,6 +1,5 @@
 pragma Singleton
 import Quickshell
-import Quickshell.Io
 import Quickshell.Hyprland
 import QtQuick
 import qs.services.shell
@@ -108,7 +107,7 @@ Singleton {
         }
     }
 
-    IpcHandler {
+    BindTarget {
         target: "overview"
 
         function toggle(): void {

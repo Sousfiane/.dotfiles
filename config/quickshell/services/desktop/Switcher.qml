@@ -1,6 +1,5 @@
 pragma Singleton
 import Quickshell
-import Quickshell.Io
 import Quickshell.Hyprland
 import QtQuick
 import qs.services.shell
@@ -15,8 +14,7 @@ import qs.services.windows
 //   ALT + ²          the same for the windows of the app in front, shown as live previews (macOS's Cmd + `)
 //   while it shows   h l / arrows choose, Enter goes, Esc cancels, Q quits the chosen app; a click goes
 //
-// Hyprland binds the keys (bindings.lua) and calls this through IPC: `qs ipc call switcher next apps`,
-// `prev`, and `commit` when ALT is let go. It shows on the focused monitor, after a short moment so a quick
+// Hyprland binds the keys (bindings.lua): `next` and `prev` (BindTarget, below), and `commit` when ALT is let go. It shows on the focused monitor, after a short moment so a quick
 // tap doesn't flash it.
 //
 // This is its state, what it lists and what it does; modules/switcher/SwitcherPanel.qml draws it.
@@ -86,18 +84,6 @@ Singleton {
         pendingDir = dir;
         open = true;
         showTimer.restart();
-        // ALT was let go already (each key is its own process, and the two can arrive swapped): a quick tap
-        if (Date.now() - strayCommit < 150)
-            tapTimer.restart();
-        strayCommit = 0;
-    }
-
-    property real strayCommit: 0          // when ALT was last let go with the switcher closed
-
-    Timer {
-        id: tapTimer
-        interval: 60                      // the fresh list is read by then
-        onTriggered: root.commit()
     }
 
     // a panel opened over the switcher takes its place
@@ -117,10 +103,8 @@ Singleton {
         index = count === 1 ? 0 : (pendingDir > 0 ? 1 : count - 1)
 
     function commit() {
-        if (!open) {
-            strayCommit = Date.now();
+        if (!open)
             return;
-        }
         const i = index < 0 ? (count > 1 ? 1 : 0) : index;
         const target = mode === "apps" ? apps[i]?.windows[0] : appWindows[i];
         close();
@@ -139,7 +123,6 @@ Singleton {
         open = false;
         uiShown = false;
         showTimer.stop();
-        tapTimer.stop();
     }
 
     // quits the chosen app: every window of it closed, the list stays open
@@ -157,7 +140,7 @@ Singleton {
         onTriggered: root.uiShown = root.open
     }
 
-    IpcHandler {
+    BindTarget {
         target: "switcher"
 
         function next(mode: string): void {

@@ -1,8 +1,8 @@
 pragma Singleton
 import Quickshell
-import Quickshell.Io
 import Quickshell.Services.Mpris
 import QtQuick
+import qs.services.util
 
 // the MPRIS player worth showing: the one playing, else the last one that played, else the first one
 Singleton {
@@ -69,8 +69,8 @@ Singleton {
             player.previous();
     }
 
-    // the media keys (hypr/config/bindings.lua): `qs ipc call media toggle` and so on
-    IpcHandler {
+    // the media keys (hypr/config/bindings.lua)
+    BindTarget {
         target: "media"
 
         function toggle(): void {

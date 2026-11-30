@@ -5,6 +5,7 @@ import QtQuick
 import QtQuick.Layouts
 import qs.config
 import qs.services.hardware
+import qs.services.util
 import qs.components.ui
 
 // a short-lived bubble at the bottom of the screen: the volume, the microphone, Caps Lock
@@ -74,10 +75,9 @@ Scope {
         }
     }
 
-    IpcHandler {
+    BindTarget {
         target: "osd"
 
-        // `qs ipc call osd caps`
         function caps(): void {
             capsProc.running = true;
         }

@@ -1,6 +1,5 @@
 pragma Singleton
 import Quickshell
-import Quickshell.Io
 import Quickshell.Hyprland
 import QtQuick
 import qs.config
@@ -195,7 +194,7 @@ Singleton {
     // held up from the keyboard (`qs ipc call dock toggle`), on every monitor
     property bool forced: false
 
-    IpcHandler {
+    BindTarget {
         target: "dock"
 
         function toggle(): void {

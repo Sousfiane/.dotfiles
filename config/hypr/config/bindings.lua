@@ -1,5 +1,8 @@
--- Quickshell commands (menus, volume, media, OSD): `qs ipc call <target> <function>`
-local qs = "qs ipc call "
+-- a function of the shell (menus, volume, media, OSD): a custom event that Quickshell runs (services/util/Binds.qml).
+-- The same as `qs ipc call <target> <function>`, which would start a Quickshell at each press
+local function shell(...)
+	return hl.dsp.event("qs," .. table.concat({ ... }, ","))
+end
 
 --------------------------------------------------
 -- 🪟 Window management
@@ -13,7 +16,7 @@ hl.bind("SUPER + SHIFT + F", require("actions.floating").toggle, { description =
 
 hl.bind("SUPER + P", require("actions.popout").toggle, { description = "Toggle picture-in-picture / popup mode" })
 
-hl.bind("SUPER + A", hl.dsp.exec_cmd(qs .. "overview toggle"), { description = "Overview: every strip" })
+hl.bind("SUPER + A", shell("overview", "toggle"), { description = "Overview: every strip" })
 
 hl.bind("SUPER + T", require("actions.tv").toggle, { description = "Toggle the TV (left of the main screen)" })
 
@@ -21,7 +24,7 @@ hl.bind("SUPER + T", require("actions.tv").toggle, { description = "Toggle the T
 -- 🚀 Menus
 --------------------------------------------------
 
--- each opens or closes a Quickshell panel: `qs ipc call <target> toggle`
+-- each opens or closes a Quickshell panel
 local menus = {
 	{ key = "Space", target = "launcher", description = "Menu: Apps" },
 	{ key = "W", target = "wallpaper", description = "Menu: Wallpapers" },
@@ -39,17 +42,17 @@ local menus = {
 }
 
 for _, m in ipairs(menus) do
-	hl.bind("SUPER + " .. m.key, hl.dsp.exec_cmd(qs .. m.target .. " toggle"), { description = m.description })
+	hl.bind("SUPER + " .. m.key, shell(m.target, "toggle"), { description = m.description })
 end
 
 -- as macOS's Cmd + , : on the page they were left on
-hl.bind("SUPER + comma", hl.dsp.exec_cmd(qs .. 'hub page ""'), { description = "Menu: Settings" })
+hl.bind("SUPER + comma", shell("hub", "page", ""), { description = "Menu: Settings" })
 
 --------------------------------------------------
 -- 🔌 Session
 --------------------------------------------------
 
-hl.bind("SUPER + Backspace", hl.dsp.exec_cmd(qs .. "lock lock"), { description = "Lock screen" })
+hl.bind("SUPER + Backspace", shell("lock", "lock"), { description = "Lock screen" })
 
 hl.bind("SUPER + SHIFT + Backspace", hl.dsp.exec_cmd("uwsm stop"), { description = "Stop session / Logout" })
 
@@ -59,27 +62,20 @@ hl.bind("SUPER + SHIFT + Backspace", hl.dsp.exec_cmd("uwsm stop"), { description
 
 -- the app switcher (macOS's Cmd + Tab, with ALT: SUPER + Tab is the workspaces). ALT + ² (the key above Tab,
 -- by keycode) goes through the windows of the app in front, as Cmd + ` does. Letting go of ALT goes to the
--- chosen one: passed on to the apps too (non_consuming), and a no-op when the switcher isn't open
-hl.bind("ALT + Tab", hl.dsp.exec_cmd(qs .. "switcher next apps"), { description = "App switcher: next app" })
-hl.bind(
-	"ALT + SHIFT + Tab",
-	hl.dsp.exec_cmd(qs .. "switcher prev apps"),
-	{ description = "App switcher: previous app" }
-)
-hl.bind(
-	"ALT + code:49",
-	hl.dsp.exec_cmd(qs .. "switcher next windows"),
-	{ description = "App switcher: next window of the app" }
-)
+-- chosen one: passed on to the apps too (non_consuming), a no-op when the switcher isn't open, and not
+-- dropped for the Tab pressed in between (transparent)
+hl.bind("ALT + Tab", shell("switcher", "next", "apps"), { description = "App switcher: next app" })
+hl.bind("ALT + SHIFT + Tab", shell("switcher", "prev", "apps"), { description = "App switcher: previous app" })
+hl.bind("ALT + code:49", shell("switcher", "next", "windows"), { description = "App switcher: next window of the app" })
 hl.bind(
 	"ALT + SHIFT + code:49",
-	hl.dsp.exec_cmd(qs .. "switcher prev windows"),
+	shell("switcher", "prev", "windows"),
 	{ description = "App switcher: previous window of the app" }
 )
 hl.bind(
 	"ALT + Alt_L",
-	hl.dsp.exec_cmd(qs .. "switcher commit"),
-	{ release = true, non_consuming = true, description = "App switcher: go (ALT let go)" }
+	shell("switcher", "commit"),
+	{ release = true, non_consuming = true, transparent = true, description = "App switcher: go (ALT let go)" }
 )
 
 --------------------------------------------------
@@ -224,41 +220,29 @@ hl.bind("SUPER + mouse:272", hl.dsp.window.drag(), { mouse = true, description =
 -- 🔊 Volume (Quickshell shows the OSD)
 --------------------------------------------------
 
-hl.bind(
-	"XF86AudioRaiseVolume",
-	hl.dsp.exec_cmd(qs .. "audio up"),
-	{ locked = true, repeating = true, description = "Raise volume" }
-)
+hl.bind("XF86AudioRaiseVolume", shell("audio", "up"), { locked = true, repeating = true, description = "Raise volume" })
 hl.bind(
 	"XF86AudioLowerVolume",
-	hl.dsp.exec_cmd(qs .. "audio down"),
+	shell("audio", "down"),
 	{ locked = true, repeating = true, description = "Lower volume" }
 )
-hl.bind("XF86AudioMute", hl.dsp.exec_cmd(qs .. "audio mute"), { locked = true, description = "Toggle audio mute" })
-hl.bind(
-	"XF86AudioMicMute",
-	hl.dsp.exec_cmd(qs .. "audio micMute"),
-	{ locked = true, description = "Toggle microphone mute" }
-)
+hl.bind("XF86AudioMute", shell("audio", "mute"), { locked = true, description = "Toggle audio mute" })
+hl.bind("XF86AudioMicMute", shell("audio", "micMute"), { locked = true, description = "Toggle microphone mute" })
 
 --------------------------------------------------
 -- 🎵 Media keys
 --------------------------------------------------
 
-hl.bind("XF86AudioNext", hl.dsp.exec_cmd(qs .. "media next"), { locked = true, description = "Next media track" })
-hl.bind(
-	"XF86AudioPrev",
-	hl.dsp.exec_cmd(qs .. "media previous"),
-	{ locked = true, description = "Previous media track" }
-)
-hl.bind("XF86AudioPlay", hl.dsp.exec_cmd(qs .. "media toggle"), { locked = true, description = "Play/Pause media" })
-hl.bind("XF86AudioPause", hl.dsp.exec_cmd(qs .. "media toggle"), { locked = true, description = "Play/Pause media" })
+hl.bind("XF86AudioNext", shell("media", "next"), { locked = true, description = "Next media track" })
+hl.bind("XF86AudioPrev", shell("media", "previous"), { locked = true, description = "Previous media track" })
+hl.bind("XF86AudioPlay", shell("media", "toggle"), { locked = true, description = "Play/Pause media" })
+hl.bind("XF86AudioPause", shell("media", "toggle"), { locked = true, description = "Play/Pause media" })
 
 --------------------------------------------------
 -- 🔠 Caps Lock OSD
 --------------------------------------------------
 
-hl.bind("Caps_Lock", hl.dsp.exec_cmd(qs .. "osd caps"), { release = true, description = "Caps Lock OSD toggle" })
+hl.bind("Caps_Lock", shell("osd", "caps"), { release = true, description = "Caps Lock OSD toggle" })
 
 --------------------------------------------------
 -- 🎬 OBS Studio (global shortcuts)

@@ -3,6 +3,7 @@ import Quickshell
 import Quickshell.Io
 import QtQuick
 import qs.services.shell
+import qs.services.util
 
 // lockscreen state. Lock from anywhere with Lock.lock() or `qs ipc call lock lock`;
 // only a correct password (modules/lock) unlocks it.
@@ -79,7 +80,7 @@ Singleton {
         onTriggered: root.finishCapture()
     }
 
-    IpcHandler {
+    BindTarget {
         target: "lock"
 
         function lock(): void {

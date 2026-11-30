@@ -1,10 +1,10 @@
 import Quickshell
-import Quickshell.Io
 import QtQuick
 import qs.services.shell
+import qs.services.util
 
 // What every dropdown panel is: a name, an edge, a size and its content, opened and closed through Panels
-// and an IPC target (`qs ipc call <name> toggle`). A DropdownWindow shows it: its own, or for a panel on
+// and a bind target (BindTarget: SUPER + a letter, or `qs ipc call <name> toggle`). A DropdownWindow shows it: its own, or for a panel on
 // the right edge the one they all share (SharedDropdown in shell.qml), so going from one to another grows
 // or shrinks the same card around the new content, as the hub does between its tabs.
 Scope {
@@ -68,7 +68,7 @@ Scope {
         Panels.toggle(name);
     }
 
-    IpcHandler {
+    BindTarget {
         enabled: root.ipc
         target: root.name
 

@@ -1,8 +1,8 @@
-import Quickshell.Io
 import QtQuick
 import QtQuick.Layouts
 import qs.config
 import qs.services.shell
+import qs.services.util
 import qs.components.panel
 import qs.components.ui
 import qs.modules.hub.home
@@ -33,7 +33,7 @@ DropdownPanel {
 
     // `qs ipc call hub page displays`: that page, "" for the last one
     // (a property: a child would be the panel's content)
-    readonly property IpcHandler handler: IpcHandler {
+    readonly property BindTarget handler: BindTarget {
         target: "hub"
 
         function toggle(): void {

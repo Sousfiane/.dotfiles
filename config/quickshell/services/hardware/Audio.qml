@@ -1,9 +1,9 @@
 pragma Singleton
 import Quickshell
-import Quickshell.Io
 import Quickshell.Services.Pipewire
 import QtQuick
 import qs.config
+import qs.services.util
 
 // The default output and input (PipeWire): their volume and mute, for the bar, the OSD and the volume keys.
 Singleton {
@@ -58,8 +58,8 @@ Singleton {
             source.audio.muted = !source.audio.muted;
     }
 
-    // hypr/config/bindings.lua: `qs ipc call audio up` and so on
-    IpcHandler {
+    // the volume keys (hypr/config/bindings.lua)
+    BindTarget {
         target: "audio"
 
         function up(): void {
