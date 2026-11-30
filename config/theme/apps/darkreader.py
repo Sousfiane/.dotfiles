@@ -6,8 +6,8 @@
 # They're in the profile's storage-sync-v2.sqlite (extension storage.sync), where Dark Reader loads them
 # from while "Synchronize settings" is on, its default. Only the theme's colours and mode change; the rest
 # (sites, per-site themes) stays. The change counter goes up so Zen Sync carries it to other devices too.
-# The colour scheme's name, which its popup shows, is Dark Reader's own when one has these colours (Rosé
-# Pine: dark is Rosé Pine, light is Dawn), the palette's otherwise.
+# The colour scheme's name, which its popup shows, is the palette's "darkreader" (Dark Reader's own scheme with these
+# colours: `theme check` looks), or the palette's name. live-theme.js (install/zen) does the same while Zen is open.
 #
 #   darkreader.py <theme.json> <profile>...     the merged theme (~/.local/state/theme/current.json) or a
 #                                               palette, and Zen's profile folders (zen.sh finds them)
@@ -16,33 +16,8 @@ import json
 import os
 import sqlite3
 import sys
-import zipfile
 
 EXT = "addon@darkreader.org"
-
-
-def builtin_scheme(profile, which, bg, fg):
-    # the name of Dark Reader's own colour scheme with these colours (its config/color-schemes.drconf:
-    # blocks of a name, then DARK and LIGHT with a background and a text each), or None
-    try:
-        with zipfile.ZipFile(f"{profile}/extensions/{EXT}.xpi") as xpi:
-            text = xpi.read("config/color-schemes.drconf").decode()
-    except (OSError, KeyError, zipfile.BadZipFile):
-        return None
-    for block in text.split("=" * 32):
-        lines = [line.strip() for line in block.strip().splitlines() if line.strip()]
-        if not lines:
-            continue
-        name, section, colors = lines[0], None, {}
-        for line in lines[1:]:
-            if line in ("DARK", "LIGHT"):
-                section = line
-            elif section and ":" in line:
-                key, value = (s.strip() for s in line.split(":", 1))
-                colors[(section, key)] = value.lower()
-        if colors.get((which, "background")) == bg.lower() and colors.get((which, "text")) == fg.lower():
-            return name
-    return None
 
 
 def main():
@@ -71,7 +46,7 @@ def main():
                 "mode": 1 if dark else 0,
                 f"{prefix}BackgroundColor": bg,
                 f"{prefix}TextColor": fg,
-                f"{which.lower()}ColorScheme": builtin_scheme(profile, which, bg, fg) or palette.get("name", "Custom"),
+                f"{which.lower()}ColorScheme": palette.get("darkreader") or palette.get("name", "Custom"),
             }
             if all(theme.get(k) == v for k, v in wanted.items()):
                 continue

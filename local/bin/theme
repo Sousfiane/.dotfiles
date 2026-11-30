@@ -5,6 +5,7 @@
 #   theme <name>     switch to it ("rose-pine-moon", or just "moon")
 #   theme next       the next one, round the list
 #   theme apply      bring every app up to date now (after editing theme.json or a palette by hand)
+#   theme check      whether what the theme relies on in the apps is still there (after an update)
 #
 #   theme font                       the fonts: ui (Quickshell), mono (kitty, Hyprland), app (GTK and Qt apps)
 #   theme font <ui|mono|app> <name>  use that font family there ("Noto Sans")
@@ -38,6 +39,10 @@ save_fonts() {
 # every app, changed or not: after a hand edit, or an app that missed a change
 if [[ ${1:-} == apply && $# -eq 1 ]]; then
     exec "$dir/apply.sh" --force
+fi
+
+if [[ ${1:-} == check && $# -eq 1 ]]; then
+    exec "$dir/check.sh"
 fi
 
 if [[ ${1:-} == font ]]; then

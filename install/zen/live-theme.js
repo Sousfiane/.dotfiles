@@ -19,10 +19,10 @@
     const env = (name, ...path) => PathUtils.join(Services.env.get(name), ...path);
 
     async function readTheme() {
-        const { dark, name, colors: { base, text, iris } } = await IOUtils.readJSON(env("HOME", ".local", "state", "theme", "current.json"));
+        const { dark, name, darkreader, colors: { base, text, iris } } = await IOUtils.readJSON(env("HOME", ".local", "state", "theme", "current.json"));
         if (![base, text, iris].every(c => /^#[0-9a-f]{6}$/i.test(c)))
             throw new Error("a colour isn't #rrggbb");
-        return { dark: dark !== false, name: String(name), base, text, iris };
+        return { dark: dark !== false, name: String(darkreader ?? name), base, text, iris };
     }
 
     // over the ones read as Zen started: an agent sheet, whose !important wins over theirs. As data: each version is
@@ -98,12 +98,13 @@
         }, 3000);
     }
 
-    // one file's date, five times a second. The first time, it's what Zen has just started with
-    let applied = 0;
+    // one file's date, five times a second. The first time, it's what Zen has just started with. One that fails is tried
+    // five times, then left until the next change
+    let applied = 0, failed = 0, tries = 0;
     async function follow() {
+        const { lastModified } = await IOUtils.stat(profile("user.js")).catch(() => ({ lastModified: 0 }));
         try {
-            const { lastModified } = await IOUtils.stat(profile("user.js"));
-            if (lastModified !== applied) {
+            if (lastModified && lastModified !== applied && lastModified !== failed) {
                 if (applied) {
                     const theme = await readTheme();
                     await setSheet();
@@ -111,11 +112,16 @@
                     await setDarkReader(theme);
                 }
                 applied = lastModified;
+                tries = 0;
                 await IOUtils.writeUTF8(env("XDG_RUNTIME_DIR", "theme-live-zen"), `${Services.appinfo.processID} ${Math.floor(applied / 1000)}\n`);
             }
         } catch (e) {
-            // tried again the next time; without the mark, zen.sh says Zen takes it the next time it opens
+            // without the mark, zen.sh says Zen takes it the next time it opens
             Cu.reportError("live-theme: " + e);
+            if (++tries >= 5) {
+                failed = lastModified;
+                tries = 0;
+            }
         }
         setTimeout(follow, 200);
     }

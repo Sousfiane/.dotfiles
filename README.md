@@ -87,6 +87,7 @@ theme moon                      # switch (or: theme next)
 theme font                      # the fonts: ui (Quickshell), mono (kitty, window titles), app (GTK and Qt)
 theme font app "Noto Sans"      # change one; `theme font app size 11`, `theme font app default`
 theme apply                     # after editing theme.json or a palette by hand
+theme check                     # after an update: what the theme relies on in the apps, and is gone
 ```
 
 The hub's Appearance page does the same.

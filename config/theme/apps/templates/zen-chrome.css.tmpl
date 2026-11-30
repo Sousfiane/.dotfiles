@@ -4,7 +4,7 @@
     --zen-main-browser-background: {{base}} !important;
     --zen-main-browser-background-toolbar: {{base}} !important;
     --toolbox-textcolor: {{text}} !important;
-    --toolbox-textcolor-inactive: {{subtle}} !important;
+    --toolbox-text-color-inactive: {{subtle}} !important;
 }
 
 :root {
@@ -20,28 +20,38 @@
     --zen-colors-border-contrast: {{highlightLow}} !important;
     --zen-colors-input-bg: {{overlay}} !important;
     --zen-dialog-background: {{surface}} !important;
-    --zen-urlbar-background: {{surface}} !important;
 
     --toolbar-color: {{text}} !important;
-    --toolbar-field-color: {{text}} !important;
+    --toolbar-field-text-color: {{text}} !important;
     --toolbar-field-background-color: {{surface}} !important;
     --toolbar-field-focus-color: {{text}} !important;
-    --toolbar-field-focus-background-color: {{overlay}} !important;
-    --urlbarView-highlight-background: {{overlay}} !important;
-    --urlbarView-highlight-color: {{text}} !important;
+    --toolbar-field-text-color-focus: {{text}} !important;
+    --toolbar-field-background-color-focus: {{overlay}} !important;
+    --urlbarview-background-color-selected: {{overlay}} !important;
+    --urlbarview-text-color-selected: {{text}} !important;
     --arrowpanel-background: {{surface}} !important;
-    --arrowpanel-color: {{text}} !important;
+    --panel-text-color: {{text}} !important;
     --arrowpanel-border-color: {{highlightMed}} !important;
     --panel-separator-color: {{highlightMed}} !important;
-    --tab-selected-bgcolor: {{overlay}} !important;
-    --tab-selected-textcolor: {{text}} !important;
-    --tab-hover-background-color: {{highlightLow}} !important;
-    --toolbarbutton-hover-background: {{highlightLow}} !important;
-    --toolbarbutton-active-background: {{highlightMed}} !important;
-    --button-hover-bgcolor: {{highlightLow}} !important;
+    --tab-background-color-selected: {{overlay}} !important;
+    --tab-text-color-selected: {{text}} !important;
+    --tab-background-color-hover: {{highlightLow}} !important;
+    --toolbarbutton-background-color-hover: {{highlightLow}} !important;
+    --toolbarbutton-background-color-active: {{highlightMed}} !important;
+    --button-background-color-hover: {{highlightLow}} !important;
     --focus-outline-color: {{iris}} !important;
     --sidebar-background-color: {{base}} !important;
     --sidebar-text-color: {{text}} !important;
+}
+
+/* the open address bar: set on this element, and see-through when Zen's acrylic is on */
+.urlbar-background {
+    --zen-urlbar-background-base: {{surface}} !important;
+    @media -moz-pref("zen.theme.acrylic-urlbar") and (not (prefers-reduced-transparency: reduce)) {
+        &:not(:-moz-window-inactive) {
+            --zen-urlbar-background-transparent: {{surface}}d9 !important;
+        }
+    }
 }
 
 ::selection {

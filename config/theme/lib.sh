@@ -12,7 +12,7 @@
 #   theme_detach <cmd...>   runs a command in the background, outliving the script
 
 THEME_DIR="$HOME/.config/theme"            # theme.json and palettes/ (config/theme in the dotfiles)
-THEME_STATE="$HOME/.local/state/theme"     # the choices, out of the repo: palette, fonts.json
+THEME_STATE="${THEME_STATE:-$HOME/.local/state/theme}"     # the choices, out of the repo: palette, fonts.json (check.sh sets another)
 THEME_CURRENT="$THEME_STATE/current.json"  # theme.json + fonts.json + the palette, written by merge.sh
 
 # the current palette: the state file (written by `theme`), or theme.json's default when it names none or

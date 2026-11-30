@@ -43,6 +43,9 @@ missing=$(jq -r '. as $t
         "highlightLow", "highlightMed", "highlightHigh") as $c | want(["colors", $c]; test("^#[0-9a-fA-F]{6}$"))),
       (("name", "gtk", "icons") as $k | want([$k]; type == "string" and . != "")),
       want(["dark"]; type == "boolean"),
+      # these can be left out
+      (("spicetify", "vivid", "darkreader") as $k | want([$k]; . == null or (type == "string" and . != ""))),
+      want(["gtkColorScheme"]; IN(null, "default", "prefer-dark", "prefer-light")),
       (("ui", "mono") as $f | want(["font", $f]; type == "string" and . != "")),
       (("uiPixelSize", "monoPointSize", "appPointSize") as $f | want(["font", $f]; type == "number")),
       (("small", "medium", "large") as $r | want(["radius", $r]; type == "number")),

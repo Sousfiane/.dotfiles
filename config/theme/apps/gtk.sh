@@ -21,7 +21,10 @@ fi
 # GTK 4 apps (Nautilus) ignore the theme setting: they read gtk-4.0/gtk.css, a link to the theme's own
 css="/usr/share/themes/$(jq -r '.gtk' "$file")/gtk-4.0/gtk.css"
 link="$HOME/.config/gtk-4.0/gtk.css"
-if [[ -f $css && ( -L $link || ! -e $link ) && $(readlink "$link") != "$css" ]]; then
+if [[ ! -f $css ]]; then
+    echo "gtk.sh: the theme isn't installed ($css)" >&2
+    status=1
+elif [[ ( -L $link || ! -e $link ) && $(readlink "$link") != "$css" ]]; then
     mkdir -p "$(dirname "$link")" && ln -sfn "$css" "$link" || status=1
 fi
 

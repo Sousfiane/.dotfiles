@@ -124,6 +124,8 @@ broken "a palette without a name" palettes/rose-pine.json 'del(.name)' || status
 broken "a palette neither dark nor light" palettes/rose-pine.json 'del(.dark)' || status=1
 broken "a title bar without its height" theme.json 'del(.titleBar.height)' || status=1
 broken "a title bar button in a colour the palette lacks" theme.json '.titleBar.buttons[0].color = "nope"' || status=1
+broken "a GTK colour scheme that isn't one" palettes/rose-pine.json '.gtkColorScheme = "light"' || status=1
+broken "a spicetify scheme that isn't a name" palettes/rose-pine.json '.spicetify = 3' || status=1
 broken "a theme.json without icons" theme.json 'del(.icons)' || status=1
 
 # apply.sh: every app once per theme, one that failed or hung again the next time, and the failure told

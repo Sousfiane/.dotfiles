@@ -20,7 +20,8 @@ hyprtoolkit() {
 theme_write "$HOME/.config/hypr/hyprtoolkit.conf" hyprtoolkit || status=1
 
 if [[ -n ${HYPRLAND_INSTANCE_SIGNATURE:-} ]]; then
-    hyprctl reload >/dev/null
+    # a signature left from an earlier session (an old tmux) names no running one: the one that runs, then
+    hyprctl reload >/dev/null 2>&1 || hyprctl -i 0 reload >/dev/null || status=1
 fi
 
 exit $status
