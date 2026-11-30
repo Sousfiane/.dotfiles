@@ -38,8 +38,6 @@ Item {
     readonly property bool openHere: open && (Panels.activeScreen === "" || Panels.activeScreen === screenName)
 
     readonly property color stateColor: alert ? Theme.urgent : openHere ? Theme.accent : off ? Theme.dim : Theme.fg
-    property color iconColor: stateColor
-    property color labelColor: stateColor
 
     // extra children (a tooltip PopupWindow, a SystemClock...) go here
     default property alias extras: extraHolder.data
@@ -82,7 +80,7 @@ Item {
             Txt {
                 id: iconText
                 text: root.icon
-                color: root.iconColor
+                color: root.stateColor
                 Behavior on color {
                     CAnim {}
                 }
@@ -104,7 +102,7 @@ Item {
         Txt {
             visible: root.label !== ""
             text: root.label
-            color: root.labelColor
+            color: root.stateColor
             Behavior on color {
                 CAnim {}
             }
@@ -113,7 +111,6 @@ Item {
     }
 
     MouseArea {
-        id: mouse
         // as wide as the padded row and as tall as the bar, so the top edge of the screen is clickable too
         x: -root.padLeft
         width: root.width + root.padLeft + root.padRight

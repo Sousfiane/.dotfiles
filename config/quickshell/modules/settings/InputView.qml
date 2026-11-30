@@ -5,7 +5,6 @@ import qs.components.ui
 
 // The hub's Mouse & Keyboard page.
 OptionList {
-    id: page
     icon: Icons.mouse
     title: "Mouse & Keyboard"
     subtitle: "The login screen keeps its own"

@@ -22,8 +22,6 @@ import qs.modules.hub.system
 //   ownFocus                 it has a search box, which takes the keyboard itself
 //   badge                    a count on its row, 0 = none
 Singleton {
-    id: root
-
     readonly property var groups: [
         [
             {

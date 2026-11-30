@@ -18,8 +18,6 @@ import qs.modules.packages
 //   padding           its panel's (16 unless set)
 //   takesKeys         no search box: the view itself takes the keyboard
 Singleton {
-    id: root
-
     readonly property var all: [
         {
             id: "launcher",

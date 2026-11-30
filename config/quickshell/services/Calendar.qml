@@ -10,7 +10,6 @@ import qs.services.util
 Singleton {
     id: root
 
-    property var calendars: []              // [{name, color}]
     property var events: []                 // [{calendar, color, title, location, start, end, allDay}]
     property string error: ""               // last failure, "" when fine
     property bool loaded: false             // at least one successful fetch
@@ -109,11 +108,8 @@ Singleton {
                     return;
                 }
                 // colors come from the theme (Config.calendarColors), not from Nextcloud
-                for (const c of d.calendars)
-                    c.color = root.colorFor(c.name);
                 for (const ev of d.events)
                     ev.color = root.colorFor(ev.calendar);
-                root.calendars = d.calendars;
                 root.events = d.events;
                 root.error = "";
                 root.loaded = true;

@@ -8,7 +8,6 @@ LazyLoader {
     id: root
 
     property bool open: false
-    property int closeDelay: Panels.closeMs
 
     property bool alive: false
     active: alive
@@ -26,7 +25,7 @@ LazyLoader {
         alive = true
 
     property Timer unloadTimer: Timer {
-        interval: root.closeDelay
+        interval: Panels.closeMs
         onTriggered: root.alive = false
     }
 }

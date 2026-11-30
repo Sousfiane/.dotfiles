@@ -5,7 +5,6 @@ import qs.components.ui
 
 // The hub's Power page: when the screens go off, when the session locks, and keeping it awake.
 OptionList {
-    id: page
     icon: Icons.power
     title: "Power"
     subtitle: Toggles.keepAwake ? "Kept awake: neither happens" : "It also locks before sleeping"

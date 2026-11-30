@@ -5,8 +5,6 @@ import qs.config
 
 // The power menu's actions, each with its letter, icon and command.
 Singleton {
-    id: root
-
     readonly property bool open: Panels.isOpen("power")
 
     function toggle() {

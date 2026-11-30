@@ -1,15 +1,14 @@
 import QtQuick
 import qs.config
+import qs.services
 
 // A history graph (the hub's System tab): `values` as a line with a soft fill under it, the newest on the
 // right, the graph filling up from the right as readings come. A second series (`values2`) is drawn as a
 // plain line over it. Repainted only when the values change.
 Canvas {
-    id: root
-
     property var values: []
     property var values2: []
-    property int length: 60                // how many readings fit across
+    readonly property int length: SysMon.historyLength     // how many readings fit across
     property real max: 1                   // the top of the graph; 0 = the largest value shown
     property color color: Theme.accent
     property color color2: Theme.fg

@@ -14,7 +14,6 @@ Singleton {
     property bool ready: false              // at least one successful fetch
 
     property int temp: 0                    // °C
-    property int feelsLike: 0
     property int high: 0                    // today's max / min
     property int low: 0
     property string desc: ""
@@ -90,7 +89,7 @@ Singleton {
     PolledProcess {
         id: forecast
         interval: 30 * 60 * 1000            // every 30 minutes
-        command: ["curl", "-sf", "--max-time", "10", `https://api.open-meteo.com/v1/forecast?latitude=${root.lat}&longitude=${root.lon}` + "&current=temperature_2m,apparent_temperature,weather_code,is_day" + "&daily=temperature_2m_max,temperature_2m_min&forecast_days=1&timezone=auto"]
+        command: ["curl", "-sf", "--max-time", "10", `https://api.open-meteo.com/v1/forecast?latitude=${root.lat}&longitude=${root.lon}` + "&current=temperature_2m,weather_code,is_day" + "&daily=temperature_2m_max,temperature_2m_min&forecast_days=1&timezone=auto"]
 
         stdout: StdioCollector {
             onStreamFinished: {
@@ -98,7 +97,6 @@ Singleton {
                     const d = JSON.parse(text);
                     const c = d.current;
                     root.temp = Math.round(c.temperature_2m);
-                    root.feelsLike = Math.round(c.apparent_temperature);
                     root.code = c.weather_code;
                     root.night = c.is_day === 0;
                     root.desc = root.describe(c.weather_code);

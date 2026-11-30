@@ -1,6 +1,5 @@
 pragma Singleton
 import Quickshell
-import Quickshell.Io
 import Quickshell.Hyprland
 import QtQuick
 import qs.config
@@ -19,10 +18,6 @@ Singleton {
     property string query: ""
 
     readonly property bool open: Panels.isShown("launcher")      // its panel, or in the hub
-
-    function toggle() {
-        Panels.toggle("launcher");
-    }
 
     // start fresh on every open (the rows of windows since closed or retitled go too)
     onOpenChanged: {

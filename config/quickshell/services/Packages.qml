@@ -140,8 +140,6 @@ Singleton {
 
     // ---------- running yay ----------
 
-    readonly property bool busy: runner.running
-
     // a repo package as "extra/name", an AUR one as "aur/name", so yay installs that one and doesn't ask
     function install(pkg) {
         run("install", ["yay", "-S", "--", pkg.repo + "/" + pkg.name]);

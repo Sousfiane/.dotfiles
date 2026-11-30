@@ -1,4 +1,3 @@
-import Quickshell
 import Quickshell.Services.SystemTray
 import QtQuick
 import qs.config

@@ -27,7 +27,6 @@ Singleton {
     property int behind: 0
 
     property bool failed: false
-    readonly property bool checking: statusProc.running
 
     // the action being run ("push", "pull"...), "" when idle
     property string busy: ""
@@ -324,7 +323,6 @@ Singleton {
 
     // ---------- diff ----------
 
-    property string diffPath: ""
     property var diffLines: []
     readonly property bool diffLoading: diffProc.running
     readonly property int maxDiffLines: 3000
@@ -332,7 +330,6 @@ Singleton {
     // the file's changes against HEAD (staged and not), or its whole content when it's new
     function loadDiff(f) {
         diffLines = [];
-        diffPath = f ? f.path : "";
         if (!f) {
             diffProc.pending = null;
             return;

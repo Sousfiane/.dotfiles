@@ -7,14 +7,6 @@ import qs.config
 // The screenshot modes (region, window, each monitor) and taking one with hyprshot once the menu has
 // closed.
 Singleton {
-    id: root
-
-    readonly property bool open: Panels.isShown("screenshot")      // its panel, or in the hub
-
-    function toggle() {
-        Panels.toggle("screenshot");
-    }
-
     // ---------- what can be captured ----------
 
     readonly property var modes: [

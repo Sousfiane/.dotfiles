@@ -154,7 +154,6 @@ Item {
         }
 
         delegate: OverviewTile {
-            id: tile
             required property var modelData
             readonly property var geo: modelData.lastIpcObject
 

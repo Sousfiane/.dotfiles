@@ -7,8 +7,6 @@ import qs.services.util
 // the dock, the workspace cards, the tray and the notifications know of it: a window class, a tray id,
 // a notification's app name, a window title. Cached: heuristicLookup walks every entry.
 Singleton {
-    id: root
-
     readonly property var all: DesktopEntries.applications.values
 
     // emptied when entries change (an app installed or removed): they are new objects then

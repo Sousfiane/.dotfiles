@@ -1,6 +1,5 @@
 pragma Singleton
 import Quickshell
-import Quickshell.Io
 import Quickshell.Hyprland
 import Quickshell.Services.Notifications
 import QtQuick
@@ -205,7 +204,6 @@ Singleton {
     // ---------- the server ----------
 
     NotificationServer {
-        id: server
         keepOnReload: false
         persistenceSupported: true
         actionsSupported: true

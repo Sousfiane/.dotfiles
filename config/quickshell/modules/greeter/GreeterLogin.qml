@@ -1,6 +1,7 @@
 import Quickshell
 import Quickshell.Services.Greetd
 import QtQuick
+import qs.config
 
 // Logging in through greetd: the user, what's typed, the answer. Enter logs in to uwsm's Hyprland, after the
 // screen has faded out (`leaving`). Without greetd it's test mode: any password works.
@@ -86,7 +87,7 @@ Scope {
     // the screen fades out, then the session starts (the greeter quits, and Hyprland with it)
     Timer {
         id: launchAfterFade
-        interval: 300
+        interval: Motion.slow
         onTriggered: root.testing ? Qt.quit() : Greetd.launch(root.session)
     }
 

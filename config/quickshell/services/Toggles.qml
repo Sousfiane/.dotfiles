@@ -5,8 +5,6 @@ import QtQuick
 
 // The hub's quick toggles that aren't another service's: keep awake, the TV.
 Singleton {
-    id: root
-
     // ---------- the TV ----------
 
     // Hyprland's (config/hypr/actions/tv.lua): toggle() turns it on or off and keeps which in

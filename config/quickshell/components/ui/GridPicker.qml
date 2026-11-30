@@ -15,7 +15,6 @@ ColumnLayout {
     property alias delegate: grid.delegate      // usually a GridTile
     property alias emptyText: empty.text
     property alias hint: hintText.text
-    property alias grid: grid
 
     signal searched(string text)
     signal accepted(int index)

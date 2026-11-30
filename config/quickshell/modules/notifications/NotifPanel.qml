@@ -15,7 +15,6 @@ DropdownPanel {
     animateHeight: false          // the history list animates its own height, the card follows it
 
     ColumnLayout {
-        id: menu
         spacing: 10
 
         Selection {

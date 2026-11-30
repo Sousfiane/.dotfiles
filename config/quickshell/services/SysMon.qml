@@ -264,7 +264,6 @@ done; echo none`]
 
     // looked for each time a detail view opens: the module can come or go
     FileView {
-        id: pmVersionFile
         path: root.detailed ? "/sys/kernel/ryzen_smu_drv/pm_table_version" : ""
         printErrors: false
         onLoaded: {

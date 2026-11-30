@@ -5,8 +5,6 @@ import QtQuick
 // history). Read synchronously, so load() works from Component.onCompleted; a file that is missing,
 // empty or unreadable gives the fallback.
 FileView {
-    id: root
-
     property bool pretty: true          // indented; off for a large file nobody reads
 
     blockLoading: true

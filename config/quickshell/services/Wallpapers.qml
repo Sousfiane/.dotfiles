@@ -24,10 +24,6 @@ Singleton {
 
     readonly property bool open: Panels.isShown("wallpaper")      // its panel, or in the hub
 
-    function toggle() {
-        Panels.toggle("wallpaper");
-    }
-
     // start fresh on every open
     onOpenChanged: if (open)
         query = ""

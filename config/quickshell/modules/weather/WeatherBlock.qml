@@ -12,16 +12,13 @@ ColumnLayout {
     property int tempSize: Theme.fontSize + 10
     property int descSize: Theme.fontSize - 2
     property int smallSize: Theme.fontSize - 3
-    property int align: Qt.AlignRight
     property int descWidth: 150         // the description elides past this
-
-    readonly property int textAlign: align === Qt.AlignLeft ? Text.AlignLeft : align === Qt.AlignHCenter ? Text.AlignHCenter : Text.AlignRight
 
     visible: Weather.ready
     spacing: 0
 
     RowLayout {
-        Layout.alignment: root.align
+        Layout.alignment: Qt.AlignRight
         spacing: 6
 
         Txt {
@@ -37,17 +34,17 @@ ColumnLayout {
     }
 
     Txt {
-        Layout.alignment: root.align
+        Layout.alignment: Qt.AlignRight
         Layout.maximumWidth: root.descWidth
         variant: "dim"
         font.pixelSize: root.descSize
-        horizontalAlignment: root.textAlign
+        horizontalAlignment: Text.AlignRight
         elide: Text.ElideRight
         text: Weather.desc
     }
 
     Txt {
-        Layout.alignment: root.align
+        Layout.alignment: Qt.AlignRight
         variant: "small"
         font.pixelSize: root.smallSize
         text: "↑" + Weather.high + "° ↓" + Weather.low + "°  " + Weather.area

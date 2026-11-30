@@ -11,7 +11,7 @@ RowLayout {
     readonly property var player: Media.player
     readonly property bool hasLength: Media.length > 0
 
-    property int coverSize: 64
+    readonly property int coverSize: 64
 
     visible: Media.active
     spacing: 12

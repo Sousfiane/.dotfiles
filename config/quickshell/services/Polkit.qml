@@ -15,9 +15,6 @@ Singleton {
     readonly property bool registered: agent?.isRegistered ?? false
     readonly property bool open: Panels.isOpen("polkit")
 
-    // a wrong password: polkit asks again, with this to show
-    readonly property string error: flow?.supplementaryIsError ? flow.supplementaryMessage : ""
-
     function submit(password) {
         if (flow?.isResponseRequired)
             flow.submit(password);

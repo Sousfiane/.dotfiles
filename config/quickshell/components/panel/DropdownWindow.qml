@@ -89,7 +89,7 @@ Scope {
 
     // ---------- keyboard focus ----------
 
-    readonly property var lockedMonitor: lockedScreen ? Hyprland.monitorFor(lockedScreen) : null
+    readonly property var lockedMonitor: Screens.monitorOf(lockedScreen)
 
     // true for a few ms to take the keyboard back after a workspace switch
     property bool priming: false

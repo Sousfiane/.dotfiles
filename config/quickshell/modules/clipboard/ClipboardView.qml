@@ -8,7 +8,6 @@ import qs.components.ui
 // The clipboard history (SUPER + V): a searchable grid of text and images, Enter copies one again.
 // Shown in its own panel and in the hub.
 GridPicker {
-    id: view
     icon: Icons.clipboard
     title: "Clipboard"
     subtitle: ClipHistory.entries.length + " entries"
@@ -70,7 +69,7 @@ GridPicker {
             Image {
                 anchors.fill: parent
                 visible: tile.imageReady
-                source: tile.imageReady ? "file://" + tile.thumbnailPath : ""
+                source: tile.imageReady ? Icons.fileUrl(tile.thumbnailPath) : ""
                 sourceSize.width: 416
                 asynchronous: true
                 cache: true

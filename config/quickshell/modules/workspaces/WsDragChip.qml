@@ -20,7 +20,6 @@ Variants {
         active: Ws.dragging
 
         PanelWindow {
-            id: win
             screen: loader.modelData
 
             anchors {

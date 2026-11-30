@@ -145,7 +145,6 @@ QtObject {
 
             // drawn at 128px, the size cards decode at, but invisible: only its grab is wanted
             Image {
-                id: raw
                 width: 128
                 height: 128
                 opacity: 0
@@ -166,7 +165,7 @@ QtObject {
                             notif.savedImage = path;
                             // only if the app hasn't sent another one meanwhile
                             if (notif.image === notif.pendingImage)
-                                notif.image = "file://" + path;
+                                notif.image = Icons.fileUrl(path);
                         }
                         notif.saver.active = false;
                     }, Qt.size(128, 128));

@@ -39,7 +39,6 @@ Singleton {
     }
     readonly property var theme: ThemeDefaults.fill(parse(currentFile.text()))
     readonly property var colors: theme.colors
-    readonly property bool dark: theme.dark ?? true
     readonly property string paletteName: theme.palette ?? ""
     // the palette's own fields (its name, dark, gtk...), as the theme picker shows them
     readonly property var palette: theme
@@ -77,7 +76,6 @@ Singleton {
     readonly property color pine: colors.pine
     readonly property color foam: colors.foam
     readonly property color iris: colors.iris
-    readonly property color highlightMed: colors.highlightMed
 
     // ---------- transparency ----------
     readonly property real alpha: theme.opacity.panel             // bar, dropdowns, toasts, OSD

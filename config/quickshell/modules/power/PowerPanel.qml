@@ -12,7 +12,6 @@ DropdownPanel {
     cardWidth: 300
 
     ColumnLayout {
-        id: menu
         spacing: 12
 
         Selection {

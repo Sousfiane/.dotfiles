@@ -65,7 +65,6 @@ Singleton {
     readonly property string defaultApps: glyph(0xF0614)   // md-application
 
     // the hub's own tabs
-    readonly property string home: glyph(0xF02DC)          // md-home
     readonly property string system: glyph(0xF029A)        // md-gauge
     readonly property string about: glyph(0xF02FD)         // md-information_outline
 

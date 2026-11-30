@@ -7,8 +7,7 @@ The server, user and app password all come from the keyring, so none of them are
     secret-tool store --label="Nextcloud calendar" service nextcloud-caldav url https://cloud.example.com user USER
 
 Recurring events are expanded by the server. Prints
-    {"calendars": [{"name", "color"}], "events": [{"calendar", "color", "title",
-     "location", "start", "end", "allDay"}]}
+    {"events": [{"calendar", "color", "title", "location", "start", "end", "allDay"}]}
 with local ISO times, or {"error": "..."} and exits 1.
 """
 
@@ -256,10 +255,7 @@ def main():
                 evs += events(data.text, cal)
 
     evs.sort(key=lambda e: (e["start"][:10], not e["allDay"], e["start"]))
-    print(json.dumps({
-        "calendars": [{"name": c["name"], "color": c["color"]} for c in cals],
-        "events": evs,
-    }))
+    print(json.dumps({"events": evs}))
 
 
 if __name__ == "__main__":

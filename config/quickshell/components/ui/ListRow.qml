@@ -4,8 +4,6 @@ import qs.config
 
 // A simple row of a list: content laid out in a row, highlighted when hovered or selected.
 Rectangle {
-    id: root
-
     property bool selected: false
     readonly property bool hovered: hover.hovered
 

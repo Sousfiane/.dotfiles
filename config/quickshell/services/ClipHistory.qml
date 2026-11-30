@@ -20,10 +20,6 @@ Singleton {
     }
     readonly property string cacheDir: (Quickshell.env("XDG_CACHE_HOME") || (Config.home + "/.cache")) + "/clipvault/thumbs"
 
-    function toggle() {
-        Panels.toggle("clipboard");
-    }
-
     // start fresh and reload the history on every open
     function reset() {
         query = "";
@@ -162,8 +158,6 @@ Singleton {
         model: root.maxParallel
 
         delegate: Process {
-            id: worker
-
             property var job: null
 
             command: job ? [root.thumbScript, "make", root.cacheDir, job.clipId, job.imageExt] : ["true"]
