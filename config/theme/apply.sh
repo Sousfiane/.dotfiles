@@ -14,7 +14,7 @@
 # it can only read in its own format, then reloads it. Zen, Spotify and Nautilus, which only read them as they
 # start, follow through a script of ours in each; without it they take the theme the next time they open:
 #
-#   discord    its palette over rin's Rosé Pine theme; Vesktop reloads it by itself
+#   discord    its own theme in Vesktop, which reloads it by itself
 #   gtk        theme, colour scheme, font and icons (gsettings), GTK 4's gtk.css; Nautilus follows (its extension)
 #   heroic     its own custom theme, picked in its settings; its page reloads (a game goes on)
 #   hyprland   hyprtoolkit's file; Hyprland reloads

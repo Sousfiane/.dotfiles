@@ -92,18 +92,23 @@ else
 fi
 
 part Discord
-rin=$(sed -n 's/^rin=//p' "$THEME_DIR/apps/discord.sh")
+discord=https://discord.com
 if [[ ! -d $HOME/.config/vesktop ]]; then
     skip "Vesktop isn't installed"
 else
-    code=$(curl -sL --max-time 10 -o "$work/rin.css" -w '%{http_code}' "$rin")
-    if [[ $code == 200 ]]; then
-        missing=$(variables discord.css.tmpl | while read -r v; do grep -qF -e "$v:" "$work/rin.css" || echo "$v"; done)
-        if [[ -z $missing ]]; then ok "rin's theme"; else gone "rin's theme no longer has: $(tr '\n' ' ' <<<"$missing")"; fi
-    elif [[ $code == 4* ]]; then
-        gone "rin's theme: $code at $rin"
+    # every style sheet its page names: the variables are set in a few of them, under names that change
+    mkdir -p "$work/discord"
+    curl -sfL --max-time 15 "$discord/app" 2>/dev/null | grep -oE '/assets/[A-Za-z0-9._-]+\.css' | sort -u >"$work/discord.list"
+    if [[ ! -s $work/discord.list ]]; then
+        skip "Discord's page couldn't be fetched, or names no style sheet (offline?)"
+    elif ! sed "s|.*|url = \"$discord&\"|" "$work/discord.list" |
+        curl -sfZ --parallel-max 12 --max-time 60 --remote-name-all --output-dir "$work/discord" -K - 2>/dev/null; then
+        skip "Discord's style sheets couldn't all be fetched (offline?)"
     else
-        skip "rin's theme couldn't be fetched (offline?)"
+        # set, not read: some are only read from its scripts
+        cat "$work/discord"/*.css | grep -oE -e '--[A-Za-z0-9-]+:' | tr -d : | sort -u >"$work/set"
+        missing=$(variables discord.css.tmpl | grep -vxFf "$work/set")
+        if [[ -z $missing ]]; then ok "CSS variables"; else gone "Discord no longer has: $(tr '\n' ' ' <<<"$missing")"; fi
     fi
 fi
 

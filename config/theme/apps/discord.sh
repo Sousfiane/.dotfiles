@@ -1,8 +1,7 @@
 #!/usr/bin/env bash
-# Discord (Vesktop): rin's Rosé Pine as an online theme (its link, so it stays up to date), with the
-# palette over it in ~/.config/vesktop/themes/palette.theme.css, which Vesktop reloads by itself. Both are
-# put in Vesktop's settings when missing, only while it's closed: it keeps its settings in memory and would
-# save over the change.
+# Discord (Vesktop): the palette as a theme of its own, ~/.config/vesktop/themes/palette.theme.css, which Vesktop
+# reloads by itself. It's enabled in Vesktop's settings when it isn't, only while it's closed: it keeps its
+# settings in memory and would save over the change.
 
 set -uo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/../lib.sh"
@@ -11,14 +10,12 @@ theme_load
 
 # ---------- Discord (Vesktop) ----------
 
-# The theme itself is rin's Rosé Pine, an online theme in Vesktop (its link in Settings > Themes, so it
-# stays up to date; Discord's own theme set to Ash, as it asks). It reads its colours from the 15 Rosé Pine
-# variables, all set in one :root block: this file sets them again from the palette. :root:root wins
-# whichever of the two Vesktop loads first. Vesktop watches its themes folder, so a palette switch shows at
-# once; below makes sure this one is enabled
+# Only Discord's own colour variables are set, no class of its: those are renamed every few months, all at once,
+# and a theme built on them stops working until it's rewritten. `theme check` says which variables are gone. Set on
+# Discord's four appearances, so whichever is picked there doesn't matter; not inside a profile with its own colours
 discord() {
     # Vesktop names the theme from this first comment
-    printf '/**\n * @name System palette\n * @description The current palette from ~/.config/theme, over rin'"'"'s Rosé Pine.\n */\n\n'
+    printf '/**\n * @name System palette\n * @description The current palette from ~/.config/theme.\n */\n\n'
     theme_header "/*"
     theme_render discord.css.tmpl
 }
@@ -26,14 +23,10 @@ discord() {
 theme_write "$HOME/.config/vesktop/themes/palette.theme.css" discord || status=1
 
 vesktop="$HOME/.config/vesktop/settings/settings.json"
-rin=https://raw.githubusercontent.com/baconeko/rose-pine-discord/refs/heads/main/dist/rin-rose-pine.theme.css
 if [[ -f $vesktop ]] && ! pgrep -x vesktop >/dev/null &&
-    ! jq -e --arg rin "$rin" '(.themeLinks // [] | index($rin)) and (.enabledThemes // [] | index("palette.theme.css"))' \
-        "$vesktop" >/dev/null 2>&1; then
+    ! jq -e '.enabledThemes // [] | index("palette.theme.css")' "$vesktop" >/dev/null 2>&1; then
     # shellcheck disable=SC2015    # the .tmp goes too when it's the mv that fails
-    jq --arg rin "$rin" '
-        .themeLinks = ((.themeLinks // []) - [$rin] + [$rin])
-        | .enabledThemes = ((.enabledThemes // []) - ["palette.theme.css"] + ["palette.theme.css"])' \
+    jq '.enabledThemes = ((.enabledThemes // []) + ["palette.theme.css"])' \
         "$vesktop" >"$vesktop.tmp" && mv -f "$vesktop.tmp" "$vesktop" || rm -f "$vesktop.tmp"
 fi
 
