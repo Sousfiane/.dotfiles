@@ -2,6 +2,7 @@ pragma Singleton
 import Quickshell
 import Quickshell.Io
 import QtQuick
+import qs.services.util
 
 // The mouse's and keyboard's settings, for the hub's page: as Hyprland has them, and changed through its Lua
 // (hypr/actions/input.lua), which keeps them.
@@ -43,6 +44,6 @@ Singleton {
         values = Object.assign({}, values, {
             [key]: value
         });
-        Quickshell.execDetached(["hyprctl", "eval", `require("actions.input").set("${key}", ${JSON.stringify(value)})`]);
+        Hypr.call("input", `set("${key}", ${JSON.stringify(value)})`);
     }
 }

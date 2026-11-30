@@ -3,6 +3,7 @@ import Quickshell
 import Quickshell.Hyprland
 import QtQuick
 import qs.config
+import qs.services.util
 
 // The workspace dots' shared state: which card is shown (hovering a dot), a dot being dragged to another
 // monitor's bar, and a window being dragged onto a dot.
@@ -82,8 +83,8 @@ Singleton {
     // the dropped workspace moves to the new monitor and takes the focus there
     function endDrag() {
         if (dragging && dragTo !== "") {
-            Hyprland.dispatch(`hl.dsp.workspace.move({ workspace = ${dragId}, monitor = "${dragTo}" })`);
-            Hyprland.dispatch(`hl.dsp.focus({ workspace = ${dragId} })`);
+            Hypr.moveWorkspace(dragId, dragTo);
+            Hypr.focusWorkspace(dragId);
         }
         dragId = -1;
         dragFrom = "";
@@ -123,7 +124,7 @@ Singleton {
 
     function dropWindow() {
         if (winTarget > 0)
-            Hyprland.dispatch(`function() require("actions.windrag").drop(${winTarget}, "${winTargetScreen}") end`);
+            Hypr.call("windrag", `drop(${winTarget}, "${winTargetScreen}")`);
         cancelWindow();
     }
 

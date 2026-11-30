@@ -96,7 +96,8 @@ function M.place(address, target, where)
 	if w == nil or t == nil or w.address == t.address or t.floating or w.fullscreen > 0 or t.fullscreen > 0 then
 		return
 	end
-	local window, workspace, shown = hl.get_active_window(), hl.get_active_workspace(), {}
+	local window, active, shown = hl.get_active_window(), hl.get_active_workspace(), {}
+	local workspace = active and active.id -- now: one without windows is gone once another is shown
 	for _, m in ipairs(hl.get_monitors()) do
 		shown[#shown + 1] = { monitor = m.name, id = m.active_workspace and m.active_workspace.id }
 	end
@@ -112,8 +113,8 @@ function M.place(address, target, where)
 			hl.dispatch(hl.dsp.focus({ workspace = s.id }))
 		end
 	end
-	if workspace ~= nil and hl.get_active_workspace().id ~= workspace.id then
-		hl.dispatch(hl.dsp.focus({ workspace = workspace.id }))
+	if workspace ~= nil and hl.get_active_workspace().id ~= workspace then
+		hl.dispatch(hl.dsp.focus({ workspace = workspace }))
 	end
 	if window ~= nil and window.mapped and window.workspace.id == hl.get_active_workspace().id then
 		focus(window)

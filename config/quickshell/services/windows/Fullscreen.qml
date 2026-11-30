@@ -2,6 +2,7 @@ pragma Singleton
 import Quickshell
 import Quickshell.Hyprland
 import QtQuick
+import qs.services.util
 
 // Which monitors show a fullscreen window, for the bar that hides over it, and the actions its stand-in
 // title bar runs on that window.
@@ -38,17 +39,10 @@ Singleton {
         return ws.toplevels.values.find(t => t.wayland?.fullscreen) ?? null;
     }
 
-    // Run Lua against the fullscreen window of monitor `name` (bound to `w`): that window, not the
-    // focused one, since a click on the bar doesn't move focus and focus may be on another monitor.
-    function act(name, lua) {
-        Quickshell.execDetached(["hyprctl", "eval", `local ws = hl.get_active_workspace("${name}")
-            local w = ws ~= nil and ws.fullscreen_window or nil
-            if w ~= nil then ${lua} end`]);
-    }
-
-    // one of the title bar's actions, by its name in hypr's actions/titlebar.lua, as hyprbars' buttons run it
+    // one of the title bar's actions on the fullscreen window of monitor `name`, by its name in hypr's
+    // actions/titlebar.lua, as hyprbars' buttons run it
     function run(name, action) {
-        act(name, `require("actions.titlebar").run("${action}", w)`);
+        Hypr.call("titlebar", `run_fullscreen("${action}", "${name}")`);
     }
 
     // Quickshell keeps hasFullscreen and each monitor's activeWorkspace up to date from events, but

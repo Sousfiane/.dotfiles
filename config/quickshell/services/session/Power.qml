@@ -4,7 +4,7 @@ import QtQuick
 import qs.config
 import qs.services.shell
 
-// The power menu's actions, each with its letter, icon and command.
+// The power menu's actions, each with its letter, icon and what it runs.
 Singleton {
     readonly property bool open: Panels.isOpen("power")
 
@@ -17,7 +17,7 @@ Singleton {
             key: "L",
             label: "Lock",
             icon: Icons.lock,
-            command: ["qs", "ipc", "call", "lock", "lock"]     // the Quickshell lockscreen (modules/lock)
+            run: () => Lock.lock()
         },
         {
             key: "S",
@@ -47,6 +47,9 @@ Singleton {
 
     function run(action) {
         Panels.hide("power");
-        Quickshell.execDetached(action.command);
+        if (action.run)
+            action.run();
+        else
+            Quickshell.execDetached(action.command);
     }
 }

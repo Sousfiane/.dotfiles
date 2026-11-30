@@ -4,6 +4,7 @@ import QtQuick
 import QtQuick.Layouts
 import qs.config
 import qs.services.shell
+import qs.services.util
 import qs.components.ui
 
 // Workspace dots. Idle workspaces are small dots; the one this monitor shows stretches into a
@@ -275,7 +276,7 @@ Item {
                 hoverEnabled: true
                 cursorShape: Qt.PointingHandCursor
 
-                onClicked: Hyprland.dispatch(`hl.dsp.focus({ workspace = "empty" })`)
+                onClicked: Hypr.focusEmptyWorkspace()
             }
         }
     }

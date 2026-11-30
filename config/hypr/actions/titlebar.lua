@@ -25,4 +25,14 @@ function M.run(name, w)
 	end
 end
 
+-- runs `name` on the fullscreen window of `monitor`: that window, not the focused one, as a click on the bar doesn't move
+-- the focus, which may be on another monitor
+function M.run_fullscreen(name, monitor)
+	local ws = hl.get_active_workspace(monitor)
+	local w = ws ~= nil and ws.fullscreen_window or nil
+	if w ~= nil then
+		M.run(name, w)
+	end
+end
+
 return M

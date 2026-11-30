@@ -1,11 +1,11 @@
 import Quickshell
 import Quickshell.Wayland
-import Quickshell.Hyprland
 import QtQuick
 import qs.config
 import qs.services.desktop
 import qs.services.shell
 import qs.services.windows
+import qs.services.util
 import qs.components.panel
 import qs.components.ui
 
@@ -231,8 +231,8 @@ Variants {
                         hoverEnabled: true
                         cursorShape: Qt.PointingHandCursor
                         onClicked: Overview.goTo(() => {
-                            Hyprland.dispatch(`hl.dsp.focus({ monitor = "${win.name}" })`);
-                            Hyprland.dispatch(`hl.dsp.focus({ workspace = ${Ws.newId} })`);
+                            Hypr.focusMonitor(win.name);
+                            Hypr.focusWorkspace(Ws.newId);
                         })
                     }
                 }

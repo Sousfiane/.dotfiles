@@ -3,6 +3,7 @@ import Quickshell
 import Quickshell.Hyprland
 import QtQuick
 import qs.config
+import qs.services.util
 
 // Hyprland windows: what app a window is, and acting on one (the dock, the workspace cards, the
 // notifications and the tray going to their app).
@@ -35,10 +36,10 @@ Singleton {
     }
 
     function focus(w) {
-        Hyprland.dispatch(`hl.dsp.focus({ window = "address:${address(w)}" })`);
+        Hypr.focusWindow(address(w));
     }
 
     function close(w) {
-        Hyprland.dispatch(`hl.dsp.window.close({ window = "address:${address(w)}" })`);
+        Hypr.closeWindow(address(w));
     }
 }

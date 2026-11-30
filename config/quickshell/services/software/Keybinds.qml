@@ -94,7 +94,6 @@ Singleton {
             "TAB": "Tab",
             "Return": "Enter",
             "Escape": "Esc",
-            "Caps_Lock": "Caps Lock",
             "mouse_down": "Wheel down",
             "mouse_up": "Wheel up",
             "slash": "/",

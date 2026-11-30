@@ -64,7 +64,7 @@ hl.window_rule({
 hl.layer_rule({
 	name = "quickshell-rules",
 	match = {
-		namespace = "^(quickshell|qs-.*)$",
+		namespace = "^qs-.*$",
 	},
 	no_anim = true,
 	blur = true,

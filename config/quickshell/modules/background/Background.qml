@@ -26,7 +26,7 @@ Variants {
         color: "black"
         exclusionMode: ExclusionMode.Ignore
         WlrLayershell.layer: WlrLayer.Background
-        WlrLayershell.namespace: "qs-wallpaper"
+        WlrLayershell.namespace: "qs-background"
         mask: Region {}   // click-through
 
         readonly property int fadeMs: Motion.slow

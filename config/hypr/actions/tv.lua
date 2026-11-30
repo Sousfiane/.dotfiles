@@ -8,6 +8,11 @@ local M = {}
 local displays = require("actions.displays")
 local state = require("lib.state")
 
+-- there from the start: Quickshell follows it, and can't follow a file that doesn't exist
+if os.getenv("QS_GREETER_HOME") == nil and state.read("tv") == nil then
+	state.write("tv", "off\n")
+end
+
 local TV = "desc:Technical Concepts Ltd Beyond TV 0x00010000"
 M.output = TV
 

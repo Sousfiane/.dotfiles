@@ -1,4 +1,4 @@
--- a function of the shell (menus, volume, media, OSD): a custom event that Quickshell runs (services/util/Binds.qml).
+-- a function of the shell (menus, volume, media): a custom event that Quickshell runs (services/util/Binds.qml).
 -- The same as `qs ipc call <target> <function>`, which would start a Quickshell at each press
 local function shell(...)
 	return hl.dsp.event("qs," .. table.concat({ ... }, ","))
@@ -52,7 +52,12 @@ hl.bind("SUPER + comma", shell("hub", "page", ""), { description = "Menu: Settin
 -- 🔌 Session
 --------------------------------------------------
 
-hl.bind("SUPER + Backspace", shell("lock", "lock"), { description = "Lock screen" })
+-- as before sleep: started again, locked, when it doesn't answer
+hl.bind(
+	"SUPER + Backspace",
+	hl.dsp.exec_cmd(os.getenv("HOME") .. "/.config/quickshell/scripts/lock.sh"),
+	{ description = "Lock screen" }
+)
 
 hl.bind("SUPER + SHIFT + Backspace", hl.dsp.exec_cmd("uwsm stop"), { description = "Stop session / Logout" })
 
@@ -234,12 +239,6 @@ hl.bind("XF86AudioNext", shell("media", "next"), { locked = true, description = 
 hl.bind("XF86AudioPrev", shell("media", "previous"), { locked = true, description = "Previous media track" })
 hl.bind("XF86AudioPlay", shell("media", "toggle"), { locked = true, description = "Play/Pause media" })
 hl.bind("XF86AudioPause", shell("media", "toggle"), { locked = true, description = "Play/Pause media" })
-
---------------------------------------------------
--- 🔠 Caps Lock OSD
---------------------------------------------------
-
-hl.bind("Caps_Lock", shell("osd", "caps"), { release = true, description = "Caps Lock OSD toggle" })
 
 --------------------------------------------------
 -- 🎬 OBS Studio (global shortcuts)

@@ -1,12 +1,12 @@
 pragma Singleton
 import Quickshell
-import Quickshell.Hyprland
 import Quickshell.Io
 import Quickshell.Wayland
 import QtQuick
+import qs.services.util
 
-// The screens going off and the session locking when idle, with the times of the hub's Power page (kept in
-// ~/.local/state/hypr/idle.json). Not while kept awake, nor while something asks for it: over Wayland
+// The screens going off and the session locking when idle, with the times of the hub's Power page (kept
+// with the shell's state). Not while kept awake, nor while something asks for it: over Wayland
 // (Hyprland doesn't count the time then), or over D-Bus (local/bin/session-guard, which also locks before sleep).
 Singleton {
     id: root
@@ -29,7 +29,7 @@ Singleton {
 
     function screens(on) {
         off = !on;
-        Hyprland.dispatch(`hl.dsp.dpms({ action = "${on ? "on" : "off"}" })`);
+        Hypr.dpms(on);
     }
 
     // Quickshell's monitor (0.3.2) keeps its first timeout, whatever it's changed to, until it's enabled again: each is
@@ -67,38 +67,24 @@ Singleton {
 
     // ---------- the times ----------
 
-    FileView {
+    JsonFile {
         id: file
-        path: Quickshell.env("HOME") + "/.local/state/hypr/idle.json"
-        blockLoading: true
-        printErrors: false
-        // written by hand, or not there yet
-        onLoaded: root.read()
-        onLoadFailed: root.write()
+        path: Quickshell.statePath("idle.json")
     }
 
-    function read() {
-        let times = {};
-        try {
-            times = JSON.parse(file.text()) ?? {};
-        } catch (e) {
-            console.warn("idle.json can't be read, the defaults are used:", e);
-        }
+    Component.onCompleted: {
+        const times = file.load({}) ?? {};
         const seconds = (value, or) => Number.isInteger(value) && value >= 0 ? value : or;
-        screensOff = seconds(times.screensOff, 600);
-        lockAfter = seconds(times.lockAfter, never);
-    }
-
-    function write() {
-        file.setText(JSON.stringify({
-            screensOff: screensOff,
-            lockAfter: lockAfter
-        }, null, 4) + "\n");
+        screensOff = seconds(times.screensOff, screensOff);
+        lockAfter = seconds(times.lockAfter, lockAfter);
     }
 
     function set(what, seconds) {
         root[what] = seconds;
-        write();
+        file.save({
+            screensOff: screensOff,
+            lockAfter: lockAfter
+        });
     }
 
     // ---------- what the session guard was asked ----------

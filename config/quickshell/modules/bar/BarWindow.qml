@@ -17,6 +17,7 @@ PanelWindow {
 
     // ---------- always above fullscreen apps ----------
     WlrLayershell.layer: WlrLayer.Overlay
+    WlrLayershell.namespace: "qs-bar"
 
     anchors {
         top: true

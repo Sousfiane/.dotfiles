@@ -1,14 +1,12 @@
 import Quickshell
-import Quickshell.Io
 import Quickshell.Wayland
 import QtQuick
 import QtQuick.Layouts
 import qs.config
 import qs.services.hardware
-import qs.services.util
 import qs.components.ui
 
-// a short-lived bubble at the bottom of the screen: the volume, the microphone, Caps Lock
+// a short-lived bubble at the bottom of the screen: the volume, the microphone
 Scope {
     id: root
 
@@ -16,8 +14,7 @@ Scope {
     property bool loaded: false        // stays true while it fades out after `shown` goes false
     property bool ready: false         // ignore the initial values at startup
 
-    property string kind: "volume"     // "volume" | "mic" | "caps"
-    property bool capsOn: false
+    property string kind: "volume"     // "volume" | "mic"
 
     Timer {
         running: true
@@ -57,45 +54,14 @@ Scope {
         }
     }
 
-    // ---------- Caps Lock ----------
-
-    // bound on the key's release, so Hyprland already has the new state: read it from the main keyboard
-    Process {
-        id: capsProc
-        command: ["hyprctl", "devices", "-j"]
-        stdout: StdioCollector {
-            onStreamFinished: {
-                try {
-                    const kbs = JSON.parse(text).keyboards ?? [];
-                    const kb = kbs.find(k => k.main) ?? kbs[0];
-                    root.capsOn = kb?.capsLock ?? false;
-                    root.show("caps");
-                } catch (e) {}
-            }
-        }
-    }
-
-    BindTarget {
-        target: "osd"
-
-        function caps(): void {
-            capsProc.running = true;
-        }
-    }
-
     // ---------- what it shows ----------
 
-    readonly property bool isCaps: kind === "caps"
     readonly property real value: kind === "mic" ? Audio.micVolume : Audio.volume
-    readonly property bool off: kind === "mic" ? Audio.micMuted : kind === "caps" ? !capsOn : Audio.muted
+    readonly property bool off: kind === "mic" ? Audio.micMuted : Audio.muted
 
-    readonly property string icon: kind === "caps" ? Icons.capsLock : kind === "mic" ? (off ? Icons.micOff : Icons.mic) : Audio.icon
+    readonly property string icon: kind === "mic" ? (off ? Icons.micOff : Icons.mic) : Audio.icon
 
-    readonly property string text: {
-        if (kind === "caps")
-            return capsOn ? "Caps Lock on" : "Caps Lock off";
-        return off ? "muted" : Math.round(value * 100) + "%";
-    }
+    readonly property string text: off ? "muted" : Math.round(value * 100) + "%"
 
     LazyLoader {
         active: root.loaded
@@ -145,9 +111,7 @@ Scope {
                         font.pixelSize: Theme.fontSize + 3
                     }
 
-                    // Caps Lock has no level: its text takes the bar's place
                     Rectangle {
-                        visible: !root.isCaps
                         Layout.fillWidth: true
                         implicitHeight: 8
                         radius: height / 2
@@ -162,9 +126,8 @@ Scope {
                     }
 
                     Txt {
-                        Layout.fillWidth: root.isCaps
-                        Layout.preferredWidth: root.isCaps ? -1 : 50
-                        horizontalAlignment: root.isCaps ? Text.AlignLeft : Text.AlignRight
+                        Layout.preferredWidth: 50
+                        horizontalAlignment: Text.AlignRight
                         text: root.text
                     }
                 }

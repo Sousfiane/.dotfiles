@@ -137,7 +137,7 @@ Singleton {
     }
 
     function goToWorkspace(id) {
-        goTo(() => Hyprland.dispatch(`hl.dsp.focus({ workspace = ${id} })`));
+        goTo(() => Hypr.focusWorkspace(id));
     }
 
     function goToSelected() {
@@ -196,17 +196,16 @@ Singleton {
         dragWs = -1;
         if (ws > 0) {
             if (dropScreen !== "" && Hyprland.workspaces.values.find(w => w.id === ws)?.monitor?.name !== dropScreen)
-                Hyprland.dispatch(`hl.dsp.workspace.move({ workspace = ${ws}, monitor = "${dropScreen}" })`);
+                Hypr.moveWorkspace(ws, dropScreen);
             settle.restart();
         } else if (t && dropWs > 0) {
-            const win = `window = "address:${Windows.address(t)}"`;
             if (dropOn) {
-                placing = `function() require("actions.place").place("${Windows.address(t)}", "${Windows.address(dropOn)}", "${dropWhere}") end`;
+                placing = `place("${Windows.address(t)}", "${Windows.address(dropOn)}", "${dropWhere}")`;
                 placeTimer.restart();
             } else if (dropWs !== t.lastIpcObject.workspace.id) {
-                Hyprland.dispatch(`hl.dsp.window.move({ workspace = ${dropWs}, ${win}, follow = false })`);
+                Hypr.moveWindow(Windows.address(t), dropWs);
                 if (dropWs === Ws.newId)
-                    Hyprland.dispatch(`hl.dsp.workspace.move({ workspace = ${dropWs}, monitor = "${dropScreen}" })`);
+                    Hypr.moveWorkspace(dropWs, dropScreen);
             }
             settle.restart();
         }
@@ -224,7 +223,7 @@ Singleton {
         id: placeTimer
         interval: 80
         onTriggered: {
-            Hyprland.dispatch(root.placing);
+            Hypr.call("place", root.placing);
             settle.restart();
             placed.restart();
         }

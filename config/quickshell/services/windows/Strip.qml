@@ -2,6 +2,7 @@ pragma Singleton
 import Quickshell
 import Quickshell.Hyprland
 import QtQuick
+import qs.services.util
 
 // The strip of the scrolling layout, for the bar's minimap: the columns of the workspace a monitor shows,
 // left to right, and what's on screen. Hyprland doesn't report columns, so they're worked out from its
@@ -65,12 +66,12 @@ Singleton {
     // focus a column (its focused window, else its top one): the layout scrolls it into view
     function focusColumn(col) {
         const w = col.windows.find(w => w.focused) ?? col.windows[0];
-        Hyprland.dispatch(`hl.dsp.focus({ window = "address:${w.address}" })`);
+        Hypr.focusWindow(w.address);
     }
 
     // along the strip of the focused monitor, as SUPER + wheel does
     function step(right) {
-        Hyprland.dispatch(`hl.dsp.layout("focus ${right ? "r" : "l"}")`);
+        Hypr.layout("focus " + (right ? "r" : "l"));
     }
 
     // ---------- keeping the positions fresh ----------
