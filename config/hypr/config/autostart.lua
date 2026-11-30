@@ -8,7 +8,7 @@ hl.on("hyprland.start", function()
 	local state = io.open("/var/cache/hyprpm/" .. user .. "/hyprland-plugins/state.toml")
 	if state then
 		state:close()
-		hl.exec_cmd("hyprpm reload -n") -- -n: a notification when a plugin fails to load
+		hl.exec_cmd("hyprpm reload -n") -- -n: says so once they are (actions/notify.lua)
 	else
 		hl.exec_cmd("uwsm-app -- kitty --hold -e " .. os.getenv("HOME") .. "/.dotfiles/install/install.sh plugins")
 	end

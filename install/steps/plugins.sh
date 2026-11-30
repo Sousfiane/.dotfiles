@@ -44,5 +44,5 @@ for p in "${PLUGINS[@]}"; do
     fi
 done
 
-hyprpm reload -n
+hyprpm reload
 success "Plugins loaded"
