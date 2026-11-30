@@ -3,31 +3,20 @@ import Quickshell
 import Quickshell.Io
 import QtQuick
 
-// System figures for the hub's System tab: CPU and memory, plus per core, frequency, load, network and
-// disks (the processes are Processes, the GPU Gpu). Nothing is read unless
-// something on screen uses it: a view calls use() when it appears and release() when it goes, and detail
-// views useDetail()/releaseDetail() for the costlier parts (frequency, load, network, disks).
+// System figures for the hub's System tab: CPU (per core, frequency, load), memory, network and disks (the processes
+// are Processes, the GPU Gpu). Nothing is read unless something on screen uses it: a view calls use() when it appears
+// and release() when it goes.
 Singleton {
     id: root
 
     property int users: 0
-    property int detailUsers: 0
     readonly property bool active: users > 0
-    readonly property bool detailed: detailUsers > 0
 
     function use() {
         users++;
     }
     function release() {
         users = Math.max(0, users - 1);
-    }
-    function useDetail() {
-        detailUsers++;
-        users++;
-    }
-    function releaseDetail() {
-        detailUsers = Math.max(0, detailUsers - 1);
-        release();
     }
 
     readonly property int interval: 1500
@@ -40,8 +29,6 @@ Singleton {
         cpuHistory = [];
         memHistory = [];
         lastCpu = null;
-    }
-    onDetailedChanged: if (detailed) {
         downHistory = [];
         upHistory = [];
         lastNet = null;
@@ -219,7 +206,7 @@ done; echo none`]
 
     RyzenSmu {
         id: smu
-        active: root.detailed
+        active: root.active
     }
 
     // the first two readings close together, so the figures (a difference between two) show at once
@@ -235,14 +222,12 @@ done; echo none`]
             meminfo.reload();
             if (root.tempPath.startsWith("/"))
                 temp.reload();
-            if (root.detailed) {
-                loadavg.reload();
-                netdev.reload();
-                diskstats.reload();
-                smu.refresh();
-                for (let i = 0; i < freqFiles.count; i++)
-                    freqFiles.objectAt(i)?.reload();
-            }
+            loadavg.reload();
+            netdev.reload();
+            diskstats.reload();
+            smu.refresh();
+            for (let i = 0; i < freqFiles.count; i++)
+                freqFiles.objectAt(i)?.reload();
         }
     }
 
@@ -265,17 +250,17 @@ done; echo none`]
         }
     }
     Timer {
-        running: root.detailed
+        running: root.active
         interval: 30000                      // disks fill slowly
         repeat: true
         onTriggered: df.running = true
     }
 
-    // the cores' clock: each core's own file, read with the rest while a detail view shows (the cores are
-    // known once /proc/stat was read)
+    // the cores' clock: each core's own file, read with the rest (the cores are known once /proc/stat was
+    // read)
     Instantiator {
         id: freqFiles
-        model: root.detailed ? root.cores.length : 0
+        model: root.active ? root.cores.length : 0
 
         delegate: FileView {
             required property int index

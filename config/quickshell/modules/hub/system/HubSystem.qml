@@ -14,8 +14,8 @@ ColumnLayout {
 
     property bool gpu: false             // the GPU tab shows
 
-    Component.onCompleted: SysMon.useDetail()
-    Component.onDestruction: SysMon.releaseDetail()
+    Component.onCompleted: SysMon.use()
+    Component.onDestruction: SysMon.release()
 
     function handleKey(event) {
         if (Gpu.present) {

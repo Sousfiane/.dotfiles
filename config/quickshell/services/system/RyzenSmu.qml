@@ -6,7 +6,7 @@ import QtQuick
 Scope {
     id: root
 
-    property bool active: false            // a detail view shows
+    property bool active: false              // a view shows
 
     // Its layout differs per CPU and is undocumented: these places are a Ryzen 7600X's (found by loading one
     // core after the other), so another table version, or no module, leaves both unknown
@@ -35,7 +35,7 @@ Scope {
         threadTemps = [];
     }
 
-    // looked for each time a detail view opens: the module can come or go
+    // looked for each time a view opens: the module can come or go
     FileView {
         path: root.active ? "/sys/kernel/ryzen_smu_drv/pm_table_version" : ""
         printErrors: false

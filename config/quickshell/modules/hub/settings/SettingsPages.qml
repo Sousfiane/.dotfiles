@@ -10,7 +10,7 @@ import qs.modules.displays
 import qs.modules.mixer
 import qs.modules.updates
 import qs.modules.dotfiles
-import qs.modules.settings
+import qs.modules.hub.settings.pages
 import qs.modules.hub.system
 
 // The settings' pages, in the sidebar's order, grouped. Most are also a panel of their own (the same view): its
