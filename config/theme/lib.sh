@@ -77,8 +77,9 @@ theme_render() {
         | gsub("\\{\\{(?<name>\\w+)\\}\\}"; $values[.name] // error("no colour named \(.name)"))'
 }
 
-# runs a command in the background, on its own: one that takes longer than the apps/ script asking for it. As its own transient unit, so it's in no one's process group or
-# cgroup: whatever started apply.sh (a terminal closed, the shell reloading) can go without taking it along.
+# runs a command in the background, on its own: one that takes longer than the apps/ script asking for it. As its own
+# transient unit, so it's in no one's process group or cgroup: whatever started apply.sh (a terminal closed, the shell
+# reloading) can go without taking it along.
 # Outside systemd (an install from a tty), just detached
 theme_detach() {
     systemd-run --user --quiet --collect -- "$@" >/dev/null 2>&1 || setsid -f "$@" >/dev/null 2>&1

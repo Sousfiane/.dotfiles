@@ -54,7 +54,7 @@ setopt nobeep                                                   # No beep
 setopt autocd                                                   # if only directory path is entered, cd there.
 
 zstyle ':completion:*' matcher-list 'm:{[:lower:][:upper:]}={[:upper:][:lower:]}' # Case insensitive tab completion
-zstyle ':completion:*' list-colors "${(s.:.)LS_COLORS}"         # Colored completion (different colors for dirs/files/etc); theme.zsh sets it again on a theme switch
+zstyle ':completion:*' list-colors "${(s.:.)LS_COLORS}"         # Colored completion; theme.zsh sets it again on a theme switch
 zstyle ':completion:*' rehash true                              # automatically find new executables in path
 zstyle ':completion:*' menu select                              # Highlight menu selection
 # Speed up completions
@@ -63,6 +63,7 @@ zstyle ':completion:*' use-cache on
 zstyle ':completion:*' cache-path "${XDG_CACHE_HOME:-$HOME/.cache}/zsh"
 
 ## Keybindings section
+zmodload zsh/terminfo
 bindkey '^[[7~' beginning-of-line                               # Home key
 bindkey '^[[H' beginning-of-line                                # Home key
 if [[ "${terminfo[khome]}" != "" ]]; then
@@ -94,15 +95,21 @@ zmodload zsh/complist
 bindkey -M menuselect '^[[Z' reverse-menu-complete              # Shift+tab in the completion menu: previous entry
 
 autoload -Uz compinit
-[[ -d ${XDG_CACHE_HOME:-$HOME/.cache}/zsh ]] || mkdir -p "${XDG_CACHE_HOME:-$HOME/.cache}/zsh"      # compinit doesn't make it
-compinit -d "${XDG_CACHE_HOME:-$HOME/.cache}/zsh/zcompdump"
+zcompdump=${XDG_CACHE_HOME:-$HOME/.cache}/zsh/zcompdump
+[[ -d ${zcompdump:h} ]] || mkdir -p "${zcompdump:h}"            # compinit doesn't make it
+# its cache as it is (-C), checked once a day: a completion just installed may take that long (or: rm $zcompdump)
+if [[ -n $zcompdump(#qN.mh-24) ]]; then
+    compinit -C -d "$zcompdump"
+else
+    compinit -d "$zcompdump"
+    touch "$zcompdump"                                          # it isn't written again when nothing changed
+fi
 
 # less: the prompt and the search matches
 export LESS_TERMCAP_se=$'\E[0m'
 export LESS_TERMCAP_so=$'\E[01;47;34m'
 export LESS=-R
 
-zmodload zsh/terminfo
 # up and down: the plugin's search when it's loaded, zsh's own otherwise
 up=history-beginning-search-backward down=history-beginning-search-forward
 (( $+widgets[history-substring-search-up] )) && up=history-substring-search-up down=history-substring-search-down

@@ -1,5 +1,6 @@
 -- Fuzzy finding: files, grep, LSP lists, and every vim.ui.select (code actions...) as a dropdown.
--- Its keymaps are in lua/config/keymaps.lua. On master: the 0.1.x tags look for nvim-treesitter's old API, which the main branch doesn't have.
+-- Its keymaps are in lua/config/keymaps.lua. On master: the 0.1.x tags look for nvim-treesitter's old API, which the
+-- main branch doesn't have.
 
 vim.pack.add({
 	"https://github.com/nvim-lua/plenary.nvim",

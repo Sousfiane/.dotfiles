@@ -8,5 +8,5 @@ WORDCHARS=${WORDCHARS//\/[&.;]}                                 # Don't consider
 
 ## History command configuration
 setopt histignorealldups                                       # If a new command is a duplicate, remove the older one
-setopt inc_append_history                                       # save commands are added to the history immediately, otherwise only when shell exits.
+setopt inc_append_history                                       # saved at once, not only when the shell exits
 setopt histignorespace                                          # Don't save commands that start with space

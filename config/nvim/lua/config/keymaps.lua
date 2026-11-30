@@ -104,7 +104,6 @@ map("n", "<leader>Gp", function()
 end, { desc = "Previous hunk" })
 -- stage_hunk on a staged hunk unstages it: what undo_stage_hunk did, before gitsigns dropped it
 map("n", "<leader>Gs", gs.stage_hunk, { desc = "Stage / unstage hunk" })
-map("n", "<leader>Gu", gs.stage_hunk, { desc = "Unstage hunk" })
 map("n", "<leader>Gr", gs.reset_hunk, { desc = "Reset hunk" })
 map("n", "<leader>GR", gs.reset_buffer, { desc = "Reset buffer" })
 map("n", "<leader>Gb", gs.blame_line, { desc = "Blame line" })

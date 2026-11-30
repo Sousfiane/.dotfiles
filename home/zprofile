@@ -8,5 +8,5 @@ export DOTFILES="$HOME/.dotfiles"
 # fzf's and ls's colours, from the theme (zshrc keeps them up to date in open shells)
 if [[ -r "$HOME/.config/zsh/theme.zsh" ]]; then
     source "$HOME/.config/zsh/theme.zsh"
-    shell_theme
+    shell_theme_refresh
 fi

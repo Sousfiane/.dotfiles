@@ -18,7 +18,8 @@ name=system-palette.css
 # ---------- the theme ----------
 
 # Heroic's colours are CSS variables, some derived from others on :root: those are set again here, where the
-# palette is. One that Heroic already derives from another set here is left out. The class is the file's name, put on the body by Heroic
+# palette is. One that Heroic already derives from another set here is left out. The class is the file's
+# name, put on the body by Heroic
 heroic() {
     theme_header "/*"
     theme_render heroic.css.tmpl

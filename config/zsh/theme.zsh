@@ -2,7 +2,7 @@
 # the fonts picked and the current palette, put together by merge.sh):
 #
 #   fzf          FZF_DEFAULT_OPTS
-#   ls, eza...   LS_COLORS, from vivid's theme of the same name (the palette's "vivid")
+#   ls           LS_COLORS, from vivid's theme of the same name (the palette's "vivid")
 #   completion   zsh's completion list colours, which follow LS_COLORS
 #
 # These are environment variables, read when a program starts: zprofile sets them for the session, and zshrc
@@ -34,16 +34,16 @@ shell_theme() {
     [[ -o interactive ]] && zstyle ':completion:*' list-colors "${(s.:.)LS_COLORS}"
 }
 
-# shell_theme again, but only when the merged theme changed since the last time: merge.sh writes a new file
+# shell_theme again, but only when the merged theme changed since they were set, here or in the shell they're inherited
+# from (the stamp is, with them): merge.sh writes a new file
 # for each change, so its inode tells, even two changes within the same second (no process started, so it's
 # cheap enough for every command)
-typeset -g _shell_theme_stamp=""
 shell_theme_refresh() {
     local -A st
     zstat -H st -- "$HOME/.local/state/theme/current.json" 2>/dev/null
     local stamp="${st[inode]}:${st[mtime]}"
-    [[ $stamp == "$_shell_theme_stamp" ]] && return
-    _shell_theme_stamp=$stamp
+    [[ $stamp == "$SHELL_THEME_STAMP" ]] && return
+    export SHELL_THEME_STAMP=$stamp
     shell_theme
 }
 
