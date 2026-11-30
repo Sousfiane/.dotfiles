@@ -13,7 +13,7 @@ StartLimitIntervalSec=0
 [Service]
 Type=exec
 ExecStart=%h/.local/bin/session-guard
-# however it ended: a lost D-Bus connection is a clean exit
+# however it ended: without it the session sleeps unlocked
 Restart=always
 RestartSec=1
 RestartSteps=6

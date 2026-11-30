@@ -30,6 +30,8 @@ python                       # scripts/calendar.py
 python-dbus                  # bt-agent, session-guard (user services: steps/services.sh)
 python-gobject               # both too
 curl                         # weather
+jq                           # the theme's scripts read theme.json with it (config/theme, local/bin/theme); tv-audio
+fd                           # the launcher's file search
 ryzen_smu-dkms-git           # the hub's CPU power and thread temperatures (AMD, harmless elsewhere; AUR)
 
 # ---------- audio, network, Bluetooth (services: steps/services.sh) ----------
@@ -54,7 +56,7 @@ noto-fonts
 noto-fonts-cjk
 noto-fonts-emoji
 rose-pine-gtk-theme-full     # GTK themes and icons, all three variants (set by config/theme/apply.sh)
-libnotify                    # notify-send: the TV toggle, tv-audio, headset-toggle
+libnotify                    # notify-send: the TV toggle, tv-audio
 qt6ct-kde                    # Qt apps' theme, which open apps follow (config/theme/apps/qt.sh; AUR)
 darkly                       # Qt apps' widget style: rounded, modern (set by config/theme/apps/qt.sh)
 unicode-emoji                # the emoji list the launcher searches (":")

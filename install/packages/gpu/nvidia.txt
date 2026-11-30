@@ -1,6 +1,6 @@
 # NVIDIA's driver, installed when the packages step finds an NVIDIA GPU (install/lib.sh: gpu_vendors).
 # nvidia-open is for Turing (GTX 16xx, RTX 20xx) and newer; older cards need the legacy driver from the AUR.
-# The session's NVIDIA settings (config/uwsm/env, the Quickshell unit) apply only when this driver is loaded.
+# The session's NVIDIA settings (config/uwsm/env) apply only when this driver is loaded.
 
 nvidia-open
 libva-nvidia-driver          # video decoding

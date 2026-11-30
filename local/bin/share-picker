@@ -15,7 +15,7 @@ allow=false
 [[ ${1:-} == --allow-token ]] && allow=true
 
 running() {
-    pgrep -x qs >/dev/null || pgrep -x quickshell >/dev/null
+    pgrep -u "$UID" -x qs >/dev/null || pgrep -u "$UID" -x quickshell >/dev/null
 }
 
 running || exec hyprland-share-picker "$@"
