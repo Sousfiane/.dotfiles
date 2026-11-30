@@ -3,8 +3,8 @@ import Quickshell
 import Quickshell.Io
 import QtQuick
 
-// System figures for the hub's System tab: CPU, memory and GPU, plus per core, frequency, load, network and
-// disks (the processes are services/system/Processes.qml). Nothing is read unless
+// System figures for the hub's System tab: CPU and memory, plus per core, frequency, load, network and
+// disks (the processes are Processes, the GPU Gpu). Nothing is read unless
 // something on screen uses it: a view calls use() when it appears and release() when it goes, and detail
 // views useDetail()/releaseDetail() for the costlier parts (frequency, load, network, disks).
 Singleton {
@@ -39,8 +39,6 @@ Singleton {
         ticks = 0;
         cpuHistory = [];
         memHistory = [];
-        gpuHistory = [];
-        vramHistory = [];
         lastCpu = null;
     }
     onDetailedChanged: if (detailed) {
@@ -109,23 +107,6 @@ Singleton {
         if (memTotal > 0)
             memHistory = pushed(memHistory, memUsed / memTotal);
     }
-
-    // ---------- GPU (NVIDIA: one nvidia-smi in its own loop mode) ----------
-
-    property bool hasGpu: false
-    property real gpu: -1
-    property real gpuTemp: -1
-    property real vramUsed: 0            // GiB
-    property real vramTotal: 0
-    property real gpuWatts: -1           // -1 (as the rest below): this card doesn't say
-    property real gpuMaxWatts: -1
-    property real gpuGhz: -1
-    property real gpuFan: -1             // 0..1
-    property real gpuEncoder: -1
-    property real gpuDecoder: -1
-    property real vramBusy: -1           // how much of the time the VRAM was read or written
-    property var gpuHistory: []
-    property var vramHistory: []
 
     // ---------- network: bytes per second over every real interface ----------
 
@@ -233,59 +214,12 @@ done; echo none`]
         }
     }
 
-    // ---------- the CPU's power and each thread's temperature, from the ryzen_smu module's table ----------
+    readonly property alias cpuWatts: smu.watts
+    readonly property alias threadTemps: smu.threadTemps
 
-    // Its layout differs per CPU and is undocumented: these places are a Ryzen 7600X's (found by loading one
-    // core after the other), so another table version, or no module, leaves both unknown
-    readonly property bool pmKnown: pmVersion === 0x540104
-    property int pmVersion: 0
-    property real cpuWatts: -1               // the whole package
-    property var threadTemps: []             // °C by thread; a core's threads share its sensor
-    property var threadCores: []             // thread -> its core, counted from 0
-
-    function readPmTable(data) {
-        if (data.byteLength < (309 + 8) * 4)
-            return;
-        const view = new DataView(data);
-        const at = i => view.getFloat32(i * 4, true);
-        const temps = [];
-        for (let i = 0; i < 8; i++)          // eight places, those of cores this CPU lacks draw nothing
-            if (at(293 + i) > 0)
-                temps.push(at(309 + i));
-        cpuWatts = at(3);
-        threadTemps = threadCores.map(c => temps[c] ?? -1);
-    }
-
-    function forgetPmTable() {
-        pmVersion = 0;
-        cpuWatts = -1;
-        threadTemps = [];
-    }
-
-    // looked for each time a detail view opens: the module can come or go
-    FileView {
-        path: root.detailed ? "/sys/kernel/ryzen_smu_drv/pm_table_version" : ""
-        printErrors: false
-        onLoaded: {
-            const d = data();
-            root.pmVersion = d.byteLength >= 4 ? new DataView(d).getUint32(0, true) : 0;
-        }
-        onLoadFailed: root.forgetPmTable()
-    }
-    FileView {
-        id: pmTable
-        path: root.detailed && root.pmKnown ? "/sys/kernel/ryzen_smu_drv/pm_table" : ""
-        printErrors: false
-        onLoaded: root.readPmTable(data())
-        onLoadFailed: root.forgetPmTable()
-    }
-    FileView {
-        path: root.detailed && root.pmKnown ? "/proc/cpuinfo" : ""
-        onLoaded: {
-            const ids = (text().match(/^core id\s*:\s*\d+/gm) ?? []).map(l => Number(l.split(":")[1]));
-            const cores = [...new Set(ids)].sort((a, b) => a - b);
-            root.threadCores = ids.map(i => cores.indexOf(i));
-        }
+    RyzenSmu {
+        id: smu
+        active: root.detailed
     }
 
     // the first two readings close together, so the figures (a difference between two) show at once
@@ -305,38 +239,9 @@ done; echo none`]
                 loadavg.reload();
                 netdev.reload();
                 diskstats.reload();
-                if (root.pmKnown)
-                    pmTable.reload();
+                smu.refresh();
                 for (let i = 0; i < freqFiles.count; i++)
                     freqFiles.objectAt(i)?.reload();
-            }
-        }
-    }
-
-    Process {
-        running: root.active
-        command: ["nvidia-smi", "--query-gpu=utilization.gpu,temperature.gpu,memory.used,memory.total,power.draw,power.limit,clocks.gr,fan.speed,utilization.encoder,utilization.decoder,utilization.memory", "--format=csv,noheader,nounits", "-lms", String(root.interval)]
-        stdout: SplitParser {
-            onRead: line => {
-                const f = line.split(",").map(s => Number(s.trim()));
-                if (isNaN(f[0]))
-                    return;
-                root.hasGpu = true;
-                root.gpu = f[0] / 100;
-                root.gpuTemp = f[1];
-                root.vramUsed = f[2] / 1024;
-                root.vramTotal = f[3] / 1024;
-                const known = (v, per) => isNaN(v) ? -1 : v / per;
-                root.gpuWatts = known(f[4], 1);
-                root.gpuMaxWatts = known(f[5], 1);
-                root.gpuGhz = known(f[6], 1000);
-                root.gpuFan = known(f[7], 100);
-                root.gpuEncoder = known(f[8], 100);
-                root.gpuDecoder = known(f[9], 100);
-                root.vramBusy = known(f[10], 100);
-                root.gpuHistory = root.pushed(root.gpuHistory, root.gpu);
-                if (root.vramTotal > 0)
-                    root.vramHistory = root.pushed(root.vramHistory, root.vramUsed / root.vramTotal);
             }
         }
     }

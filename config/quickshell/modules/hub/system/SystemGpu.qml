@@ -22,70 +22,70 @@ ColumnLayout {
 
         SystemBox {
             title: "GPU"
-            value: SysMon.pct(SysMon.gpu)
-            detail: [SysMon.deg(SysMon.gpuTemp), SysMon.gpuGhz >= 0 ? SysMon.gpuGhz.toFixed(1) + " GHz" : ""].filter(s => s).join("  ·  ")
+            value: SysMon.pct(Gpu.busy)
+            detail: [SysMon.deg(Gpu.temp), Gpu.ghz >= 0 ? Gpu.ghz.toFixed(1) + " GHz" : ""].filter(s => s).join("  ·  ")
 
             Graph {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
                 Layout.minimumHeight: 70
-                values: SysMon.gpuHistory
+                values: Gpu.history
                 color: Theme.gold
             }
 
             SystemBar {
-                visible: SysMon.gpuWatts >= 0 && SysMon.gpuMaxWatts > 0
+                visible: Gpu.watts >= 0 && Gpu.maxWatts > 0
                 name: "Power"
-                fraction: SysMon.gpuWatts / SysMon.gpuMaxWatts
-                text: Math.round(SysMon.gpuWatts) + " / " + Math.round(SysMon.gpuMaxWatts) + " W"
+                fraction: Gpu.watts / Gpu.maxWatts
+                text: Math.round(Gpu.watts) + " / " + Math.round(Gpu.maxWatts) + " W"
             }
 
             SystemBar {
-                visible: SysMon.gpuFan >= 0
+                visible: Gpu.fan >= 0
                 name: "Fan"
-                fraction: SysMon.gpuFan
-                text: SysMon.pct(SysMon.gpuFan)
+                fraction: Gpu.fan
+                text: SysMon.pct(Gpu.fan)
             }
 
             SystemBar {
-                visible: SysMon.gpuEncoder >= 0
+                visible: Gpu.encoder >= 0
                 name: "Encoder"
-                fraction: SysMon.gpuEncoder
-                text: SysMon.pct(SysMon.gpuEncoder)
+                fraction: Gpu.encoder
+                text: SysMon.pct(Gpu.encoder)
             }
 
             SystemBar {
-                visible: SysMon.gpuDecoder >= 0
+                visible: Gpu.decoder >= 0
                 name: "Decoder"
-                fraction: SysMon.gpuDecoder
-                text: SysMon.pct(SysMon.gpuDecoder)
+                fraction: Gpu.decoder
+                text: SysMon.pct(Gpu.decoder)
             }
         }
 
         SystemBox {
             title: "VRAM"
-            value: SysMon.gib(SysMon.vramUsed)
-            detail: "of " + SysMon.gib(SysMon.vramTotal)
+            value: SysMon.gib(Gpu.vramUsed)
+            detail: "of " + SysMon.gib(Gpu.vramTotal)
 
             Graph {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
                 Layout.minimumHeight: 70
-                values: SysMon.vramHistory
+                values: Gpu.vramHistory
                 color: Theme.foam
             }
 
             SystemBar {
                 name: "Used"
-                fraction: SysMon.vramTotal > 0 ? SysMon.vramUsed / SysMon.vramTotal : 0
-                text: SysMon.pct(SysMon.vramTotal > 0 ? SysMon.vramUsed / SysMon.vramTotal : 0)
+                fraction: Gpu.vramTotal > 0 ? Gpu.vramUsed / Gpu.vramTotal : 0
+                text: SysMon.pct(Gpu.vramTotal > 0 ? Gpu.vramUsed / Gpu.vramTotal : 0)
             }
 
             SystemBar {
-                visible: SysMon.vramBusy >= 0
+                visible: Gpu.vramBusy >= 0
                 name: "Busy"
-                fraction: SysMon.vramBusy
-                text: SysMon.pct(SysMon.vramBusy)
+                fraction: Gpu.vramBusy
+                text: SysMon.pct(Gpu.vramBusy)
             }
         }
     }

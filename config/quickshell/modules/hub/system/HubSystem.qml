@@ -18,7 +18,7 @@ ColumnLayout {
     Component.onDestruction: SysMon.releaseDetail()
 
     function handleKey(event) {
-        if (SysMon.hasGpu) {
+        if (Gpu.present) {
             if (event.key === Qt.Key_H || event.key === Qt.Key_Left) {
                 gpu = false;
                 return true;
@@ -33,7 +33,7 @@ ColumnLayout {
 
     RowLayout {
         Layout.alignment: Qt.AlignHCenter
-        visible: SysMon.hasGpu
+        visible: Gpu.present
         spacing: 6
 
         Pill {
