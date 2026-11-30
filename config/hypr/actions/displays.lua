@@ -1,7 +1,7 @@
 -- The screens' settings: what config/monitors.lua sets, with what was changed in Quickshell on top: its displays panel
--- (SUPER + O), or the hub's settings. The changes are kept in ~/.local/state/hypr/displays, one screen a line (output, then key=value, by tabs),
--- so a reload leaves them as they are; a screen without a line is as config/monitors.lua has it. The greeter's home
--- has no such file: the login screen is always plain config/monitors.lua.
+-- (SUPER + O), or the hub's settings. The changes are kept in ~/.local/state/hypr/displays, one screen a line (output,
+-- then key=value, by tabs), so a reload leaves them as they are; a screen without a line is as config/monitors.lua has
+-- it. The greeter's home has no such file: the login screen is always plain config/monitors.lua.
 --
 -- A change that could leave no screen one can read is a trial: it goes back by itself after TRIAL seconds unless
 -- it's kept. That's counted here, not in the panel, which may be on the very screen that went black. A reload during
@@ -20,7 +20,6 @@ local M = {}
 local state = require("lib.state")
 
 local TRIAL = 15
-local STATE = state.DIR .. "displays"
 
 local screens = {} -- in order: { output, mode, scale, room, position, main, off, toggle } (define())
 local saved = {} -- output -> its changes: { mode, scale, transform, vrr, disabled }
@@ -30,11 +29,7 @@ local sent = {} -- output -> its rule as last given to Hyprland: { text, vrr }
 ---------- the file ----------
 
 local function read()
-	local file = io.open(STATE, "r")
-	if file == nil then
-		return
-	end
-	for line in file:lines() do
+	for line in (state.read("displays") or ""):gmatch("[^\n]+") do
 		local output, rest = line:match("^([^\t]+)\t(.+)$")
 		if output ~= nil then
 			local want = {}
@@ -48,7 +43,6 @@ local function read()
 			saved[output] = want
 		end
 	end
-	file:close()
 end
 
 -- to another file then renamed, so it's never half written
@@ -61,11 +55,8 @@ local function write()
 		end
 		lines[#lines + 1] = table.concat(fields, "\t") .. "\n"
 	end
-	local file = state.writer("displays.new")
-	if file ~= nil then
-		file:write(table.concat(lines))
-		file:close()
-		os.rename(STATE .. ".new", STATE)
+	if state.write("displays.new", table.concat(lines)) then
+		os.rename(state.DIR .. "displays.new", state.DIR .. "displays")
 	end
 end
 
@@ -234,13 +225,7 @@ local function default_main()
 end
 
 local function main()
-	local file = io.open(state.DIR .. "main", "r")
-	if file == nil then
-		return default_main()
-	end
-	local output = file:read("*l")
-	file:close()
-	return output or default_main()
+	return state.line("main") or default_main()
 end
 
 -- the one X11 is told: the main one, or while it's off the first that's on, left to right
@@ -434,11 +419,7 @@ function M.main(output)
 	if output == default_main() then
 		os.remove(state.DIR .. "main")
 	else
-		local file = state.writer("main")
-		if file ~= nil then
-			file:write(output .. "\n")
-			file:close()
-		end
+		state.write("main", output .. "\n")
 	end
 	set_main()
 	tell("done")

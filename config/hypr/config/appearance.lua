@@ -13,7 +13,6 @@ hl.config({
 
 		shadow = {
 			-- soft and diffuse so no dark ring hugs the border (keeps it the same colour as the bar underline)
-			enabled = true,
 			range = 16,
 			render_power = 2,
 			color = "rgba(00000038)",
@@ -21,7 +20,6 @@ hl.config({
 		},
 
 		blur = {
-			enabled = true,
 			size = 6,
 			passes = 3,
 		},

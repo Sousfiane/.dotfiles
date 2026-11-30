@@ -8,7 +8,16 @@
 --   theme.rgba("base", 0.8)         "rgba(191724cc)"
 --   theme.radius.medium, theme.font.mono, theme.opacity.terminal
 
-local theme = dofile(os.getenv("HOME") .. "/.local/state/theme/current.lua")
+local made, theme = pcall(dofile, os.getenv("HOME") .. "/.local/state/theme/current.lua")
+if not made then
+	-- not merged yet (a new machine), or unreadable: what the config asks for, in Rosé Pine Moon; no title bars (plugins.lua)
+	theme = {
+		colors = { base = "#232136", muted = "#6e6a86", subtle = "#908caa", text = "#e0def4" },
+		radius = { small = 3, medium = 6, large = 6 },
+		opacity = { panel = 0.95, control = 0.75, terminal = 0.8 },
+		font = { mono = "monospace" },
+	}
+end
 
 -- a palette colour's hex digits, without the "#"
 local function hex(name)

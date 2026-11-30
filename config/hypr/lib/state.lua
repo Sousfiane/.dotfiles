@@ -3,14 +3,35 @@ local M = {}
 
 M.DIR = os.getenv("HOME") .. "/.local/state/hypr/"
 
--- the file `name` to write, its folder made when it's missing; nil when it can't be
-function M.writer(name)
+-- what the file `name` holds, nil when it isn't there
+function M.read(name)
+	local file = io.open(M.DIR .. name, "r")
+	if file == nil then
+		return nil
+	end
+	local text = file:read("a")
+	file:close()
+	return text
+end
+
+-- its first line, nil when it has none
+function M.line(name)
+	return (M.read(name) or ""):match("^[^\n]+")
+end
+
+-- writes the file `name`, its folder made when it's missing; false when it can't be
+function M.write(name, text)
 	local file = io.open(M.DIR .. name, "w")
 	if file == nil then
 		os.execute("mkdir -p '" .. M.DIR .. "'")
 		file = io.open(M.DIR .. name, "w")
 	end
-	return file
+	if file == nil then
+		return false
+	end
+	file:write(text)
+	file:close()
+	return true
 end
 
 return M

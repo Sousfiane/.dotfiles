@@ -8,9 +8,7 @@ local SPECIAL = "term"
 local WIDTH, HEIGHT = 0.7, 0.5 -- of the screen
 
 local function window()
-	for _, w in ipairs(hl.get_windows({ class = M.class, mapped = true })) do
-		return w
-	end
+	return hl.get_windows({ class = M.class, mapped = true })[1]
 end
 
 -- top middle of the monitor in front, under the bar
@@ -36,7 +34,7 @@ function M.toggle()
 	local w = window()
 	if w == nil then
 		-- the rule (config/rules.lua) puts it there
-		hl.dispatch(hl.dsp.exec_cmd("uwsm-app -- xdg-terminal-exec --app-id=" .. M.class))
+		hl.exec_cmd("uwsm-app -- xdg-terminal-exec --app-id=" .. M.class)
 		return
 	end
 	hl.dispatch(hl.dsp.workspace.toggle_special(SPECIAL))

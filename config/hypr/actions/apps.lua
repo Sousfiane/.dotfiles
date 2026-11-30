@@ -65,7 +65,7 @@ function M.focus_or_open(type, fallback)
 			end
 		end
 		if #windows == 0 then
-			hl.dispatch(hl.dsp.exec_cmd("uwsm-app -- '" .. desktop:gsub("'", "") .. "'"))
+			hl.exec_cmd("uwsm-app -- '" .. desktop:gsub("'", "") .. "'")
 			return
 		end
 		table.sort(windows, function(a, b)

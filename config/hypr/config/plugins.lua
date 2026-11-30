@@ -18,7 +18,7 @@ local bar = theme.titleBar
 if hl.plugin.hyprbars ~= nil and bar ~= nil then
 	-- what a button does, to the window it was clicked on: the bar focuses it first
 	local function run(action)
-		return ("hyprctl eval 'require(\"actions.titlebar\").run(\"%s\")'"):format(action)
+		return ('hyprctl eval \'require("actions.titlebar").run("%s")\''):format(action)
 	end
 
 	hl.config({

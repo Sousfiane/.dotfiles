@@ -1,8 +1,11 @@
 local theme = require("lib.theme")
 local floating = require("actions.floating")
 
+-- hyprbars' own fields are errors without it: the plugins come after the first load, which they have done again
+local bars = hl.plugin.hyprbars ~= nil
+
 hl.window_rule({
-	-- Ignore maximize requests from all apps. You'll probably like this.
+	-- apps asking to be maximized
 	name = "suppress-maximize-events",
 	match = { class = ".*" },
 
@@ -25,17 +28,9 @@ hl.window_rule({
 })
 
 hl.window_rule({
-	name = "tag-floating-windows",
+	name = "floating-windows",
 	match = {
 		class = "^(org.localsend.localsend_app|FloatingTerm|nm-connection-editor|org.gnome.NautilusPreviewer|hyprland-share-picker)$",
-	},
-	tag = "+floating-window",
-})
-
-hl.window_rule({
-	name = "apply-floating-layout",
-	match = {
-		tag = "floating-window",
 	},
 	float = true,
 	center = true,
@@ -48,7 +43,7 @@ hl.window_rule({
 	match = { class = "^" .. require("actions.dropterm").class .. "$" },
 	float = true,
 	workspace = "special:term",
-	["hyprbars:no_bar"] = true,
+	["hyprbars:no_bar"] = bars or nil,
 })
 
 -- Apps open where you are, next to the focused window in the strip, as macOS opens them on the current
@@ -96,9 +91,11 @@ hl.layer_rule({
 	no_anim = true,
 })
 
-hl.window_rule({
-	-- hyprbars has no inactive title color: titles are subtle (plugins.lua), the focused one gets Theme.text
-	name = "titlebar-focused-text",
-	match = { focus = true },
-	["hyprbars:title_color"] = theme.rgb("text"),
-})
+if bars then
+	hl.window_rule({
+		-- hyprbars has no inactive title color: titles are subtle (plugins.lua), the focused one gets Theme.text
+		name = "titlebar-focused-text",
+		match = { focus = true },
+		["hyprbars:title_color"] = theme.rgb("text"),
+	})
+end

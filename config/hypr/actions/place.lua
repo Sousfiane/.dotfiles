@@ -1,22 +1,10 @@
--- Puts a window at an exact place of a strip, for Quickshell's overview (services/desktop/Overview.qml): in a column of its own
--- beside another window's, or in that window's column, over or under it. The scrolling layout only does this to the
--- focused window, so the focus goes there and back, with the cursor left where it is. Quickshell gives up the keyboard
--- meanwhile: Hyprland refuses to focus windows while a layer has it.
+-- Puts a window at an exact place of a strip, for Quickshell's overview (services/desktop/Overview.qml): in a column of
+-- its own beside another window's, or in that window's column, over or under it. The scrolling layout only does this
+-- to the focused window, so the focus goes there and back, with the cursor left where it is. Quickshell gives up the
+-- keyboard meanwhile: Hyprland refuses to focus windows while a layer has it.
 local M = {}
 
--- the tiled windows sharing a window's left edge, top to bottom: its column (Hyprland doesn't report columns)
-local function column(w)
-	local list = {}
-	for _, o in ipairs(hl.get_windows({ workspace = w.workspace, floating = false, mapped = true })) do
-		if o.at.x == w.at.x then
-			list[#list + 1] = o
-		end
-	end
-	table.sort(list, function(a, b)
-		return a.at.y < b.at.y
-	end)
-	return list
-end
+local column = require("lib.column")
 
 local function index(list, w)
 	for i, o in ipairs(list) do

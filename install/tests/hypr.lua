@@ -315,10 +315,10 @@ hl = {
 	dispatch = function(action)
 		done = action
 	end,
+	exec_cmd = function(cmd)
+		done = cmd
+	end,
 	dsp = {
-		exec_cmd = function(cmd)
-			return cmd
-		end,
 		focus = function(f)
 			return f.window.title
 		end,

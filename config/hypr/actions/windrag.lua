@@ -22,7 +22,11 @@ local last = nil -- what drop() acts on: the watch of the drag that just ended
 local sent = nil -- the cursor last told
 
 local function tell(what, pos)
-	hl.dispatch(hl.dsp.event(pos and ("windrag,%s,%d,%d"):format(what, math.floor(pos.x), math.floor(pos.y)) or "windrag," .. what))
+	hl.dispatch(
+		hl.dsp.event(
+			pos and ("windrag,%s,%d,%d"):format(what, math.floor(pos.x), math.floor(pos.y)) or "windrag," .. what
+		)
+	)
 end
 
 local timer

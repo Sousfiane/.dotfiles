@@ -11,24 +11,8 @@ local state = require("lib.state")
 local TV = "desc:Technical Concepts Ltd Beyond TV 0x00010000"
 M.output = TV
 
-local STATE = state.DIR .. "tv"
-
 function M.on()
-	local file = io.open(STATE, "r")
-	if file == nil then
-		return false
-	end
-	local value = file:read("*l")
-	file:close()
-	return value == "on"
-end
-
-local function save(on)
-	local file = state.writer("tv")
-	if file ~= nil then
-		file:write(on and "on\n" or "off\n")
-		file:close()
-	end
+	return state.line("tv") == "on"
 end
 
 -- the sound follows it: to the TV once its audio is up, back to what it was when it goes off (tv-audio,
@@ -37,10 +21,10 @@ local TV_AUDIO = os.getenv("HOME") .. "/.local/bin/tv-audio"
 
 function M.toggle()
 	local on = not M.on()
-	save(on)
+	state.write("tv", on and "on\n" or "off\n")
 	displays.apply()
-	hl.dispatch(hl.dsp.exec_cmd(on and "notify-send -a Display 'TV on'" or "notify-send -a Display 'TV off'"))
-	hl.dispatch(hl.dsp.exec_cmd(on and (TV_AUDIO .. " on '" .. TV:sub(6) .. "'") or (TV_AUDIO .. " off")))
+	hl.exec_cmd("notify-send -a Display 'TV " .. (on and "on" or "off") .. "'")
+	hl.exec_cmd(TV_AUDIO .. (on and " on '" .. TV:sub(6) .. "'" or " off"))
 end
 
 return M

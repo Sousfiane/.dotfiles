@@ -21,15 +21,11 @@ local KEYS = {
 
 local function read()
 	local saved = {}
-	local file = io.open(state.DIR .. "input", "r")
-	if file ~= nil then
-		for line in file:lines() do
-			local key, value = line:match("^([%l_]+)=(.+)$")
-			if key ~= nil and KEYS[key] ~= nil then
-				saved[key] = KEYS[key](value)
-			end
+	for line in (state.read("input") or ""):gmatch("[^\n]+") do
+		local key, value = line:match("^([%l_]+)=(.+)$")
+		if key ~= nil and KEYS[key] ~= nil then
+			saved[key] = KEYS[key](value)
 		end
-		file:close()
 	end
 	return saved
 end
@@ -58,13 +54,11 @@ function M.set(key, value)
 	if value == "default" or value == defaults[key] then
 		saved[key] = nil
 	end
-	local file = state.writer("input")
-	if file ~= nil then
-		for k, v in pairs(saved) do
-			file:write(k, "=", tostring(v), "\n")
-		end
-		file:close()
+	local lines = {}
+	for k, v in pairs(saved) do
+		lines[#lines + 1] = k .. "=" .. tostring(v) .. "\n"
 	end
+	state.write("input", table.concat(lines))
 	-- one back to its default needs Hyprland's own, which a reload gives
 	if value == "default" and defaults[key] == nil then
 		hl.exec_cmd("hyprctl reload")

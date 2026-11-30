@@ -9,7 +9,7 @@ Singleton {
     // the terminal xdg-terminal-exec opens (pinned in config/xdg-terminals.list), used here only for the
     // icon of its floating windows in the dock and the workspace cards
     property string terminal: "kitty"
-    // app id that Hyprland's "tag-floating-windows" rule floats
+    // app id that Hyprland's "floating-windows" rule floats
     property string floatingClass: "FloatingTerm"
     // the drop-down terminal's (hypr/actions/dropterm.lua)
     property string dropClass: "DropTerm"

@@ -29,7 +29,12 @@ local user = os.getenv("QS_GREETER_USER") or home:match("[^/]+$")
 -- in, or the greeter again. If it won't come up, CTRL + ALT + F2 gives a text console.
 hl.on("hyprland.start", function()
 	hl.exec_cmd(
-		"QS_GREETER_HOME='" .. home .. "' QS_GREETER_USER='" .. user .. "' qs -p '" .. home
+		"QS_GREETER_HOME='"
+			.. home
+			.. "' QS_GREETER_USER='"
+			.. user
+			.. "' qs -p '"
+			.. home
 			.. "/.config/quickshell/greeter.qml'; hyprctl dispatch 'hl.dsp.exit()'"
 	)
 end)
