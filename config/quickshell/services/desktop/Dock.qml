@@ -160,7 +160,7 @@ Singleton {
             return;
         }
         const cur = wins.indexOf(Hyprland.activeToplevel);
-        Windows.focus(wins[(cur + 1) % wins.length]);
+        Windows.focusStill(wins[(cur + 1) % wins.length]);
     }
 
     function launch(item) {

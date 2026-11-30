@@ -82,7 +82,7 @@ Rectangle {
                                 return;
                             }
                             root.dock.previewItem = null;
-                            Windows.focus(tile.modelData);
+                            Windows.focusStill(tile.modelData);
                         }
                     }
 

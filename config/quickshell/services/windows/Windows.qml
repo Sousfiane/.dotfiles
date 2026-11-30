@@ -39,6 +39,11 @@ Singleton {
         Hypr.focusWindow(address(w));
     }
 
+    // the same with the cursor left where it is: for a click in the dock
+    function focusStill(w) {
+        Hypr.call("focus", `still("${address(w)}")`);
+    }
+
     function close(w) {
         Hypr.closeWindow(address(w));
     }

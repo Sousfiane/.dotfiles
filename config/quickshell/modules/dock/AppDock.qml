@@ -9,8 +9,8 @@ import qs.services.windows
 import qs.components.ui
 
 // A macOS-style dock at the bottom of every monitor: pinned apps, then the other running ones.
-// Auto-hide (the default): hidden while windows are open, touching the bottom edge brings it up,
-// stays up on an empty workspace. Always (Dock.alwaysShow, set in the theme panel): stays up and
+// Auto-hide (the default): hidden while windows are open, touching the bottom edge, anywhere along
+// it, brings it up; stays up on an empty workspace. Always (Dock.alwaysShow, set in the theme panel): stays up and
 // windows keep clear of it. Over a fullscreen window it only comes up from the edge, after a slightly longer push.
 //   left click   start the app, or focus its window (again: the next one)
 //   hover        its windows' previews, when it has several
@@ -148,7 +148,7 @@ Variants {
 
         Timer {
             id: showTimer
-            interval: win.fullscreen ? 250 : 100  // brushing the edge on the way to something else doesn't count
+            interval: win.fullscreen ? 400 : 100  // brushing the edge on the way to something else doesn't count
             onTriggered: win.revealed = true
         }
         Timer {
@@ -173,10 +173,13 @@ Variants {
             }
         }
 
-        // only the plate (and the menu) takes input; hidden, a 2 px strip under where it sits
+        // only the plate (and the menu) takes input, and the screen's bottom edge (below)
         mask: Region {
             item: hit
 
+            Region {
+                item: edge
+            }
             Region {
                 x: menu.x
                 y: menu.y
@@ -195,7 +198,16 @@ Variants {
             id: hit
             x: plate.x
             width: plate.width
-            height: win.shown ? win.iconSize * win.maxScale + win.pad * 2 + win.dotRow + win.margin : 2
+            height: win.shown ? win.iconSize * win.maxScale + win.pad * 2 + win.dotRow + win.margin : 0
+            y: win.height - height
+        }
+
+        // the whole bottom edge brings the dock up, as on macOS, and keeps it while the pointer goes along it to the
+        // dock. Not on a dock that's up by itself, nor while a window is dragged (see the bar's mask).
+        Item {
+            id: edge
+            width: win.width
+            height: win.items.length > 0 && (!win.shown || win.revealed) && !Ws.winDragging ? 2 : 0
             y: win.height - height
         }
 

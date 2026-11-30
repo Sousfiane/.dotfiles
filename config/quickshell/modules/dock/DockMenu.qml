@@ -64,7 +64,7 @@ Rectangle {
                 text: modelData.title || modelData.lastIpcObject?.title || "Window"
                 active: modelData === Hyprland.activeToplevel
                 onClicked: {
-                    Windows.focus(modelData);
+                    Windows.focusStill(modelData);
                     dock.menuItem = null;
                 }
             }
