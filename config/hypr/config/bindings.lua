@@ -36,8 +36,8 @@ local menus = {
 	{ key = "S", target = "screenshot", description = "Menu: Screenshot" },
 	{ key = "O", target = "displays", description = "Menu: Displays" },
 	{ key = "Escape", target = "power", description = "Menu: Power" },
-	-- SUPER + / : on the French layout / is SHIFT + :, so SHIFT is part of the bind
-	{ key = "SHIFT + slash", target = "keybinds", description = "Menu: Keybinds" },
+	-- SUPER + / : on the French layout / is SHIFT + :, and a key is matched by what it types without SHIFT
+	{ key = "SHIFT + colon", target = "keybinds", description = "Menu: Keybinds" },
 	{ key = "ALT + Space", target = "hub", description = "Menu: Hub" },
 }
 
