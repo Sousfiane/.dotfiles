@@ -69,11 +69,10 @@ hl.window_rule({
 	workspace = "4",
 })
 
--- silent: music put on doesn't take you there
 hl.window_rule({
 	name = "media-on-ws5",
 	match = { class = "(?i)^(spotify|vlc)$" },
-	workspace = "5 silent",
+	workspace = "5",
 })
 
 -- OBS, GIMP, REAPER, Vegas (Wine's class is its .exe)
