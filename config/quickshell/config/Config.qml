@@ -11,8 +11,6 @@ Singleton {
     property string terminal: "kitty"
     // app id that Hyprland's "floating-windows" rule floats
     property string floatingClass: "FloatingTerm"
-    // the drop-down terminal's (hypr/actions/dropterm.lua)
-    property string dropClass: "DropTerm"
 
     // command line that runs `cmd` in a floating terminal window: the same as SUPER + SHIFT + Return
     function floatingTerm(cmd) {

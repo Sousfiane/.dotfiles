@@ -1,9 +1,6 @@
 local theme = require("lib.theme")
 local floating = require("actions.floating")
 
--- hyprbars' own fields are errors without it: the plugins come after the first load, which they have done again
-local bars = hl.plugin.hyprbars ~= nil
-
 hl.window_rule({
 	-- apps asking to be maximized
 	name = "suppress-maximize-events",
@@ -35,15 +32,6 @@ hl.window_rule({
 	float = true,
 	center = true,
 	size = { floating.size.x, floating.size.y }, -- the same as SUPER + SHIFT + F
-})
-
-hl.window_rule({
-	-- the drop-down terminal (actions/dropterm.lua, which sizes it): on its own special workspace, without a title bar
-	name = "drop-down-terminal",
-	match = { class = "^" .. require("actions.dropterm").class .. "$" },
-	float = true,
-	workspace = "special:term",
-	["hyprbars:no_bar"] = bars or nil,
 })
 
 -- Apps open where you are, next to the focused window in the strip, as macOS opens them on the current
@@ -91,7 +79,8 @@ hl.layer_rule({
 	no_anim = true,
 })
 
-if bars then
+-- hyprbars' own field is an error without it: the plugins come after the first load, which they have done again
+if hl.plugin.hyprbars ~= nil then
 	hl.window_rule({
 		-- hyprbars has no inactive title color: titles are subtle (plugins.lua), the focused one gets Theme.text
 		name = "titlebar-focused-text",

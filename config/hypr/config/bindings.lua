@@ -36,10 +36,8 @@ local menus = {
 	{ key = "S", target = "screenshot", description = "Menu: Screenshot" },
 	{ key = "O", target = "displays", description = "Menu: Displays" },
 	{ key = "Escape", target = "power", description = "Menu: Power" },
-	-- SUPER + / : on the French layout / is SHIFT + :, and a key is matched by what it types without SHIFT
-	{ key = "SHIFT + colon", target = "keybinds", description = "Menu: Keybinds" },
-	-- where / is a key of its own (QWERTY)
-	{ key = "slash", target = "keybinds", description = "Menu: Keybinds" },
+	-- the key left of the right SHIFT, by keycode: / on QWERTY, ! on AZERTY
+	{ key = "code:61", target = "keybinds", description = "Menu: Keybinds" },
 	{ key = "ALT + Space", target = "hub", description = "Menu: Hub" },
 }
 
@@ -94,9 +92,6 @@ hl.bind(
 	hl.dsp.exec_cmd("uwsm-app -- xdg-terminal-exec --app-id=FloatingTerm"),
 	{ description = "Open floating terminal" }
 )
-
--- ² (the key above Tab, by keycode)
-hl.bind("SUPER + code:49", require("actions.dropterm").toggle, { description = "Drop-down terminal" })
 
 hl.bind(
 	"SUPER + E",

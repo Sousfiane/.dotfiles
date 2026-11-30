@@ -12,11 +12,10 @@ Singleton {
         return w.wayland?.appId || w.lastIpcObject?.class || "";
     }
 
-    // the class a window is shown as: floating terminals and the drop-down one carry a custom class for Hyprland's
-    // rules, they are the terminal
+    // the class a window is shown as: floating terminals carry a custom class for Hyprland's rules, they are the terminal
     function appClass(w) {
         const c = windowClass(w);
-        return c === Config.floatingClass || c === Config.dropClass ? Config.terminal : c;
+        return c === Config.floatingClass ? Config.terminal : c;
     }
 
     // the "0x..." address Hyprland's selectors take
