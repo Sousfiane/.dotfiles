@@ -22,7 +22,7 @@ OPTIONAL=(calendar spicetify plugins greeter zen)
 # shell, and the optional ones ask when they get there
 SUDO_STEPS=(pacman yay packages services)
 
-LOG="$HOME/.cache/dotfiles-install.log"
+LOG="${XDG_STATE_HOME:-$HOME/.local/state}/dotfiles/install.log"
 
 usage() {
     echo "usage: install/install.sh [step...] | check"

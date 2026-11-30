@@ -94,7 +94,8 @@ zmodload zsh/complist
 bindkey -M menuselect '^[[Z' reverse-menu-complete              # Shift+tab in the completion menu: previous entry
 
 autoload -Uz compinit
-compinit
+[[ -d ${XDG_CACHE_HOME:-$HOME/.cache}/zsh ]] || mkdir -p "${XDG_CACHE_HOME:-$HOME/.cache}/zsh"      # compinit doesn't make it
+compinit -d "${XDG_CACHE_HOME:-$HOME/.cache}/zsh/zcompdump"
 
 # less: the prompt and the search matches
 export LESS_TERMCAP_se=$'\E[0m'

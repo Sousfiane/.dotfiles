@@ -12,7 +12,7 @@ Singleton {
 
     JsonFile {
         id: usageFile
-        path: Quickshell.cachePath("launcher-usage.json")
+        path: Quickshell.statePath("launcher-usage.json")
     }
 
     Component.onCompleted: usage = usageFile.load({})

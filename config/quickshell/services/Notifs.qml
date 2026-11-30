@@ -125,7 +125,7 @@ Singleton {
     // ---------- saved images ----------
 
     // raw images copied to files (see Notif.setImage), named by time and id so they never clash
-    readonly property string imageDir: Quickshell.cachePath("notif-images")
+    readonly property string imageDir: Quickshell.statePath("notif-images")
 
     function dropImage(path: string) {
         if (path.startsWith(imageDir + "/"))

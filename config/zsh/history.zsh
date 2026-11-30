@@ -1,5 +1,7 @@
 ## History file configuration
-HISTFILE=$HOME/.zhistory
+HISTFILE=${XDG_STATE_HOME:-$HOME/.local/state}/zsh/history
+[[ -d ${HISTFILE:h} ]] || mkdir -p -m 700 "${HISTFILE:h}"      # zsh doesn't make it
+[[ -e $HISTFILE || ! -f $HOME/.zhistory ]] || mv "$HOME/.zhistory" "$HISTFILE"     # where it was before
 HISTSIZE=10000
 SAVEHIST=10000
 WORDCHARS=${WORDCHARS//\/[&.;]}                                 # Don't consider certain characters part of the word
