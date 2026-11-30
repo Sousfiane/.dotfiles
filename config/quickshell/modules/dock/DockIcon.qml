@@ -204,32 +204,38 @@ Item {
     }
 
     // ---- name, above the icon ----
-    Rectangle {
-        visible: opacity > 0
-        opacity: area.containsMouse && dock.menuItem === null && dock.previewItem === null && dock.dragKey === "" ? 1 : 0
+    // only there while it shows: it may be a window's title, which can change many times a second
+    Loader {
+        id: name
+        readonly property bool shown: area.containsMouse && dock.menuItem === null && dock.previewItem === null && dock.dragKey === ""
+
         anchors.horizontalCenter: tile.horizontalCenter
         y: tile.y - height - 10
-        width: label.implicitWidth + 16
-        height: label.implicitHeight + 8
-        radius: Theme.radius
-        color: Theme.bg
-        border.width: 1
-        border.color: Theme.line
-
+        active: shown || opacity > 0
+        opacity: shown ? 1 : 0
         Behavior on opacity {
             Anim {
                 duration: Motion.fast
             }
         }
 
-        Txt {
-            id: label
-            anchors.centerIn: parent
-            // a window title can be long
-            width: Math.min(implicitWidth, 320)
-            elide: Text.ElideRight
-            variant: "row"
-            text: Dock.nameFor(cell.modelData)
+        sourceComponent: Rectangle {
+            implicitWidth: label.width + 16
+            implicitHeight: label.implicitHeight + 8
+            radius: Theme.radius
+            color: Theme.bg
+            border.width: 1
+            border.color: Theme.line
+
+            Txt {
+                id: label
+                anchors.centerIn: parent
+                // a window title can be long
+                width: Math.min(implicitWidth, 320)
+                elide: Text.ElideRight
+                variant: "row"
+                text: Dock.nameFor(cell.modelData)
+            }
         }
     }
 }

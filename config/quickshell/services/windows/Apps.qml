@@ -15,6 +15,14 @@ Singleton {
         id: cache
     }
     onAllChanged: cache.clear()
+    onNamedChanged: cache.clear()
+
+    // the entries by name, as titles are compared, the longest first: worked out once, a window can change its title
+    // many times a second
+    readonly property var named: all.filter(a => !a.noDisplay).map(a => ({
+                entry: a,
+                key: Games.normalize(a.name)
+            })).filter(n => n.key !== "").sort((a, b) => b.entry.name.length - a.entry.name.length)
 
     // the entry whose id or StartupWMClass is `name` (any case), else Quickshell's best guess, else null
     function entryFor(name) {
@@ -27,7 +35,7 @@ Singleton {
         return cache.put(key, exact ?? DesktopEntries.heuristicLookup(name) ?? null);
     }
 
-    // the entry whose name starts a window's title: a game from Heroic runs with a shared class
+    // the entry whose name starts a window's title, ending at a word boundary: a game from Heroic runs with a shared class
     // (steam_app_default) that no entry claims, but its title begins with the game's name, the name of
     // the shortcut Heroic writes for it. The longest name wins
     function entryForTitle(title) {
@@ -36,11 +44,9 @@ Singleton {
         const key = "title:" + title;
         if (cache.has(key))
             return cache.get(key);
-        let best = null;
-        for (const a of all)
-            if (!a.noDisplay && Games.titleStartsWith(title, a.name) && (!best || a.name.length > best.name.length))
-                best = a;
-        return cache.put(key, best);
+        const t = Games.normalize(title);
+        const found = named.find(n => t === n.key || t.startsWith(n.key + " "));
+        return cache.put(key, found?.entry ?? null);
     }
 
     // the entry of a Hyprland window: by its class, else by its title

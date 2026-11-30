@@ -68,6 +68,8 @@ Singleton {
         }
     }
 
+    property string focusedAddress: ""
+
     Component.onCompleted: refresh()
 
     Connections {
@@ -78,6 +80,10 @@ Singleton {
             // with misc:on_focus_under_fullscreen, focusing another window drops the fullscreen and
             // refocusing restores it, and neither sends a "fullscreen" event: only the focus change shows it
             case "activewindowv2":
+                // also sent at each title of the focused window
+                if (event.data === root.focusedAddress)
+                    break;
+                root.focusedAddress = event.data;
                 if (root.hadFullscreen[Hyprland.focusedWorkspace?.id])
                     root.refresh();
                 break;

@@ -23,8 +23,24 @@ Singleton {
     // start fresh on every open (the rows of windows since closed or retitled go too)
     onOpenChanged: {
         rowCache = {};
-        if (open)
+        if (open) {
+            forget.stop();
             query = "";
+            live = true;
+        } else {
+            forget.restart();
+        }
+    }
+
+    // closed, once its panel is out of sight
+    property bool live: false
+    Timer {
+        id: forget
+        interval: Panels.closeMs
+        onTriggered: {
+            root.live = false;
+            root.query = "";
+        }
     }
 
     // ---------- what the list shows ----------
@@ -85,8 +101,19 @@ Singleton {
     readonly property string mode: modes[query.charAt(0)] ?? "apps"
     readonly property string arg: query.slice(1).trim()          // what follows a mode's character
 
-    // what the list shows: a mode's rows, or the apps (under the result of plain math)
-    readonly property var results: {
+    // what the list shows. Only there while the launcher is: the search reads the windows' titles, and a binding that
+    // has read one (a bindable property) runs at each of its changes for as long as it exists
+    readonly property var results: search.item?.results ?? []
+    Loader {
+        id: search
+        active: root.live
+        sourceComponent: QtObject {
+            readonly property var results: root.find()
+        }
+    }
+
+    // a mode's rows, or the apps (under the result of plain math)
+    function find() {
         switch (mode) {
         case "calc":
             return calcRows(arg);
@@ -99,7 +126,8 @@ Singleton {
         case "files":
             return fileRows(arg);
         }
-        return Calc.looksLikeMath(query) ? calcRows(query).concat(appResults) : appResults;
+        const apps = findApps();
+        return Calc.looksLikeMath(query) ? calcRows(query).concat(apps) : apps;
     }
 
     // the line of help under the list
@@ -244,9 +272,7 @@ Singleton {
 
     // ---------- apps ----------
 
-    readonly property var appResults: {
-        if (mode !== "apps")
-            return [];
+    function findApps() {
         const q = query.toLowerCase().trim();
 
         // nothing typed: the apps you use, most first, then the rest alphabetically

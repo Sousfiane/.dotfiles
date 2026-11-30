@@ -27,13 +27,6 @@ Singleton {
         return (s ?? "").toLowerCase().split("").map(c => isWordChar(c) ? c : " ").join("").replace(/ +/g, " ").trim();
     }
 
-    // whether a title starts with a name, ending at a word boundary
-    // ("Cyberpunk 2077 (C) 2020 by CD Projekt RED" starts with "Cyberpunk 2077")
-    function titleStartsWith(title, name) {
-        const t = normalize(title), n = normalize(name);
-        return n !== "" && (t === n || t.startsWith(n + " "));
-    }
-
     // the game a window is, or null; cached by class and title
     LookupCache {
         id: cache

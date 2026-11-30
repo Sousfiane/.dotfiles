@@ -78,14 +78,28 @@ Singleton {
         return g ? "game:" + g.name : "class:" + cls;
     }
 
+    // each window's key on its own: it may read the window's title, and changing that (a spinner, a game's FPS) then
+    // only works its own key out again, which mostly stays the same
+    property int keysChanged: 0
+    Instantiator {
+        id: keys
+        model: Hyprland.toplevels
+        delegate: QtObject {
+            required property var modelData
+            readonly property string key: modelData ? root.keyFor(modelData) : ""
+        }
+        onObjectAdded: root.keysChanged++
+        onObjectRemoved: root.keysChanged++
+    }
+
     // app key -> its windows, oldest first
     readonly property var windowsByApp: {
+        keysChanged;
         const out = {};
-        for (const w of Hyprland.toplevels.values) {
-            const k = keyFor(w);
-            if (k === "")
-                continue;
-            (out[k] = out[k] ?? []).push(w);
+        for (let i = 0; i < keys.count; i++) {
+            const o = keys.objectAt(i);
+            if (o?.modelData && o.key !== "")
+                (out[o.key] = out[o.key] ?? []).push(o.modelData);
         }
         return out;
     }

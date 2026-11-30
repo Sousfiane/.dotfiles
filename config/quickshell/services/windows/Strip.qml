@@ -16,7 +16,7 @@ Singleton {
     id: root
 
     // the columns of the workspace `monitor` (a HyprlandMonitor) shows:
-    //   { key, x, w, focused, windows: [{ address, title, y, h, focused }] }
+    //   { key, x, w, focused, windows: [{ address, y, h, focused }] }
     // `key` stays with a column while it moves or resizes (its top window's address)
     function columns(monitor) {
         const ws = monitor?.activeWorkspace?.id;
@@ -31,7 +31,6 @@ Singleton {
             const address = Windows.address(t);
             const win = {
                 address: address,
-                title: o.title ?? "",
                 y: o.at[1],
                 h: o.size[1],
                 focused: address === active
@@ -99,12 +98,20 @@ Singleton {
         onTriggered: Hyprland.refreshToplevels()
     }
 
+    // also sent at each title of the focused window: only a focus change moves the strip
+    property string focusedAddress: ""
+
     Connections {
         target: Hyprland
 
         function onRawEvent(event) {
             switch (event.name) {
             case "activewindowv2":
+                if (event.data === root.focusedAddress)
+                    break;
+                root.focusedAddress = event.data;
+                soon.restart();
+                break;
             case "openwindow":
             case "closewindow":
             case "movewindowv2":
