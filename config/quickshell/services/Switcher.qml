@@ -3,7 +3,7 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Hyprland
 import QtQuick
-import qs.config
+import qs.services.util
 
 // The app switcher, as macOS's Cmd + Tab, with ALT (SUPER + Tab switches workspaces):
 //
@@ -20,7 +20,6 @@ import qs.config
 // This is its state, what it lists and what it does; modules/switcher/SwitcherPanel.qml draws it.
 Singleton {
     id: root
-
 
     property bool open: false
     property string mode: "apps"          // "apps" or "windows"
@@ -50,7 +49,7 @@ Singleton {
                 byClass[cls] = {
                     cls: cls,
                     name: entry?.name ?? cls,
-                    icon: Icons.source(entry?.icon ?? cls.toLowerCase(), "application-x-executable"),
+                    icon: Apps.iconFor(t),
                     windows: []
                 };
                 out.push(byClass[cls]);
@@ -77,8 +76,7 @@ Singleton {
                 index = (index + dir + count) % count;
             return;
         }
-        focusTimer.stop();                // a choice still waiting gives way to this one
-        goingTo = null;
+        afterLayer.cancel();              // a choice still waiting gives way to this one
         Hyprland.refreshToplevels();
         mode = m;
         screenName = Hyprland.focusedMonitor?.name ?? "";
@@ -124,37 +122,15 @@ Singleton {
         const i = index < 0 ? (count > 1 ? 1 : 0) : index;
         const target = mode === "apps" ? apps[i]?.windows[0] : appWindows[i];
         close();
-        if (target) {
-            goingTo = target;
-            focusTimer.restart();
-        }
+        if (target)
+            afterLayer.run(() => Windows.focus(target));
     }
 
-    // The switcher's layer holds the keyboard: until it's gone, Hyprland refuses the focus, and as it goes it
-    // focuses the old window again. So the choice is focused once Hyprland has closed the layer (or after a
-    // moment: a quick tap may never have had one).
-    property var goingTo: null
-
-    function go() {
-        focusTimer.stop();
-        const t = goingTo;
-        goingTo = null;
-        if (t)
-            Windows.focus(t);
-    }
-
-    Connections {
-        target: Hyprland
-        function onRawEvent(event) {
-            if (event.name === "closelayer" && event.data === "qs-switcher" && root.goingTo)
-                root.go();
-        }
-    }
-
-    Timer {
-        id: focusTimer
-        interval: 150
-        onTriggered: root.go()
+    // the choice is focused once the layer is closed
+    AfterLayer {
+        id: afterLayer
+        layer: "qs-switcher"
+        limit: 150
     }
 
     function close() {

@@ -21,6 +21,7 @@ import qs.modules.hub.system
 //   fill                     as tall as the window (a list or a grid that scrolls), not its content
 //   ownFocus                 it has a search box, which takes the keyboard itself
 //   badge                    a count on its row, 0 = none
+//   panelWidth               it's also a panel on the right edge (PagePanels), this wide
 Singleton {
     readonly property var groups: [
         [
@@ -30,7 +31,8 @@ Singleton {
                 icon: Icons.web,
                 tint: Theme.pine,
                 words: "wifi wi-fi ethernet internet connection",
-                view: network
+                view: network,
+                panelWidth: 440
             },
             {
                 id: "bluetooth",
@@ -38,7 +40,8 @@ Singleton {
                 icon: Icons.bluetooth,
                 tint: Theme.pine,
                 words: "devices headphones pair",
-                view: bluetooth
+                view: bluetooth,
+                panelWidth: 460
             }
         ],
         [
@@ -48,7 +51,8 @@ Singleton {
                 icon: Icons.shotMonitor,
                 tint: Theme.foam,
                 words: "screens monitors resolution refresh rate hz scale rotation vrr tv",
-                view: displays
+                view: displays,
+                panelWidth: 560
             },
             {
                 id: "mixer",
@@ -56,7 +60,8 @@ Singleton {
                 icon: Icons.volumeHigh,
                 tint: Theme.love,
                 words: "audio volume mixer output input microphone",
-                view: mixer
+                view: mixer,
+                panelWidth: 560
             },
             {
                 id: "notifications",
@@ -117,6 +122,7 @@ Singleton {
                 tint: Theme.gold,
                 words: "upgrade packages pacman yay software",
                 view: updates,
+                panelWidth: 460,
                 badge: Updates.count
             },
             picker("install", {
@@ -138,6 +144,7 @@ Singleton {
                 tint: Theme.rose,
                 words: "git commit push config",
                 view: dotfiles,
+                panelWidth: 560,
                 badge: Dotfiles.count
             }
         ],
@@ -165,6 +172,9 @@ Singleton {
     ]
 
     readonly property var all: [].concat(...groups)
+
+    // those with a panel of their own, by id: the pages themselves are made again when a badge changes
+    readonly property var panels: all.filter(p => p.panelWidth > 0).map(p => p.id)
 
     function find(id) {
         return all.find(p => p.id === id) ?? null;

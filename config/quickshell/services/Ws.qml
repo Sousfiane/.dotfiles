@@ -9,6 +9,15 @@ import qs.config
 Singleton {
     id: root
 
+    // the first number nobody has: the workspace a plus makes (the bar's, the overview's)
+    readonly property int newId: {
+        const used = Hyprland.workspaces.values.map(w => w.id);
+        let id = 1;
+        while (used.includes(id))
+            id++;
+        return id;
+    }
+
     property string screenName: ""      // monitor whose panel is shown
     property int wsId: -1               // workspace being shown
 

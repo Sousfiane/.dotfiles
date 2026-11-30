@@ -153,7 +153,7 @@ Singleton {
         if (!item.entry)
             return;
         LauncherHistory.record(item.entry.id);
-        Launcher.run(item.entry, null);
+        Apps.run(item.entry, null);
     }
 
     function closeAll(item) {

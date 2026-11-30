@@ -3,16 +3,11 @@ import qs.modules.background
 import qs.modules.bar
 import qs.modules.osd
 import qs.modules.notifications
-import qs.modules.mixer
-import qs.modules.displays
-import qs.modules.bluetooth
 import qs.modules.power
-import qs.modules.updates
-import qs.modules.dotfiles
 import qs.modules.workspaces
 import qs.modules.hub
+import qs.modules.hub.settings
 import qs.modules.pickers
-import qs.modules.network
 import qs.modules.share
 import qs.modules.lock
 import qs.modules.tray
@@ -36,16 +31,11 @@ ShellRoot {
     Osd {}
     NotifPopups {}
     NotifPanel {}
-    MixerPanel {}
-    DisplaysPanel {}
-    BtPanel {}
     PowerPanel {}
-    UpdatesPanel {}
-    DotfilesPanel {}
     WsPanel {}
     WsDragChip {}
     HubPanel {}
-    NetPanel {}
+    PagePanels {}
     SharePanel {}
     PolkitPanel {}
     LockScreen {}

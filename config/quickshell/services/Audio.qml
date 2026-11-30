@@ -3,6 +3,7 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Services.Pipewire
 import QtQuick
+import qs.config
 
 // The default output and input (PipeWire): their volume and mute, for the bar, the OSD and the volume keys.
 Singleton {
@@ -11,6 +12,11 @@ Singleton {
     readonly property PwNode sink: Pipewire.defaultAudioSink
     readonly property real volume: sink?.audio?.volume ?? 0
     readonly property bool muted: sink?.audio?.muted ?? false
+
+    readonly property string icon: {
+        const pct = Math.round(volume * 100);
+        return muted ? Icons.volumeOff : pct === 0 ? Icons.volumeZero : pct < 34 ? Icons.volumeLow : pct < 67 ? Icons.volumeMedium : Icons.volumeHigh;
+    }
 
     readonly property PwNode source: Pipewire.defaultAudioSource
     readonly property real micVolume: source?.audio?.volume ?? 0

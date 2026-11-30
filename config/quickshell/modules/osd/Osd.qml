@@ -89,14 +89,7 @@ Scope {
     readonly property real value: kind === "mic" ? Audio.micVolume : Audio.volume
     readonly property bool off: kind === "mic" ? Audio.micMuted : kind === "caps" ? !capsOn : Audio.muted
 
-    readonly property string icon: {
-        if (kind === "mic")
-            return off ? Icons.micOff : Icons.mic;
-        if (kind === "caps")
-            return Icons.capsLock;
-        const pct = Math.round(value * 100);
-        return off ? Icons.volumeOff : pct === 0 ? Icons.volumeZero : pct < 34 ? Icons.volumeLow : pct < 67 ? Icons.volumeMedium : Icons.volumeHigh;
-    }
+    readonly property string icon: kind === "caps" ? Icons.capsLock : kind === "mic" ? (off ? Icons.micOff : Icons.mic) : Audio.icon
 
     readonly property string text: {
         if (kind === "caps")

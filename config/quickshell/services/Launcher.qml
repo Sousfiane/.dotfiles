@@ -310,24 +310,12 @@ Singleton {
 
     // ---------- launching ----------
 
-    // starts a desktop entry (also used by the notification center and the tray), or one of its actions. Through
-    // uwsm-app, as everything here that may start an app: in the shell's own unit, it would close when that restarts
-    function run(entry, action) {
-        const command = action ? action.command : entry.command;
-        const cmd = entry.runInTerminal ? Config.floatingTerm(command) : command;
-
-        Quickshell.execDetached({
-            command: ["uwsm-app", "--", ...cmd],
-            workingDirectory: entry.workingDirectory
-        });
-    }
-
     // picked from the launcher: an app counts towards the ranking (an action counts for its app), a mode's
     // row does its thing; then it closes. A row that only explains does nothing and leaves it open
     function launch(row) {
         if (row?.entry) {
             LauncherHistory.record(row.entry.id);
-            run(row.entry, row.action);
+            Apps.run(row.entry, row.action);
         } else if (row?.run) {
             row.run();
         } else if (row) {

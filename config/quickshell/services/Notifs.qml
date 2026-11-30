@@ -95,28 +95,19 @@ Singleton {
         return !!action;
     }
 
-    function desktopEntryFor(n) {
-        return Apps.entryFor(n.desktopEntry.replace(/\.desktop$/, "")) ?? Apps.entryFor(n.appName);
-    }
-
-    // every name the app's windows could go by, lowercased
-    function namesFor(n, desktop) {
-        const names = [n.desktopEntry.replace(/\.desktop$/, ""), n.appName, desktop?.id ?? "", desktop?.startupClass ?? ""];
-        return names.map(s => s.toLowerCase()).filter(s => s !== "");
-    }
-
     // a click on a toast or a history entry
     function activate(n: Notif) {
         const invoked = invokeDefault(n.notification);
-        const desktop = desktopEntryFor(n);
-        const win = Windows.windowFor(namesFor(n, desktop));
+        const id = n.desktopEntry.replace(/\.desktop$/, "");
+        const desktop = Apps.entryFor(id) ?? Apps.entryFor(n.appName);
+        const win = Windows.windowFor([id, n.appName], desktop);
 
         Panels.hide("notifs");
 
         if (win)
-            Windows.focus(win);              // also when the action ran: Wayland apps can't always raise themselves
+            Windows.focus(win);          // also when the action ran: Wayland apps can't always raise themselves
         else if (!invoked && desktop)
-            Launcher.run(desktop);         // not running: start it
+            Apps.run(desktop, null);     // not running: start it
 
         remove(n);
     }

@@ -35,15 +35,6 @@ Item {
     // a window is dragged near this bar: the dots are targets for it
     readonly property bool taking: screen !== null && Ws.winNear === screen.name
 
-    // the workspace the plus makes: the first number nobody has
-    readonly property int newId: {
-        const used = Hyprland.workspaces.values.map(w => w.id);
-        let id = 1;
-        while (used.includes(id))
-            id++;
-        return id;
-    }
-
     // the workspace whose target the dragged window is over, -1 when none. The first target reaches the
     // screen's corner, the plus a little past its end.
     readonly property int target: {
@@ -55,7 +46,7 @@ Item {
             if (cell && x < cell.x + cell.width)
                 return cell.modelData.id;
         }
-        return x < add.x + add.width + 12 ? newId : -1;
+        return x < add.x + add.width + 12 ? Ws.newId : -1;
     }
     onTargetChanged: if (screen !== null)
         Ws.setWinTarget(screen.name, target)
@@ -222,7 +213,7 @@ Item {
             readonly property int thickness: 2
 
             // a dragged window would land on a new workspace
-            readonly property bool aimed: root.target === root.newId
+            readonly property bool aimed: root.target === Ws.newId
 
             implicitWidth: (root.taking ? root.targetWidth : root.dotSize + 2) + root.cellPadding * 2
             implicitHeight: Theme.barHeight

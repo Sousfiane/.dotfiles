@@ -54,7 +54,7 @@ Singleton {
         else if (!item.onlyMenu && !menuOnly.includes(item.id))
             item.activate();
         else if (entry(item))
-            Launcher.run(entry(item), null);
+            Apps.run(entry(item), null);
         else
             openMenu(item);
     }
@@ -71,9 +71,7 @@ Singleton {
 
     // the app's open window, or null
     function windowFor(item) {
-        const e = entry(item);
-        const names = [baseId(item), item.title ?? "", e?.id ?? "", e?.startupClass ?? ""];
-        return Windows.windowFor(names.map(s => s.toLowerCase()).filter(s => s !== ""));
+        return Windows.windowFor([baseId(item), item.title], entry(item));
     }
 
     function focusWindow(w) {

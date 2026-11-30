@@ -84,7 +84,7 @@ Item {
         }
         opacity: root.progress
         implicitSize: Math.max(18, Math.min(36, root.height * 0.22))
-        source: Icons.source(Apps.entryForWindow(root.toplevel)?.icon ?? Windows.appClass(root.toplevel).toLowerCase(), "application-x-executable")
+        source: Apps.iconFor(root.toplevel)
     }
 
     MotionArea {

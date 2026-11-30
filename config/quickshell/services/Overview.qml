@@ -3,6 +3,7 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Hyprland
 import QtQuick
+import qs.services.util
 
 // The overview, as macOS's Mission Control but of strips: on every monitor, its workspaces as rows, each with its
 // whole strip, the columns out of view too, and a frame round what's on screen.
@@ -58,23 +59,13 @@ Singleton {
     onFoundChanged: if (open && !found.some(t => Windows.address(t) === selected))
         selected = found.length > 0 ? Windows.address(found[0]) : ""
 
-    // the first number nobody has: the workspace the last row makes
-    readonly property int newId: {
-        const used = Hyprland.workspaces.values.map(w => w.id);
-        let id = 1;
-        while (used.includes(id))
-            id++;
-        return id;
-    }
-
     // ---------- opening and closing ----------
 
     function show() {
         Panels.closeAll();
         Switcher.close();
         cornerArmed = false;
-        goTimer.stop();
-        going = null;
+        afterLayer.cancel();
         Hyprland.refreshToplevels();
         Hyprland.refreshWorkspaces();
         screenName = Hyprland.focusedMonitor?.name ?? "";
@@ -128,15 +119,16 @@ Singleton {
 
     // ---------- going somewhere ----------
 
-    // Its layer holds the keyboard, and as it goes Hyprland focuses the old window again: the choice is focused once
-    // the layers are closed (or after a moment), as in the switcher
-    property var going: null
+    // the choice is focused once the layers are closed, as in the switcher
+    AfterLayer {
+        id: afterLayer
+        layer: "qs-overview"
+        settle: 30
+    }
 
     function goTo(fn) {
-        going = fn;
+        afterLayer.run(fn);
         close();
-        goTimer.interval = 400;
-        goTimer.restart();
     }
 
     function goToWindow(t) {
@@ -151,28 +143,6 @@ Singleton {
         const t = found.find(t => Windows.address(t) === selected);
         if (t)
             goToWindow(t);
-    }
-
-    Timer {
-        id: goTimer
-        onTriggered: {
-            const fn = root.going;
-            root.going = null;
-            if (fn)
-                fn();
-        }
-    }
-
-    Connections {
-        target: Hyprland
-
-        function onRawEvent(event) {
-            // every monitor has a layer: a moment after the last
-            if (event.name === "closelayer" && event.data === "qs-overview" && root.going) {
-                goTimer.interval = 30;
-                goTimer.restart();
-            }
-        }
     }
 
     // ---------- the selection, by the arrows ----------
@@ -234,7 +204,7 @@ Singleton {
                 placeTimer.restart();
             } else if (dropWs !== t.lastIpcObject.workspace.id) {
                 Hyprland.dispatch(`hl.dsp.window.move({ workspace = ${dropWs}, ${win}, follow = false })`);
-                if (dropWs === newId)
+                if (dropWs === Ws.newId)
                     Hyprland.dispatch(`hl.dsp.workspace.move({ workspace = ${dropWs}, monitor = "${dropScreen}" })`);
             }
             settle.restart();

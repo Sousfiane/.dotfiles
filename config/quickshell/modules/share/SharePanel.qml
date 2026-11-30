@@ -229,7 +229,7 @@ DropdownPanel {
                                 delegate: AppIcon {
                                     required property var modelData
                                     implicitSize: 28
-                                    source: Icons.source(Apps.entryForWindow(modelData)?.icon ?? Windows.appClass(modelData).toLowerCase(), "application-x-executable")
+                                    source: Apps.iconFor(modelData)
                                 }
                             }
                         }
@@ -257,7 +257,7 @@ DropdownPanel {
                         AppIcon {
                             visible: tile.win !== null
                             implicitSize: 18
-                            source: tile.win ? Icons.source(tile.entry?.icon ?? tile.win.cls.toLowerCase(), "application-x-executable") : ""
+                            source: tile.toplevel ? Apps.iconFor(tile.toplevel) : tile.win ? Icons.source(tile.entry?.icon ?? tile.win.cls.toLowerCase(), "application-x-executable") : ""
                         }
 
                         ColumnLayout {

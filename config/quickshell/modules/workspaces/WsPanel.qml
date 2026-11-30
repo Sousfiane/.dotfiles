@@ -69,10 +69,10 @@ Variants {
                     // a floating terminal shows as the terminal
                     readonly property string cls: Windows.appClass(modelData)
 
-                    // gives the icon and the readable name ("Files" rather than org.gnome.Nautilus): the same
+                    // gives the readable name ("Files" rather than org.gnome.Nautilus): the same
                     // entry the dock picks, so a game from Heroic is found by its title
                     readonly property var entry: Apps.entryForWindow(modelData)
-                    // no entry: a game of Steam or Heroic gives its cover and its name
+                    // no entry: a game of Steam or Heroic gives its name
                     readonly property var game: entry ? null : Games.gameFor(cls, modelData.title ?? "")
 
                     Layout.fillWidth: true
@@ -80,7 +80,7 @@ Variants {
 
                     AppIcon {
                         implicitSize: 22
-                        source: Icons.source(line.entry?.icon ?? line.game?.art ?? line.cls.toLowerCase(), "application-x-executable")
+                        source: Apps.iconFor(line.modelData)
                     }
 
                     ColumnLayout {

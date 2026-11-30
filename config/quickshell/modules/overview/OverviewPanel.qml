@@ -4,6 +4,7 @@ import Quickshell.Hyprland
 import QtQuick
 import qs.config
 import qs.services
+import qs.components.panel
 import qs.components.ui
 
 // The overview on screen (services/Overview.qml: what it lists and does): a layer over each monitor, with its
@@ -11,26 +12,11 @@ import qs.components.ui
 Variants {
     model: Screens.real
 
-    LazyLoader {
+    SlideLoader {
         id: loader
         required property var modelData
 
-        // stays for the way out
-        property bool alive: false
-        active: alive
-        readonly property bool wanted: Overview.open
-        onWantedChanged: {
-            if (wanted) {
-                gone.stop();
-                alive = true;
-            } else {
-                gone.restart();
-            }
-        }
-        property Timer gone: Timer {
-            interval: Motion.out + 30
-            onTriggered: loader.alive = false
-        }
+        open: Overview.open
 
         PanelWindow {
             id: win
@@ -190,7 +176,7 @@ Variants {
                     }
                     const p = add.mapFromItem(null, x, y);
                     return p.y >= -gap / 2 && p.y < add.height + gap ? {
-                        id: Overview.newId
+                        id: Ws.newId
                     } : null;
                 }
 
@@ -221,7 +207,7 @@ Variants {
                 Rectangle {
                     id: add
 
-                    readonly property bool target: Overview.drag !== null && Overview.dropScreen === win.name && Overview.dropWs === Overview.newId
+                    readonly property bool target: Overview.drag !== null && Overview.dropScreen === win.name && Overview.dropWs === Ws.newId
 
                     width: parent.width
                     height: rows.newHeight
@@ -244,7 +230,7 @@ Variants {
                         cursorShape: Qt.PointingHandCursor
                         onClicked: Overview.goTo(() => {
                             Hyprland.dispatch(`hl.dsp.focus({ monitor = "${win.name}" })`);
-                            Hyprland.dispatch(`hl.dsp.focus({ workspace = ${Overview.newId} })`);
+                            Hyprland.dispatch(`hl.dsp.focus({ workspace = ${Ws.newId} })`);
                         })
                     }
                 }
@@ -300,7 +286,7 @@ Variants {
                         visible: Overview.drag !== null
                         anchors.verticalCenter: parent.verticalCenter
                         implicitSize: 20
-                        source: Overview.drag ? Icons.source(Apps.entryForWindow(Overview.drag)?.icon ?? Windows.appClass(Overview.drag).toLowerCase(), "application-x-executable") : ""
+                        source: Overview.drag ? Apps.iconFor(Overview.drag) : ""
                     }
 
                     Txt {

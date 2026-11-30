@@ -1,6 +1,7 @@
 pragma Singleton
 import Quickshell
 import QtQuick
+import qs.config
 import qs.services.util
 
 // Finding the desktop entry an app goes by (its icon and readable name, and how to launch it) from what
@@ -48,5 +49,25 @@ Singleton {
         if (cls === "")
             return null;
         return entryFor(cls) ?? entryForTitle(w.title ?? "");
+    }
+
+    // an Image source for a Hyprland window's icon: its entry's, else its game's cover, else one named after its class
+    function iconFor(w) {
+        const entry = entryForWindow(w);
+        const cls = Windows.appClass(w);
+        const game = entry ? null : Games.gameFor(cls, w.title ?? "");
+        return Icons.source(entry?.icon ?? game?.art ?? cls.toLowerCase(), "application-x-executable");
+    }
+
+    // starts a desktop entry, or one of its actions. Through uwsm-app, as everything here that may start an app: in
+    // the shell's own unit, it would close when that restarts
+    function run(entry, action) {
+        const command = action ? action.command : entry.command;
+        const cmd = entry.runInTerminal ? Config.floatingTerm(command) : command;
+
+        Quickshell.execDetached({
+            command: ["uwsm-app", "--", ...cmd],
+            workingDirectory: entry.workingDirectory
+        });
     }
 }

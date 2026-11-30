@@ -24,11 +24,12 @@ Singleton {
         return "0x" + String(w.address).replace(/^0x/, "");
     }
 
-    // the most recently focused window of the app going by one of `names` (lowercase), or null
-    function windowFor(names) {
+    // the most recently focused window of the app going by one of `names`, or by its desktop entry's, or null
+    function windowFor(names, entry) {
+        const all = [...names, entry?.id, entry?.startupClass].map(s => (s ?? "").toLowerCase()).filter(s => s !== "");
         const matches = Hyprland.toplevels.values.filter(w => {
             const cls = windowClass(w).toLowerCase();
-            return cls !== "" && names.some(n => cls === n || cls.endsWith("." + n) || n.endsWith("." + cls));
+            return cls !== "" && all.some(n => cls === n || cls.endsWith("." + n) || n.endsWith("." + cls));
         });
         matches.sort((a, b) => (a.lastIpcObject?.focusHistoryID ?? 1e9) - (b.lastIpcObject?.focusHistoryID ?? 1e9));
         return matches[0] ?? null;
