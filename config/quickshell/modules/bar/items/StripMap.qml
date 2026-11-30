@@ -2,7 +2,8 @@ import Quickshell
 import Quickshell.Hyprland
 import QtQuick
 import qs.config
-import qs.services
+import qs.services.shell
+import qs.services.windows
 import qs.components.ui
 
 // The minimap of the scrolling layout, next to the workspace dots: the columns of the workspace this

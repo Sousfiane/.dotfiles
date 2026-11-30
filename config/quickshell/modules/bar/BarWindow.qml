@@ -3,7 +3,9 @@ import Quickshell.Wayland
 import QtQuick
 import QtQuick.Layouts
 import qs.config
-import qs.services
+import qs.services.desktop
+import qs.services.shell
+import qs.services.windows
 import qs.components.ui
 import qs.modules.bar.items
 

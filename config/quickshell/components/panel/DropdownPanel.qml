@@ -1,7 +1,7 @@
 import Quickshell
 import Quickshell.Io
 import QtQuick
-import qs.services
+import qs.services.shell
 
 // What every dropdown panel is: a name, an edge, a size and its content, opened and closed through Panels
 // and an IPC target (`qs ipc call <name> toggle`). A DropdownWindow shows it: its own, or for a panel on

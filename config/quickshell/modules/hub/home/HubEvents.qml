@@ -1,7 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import qs.config
-import qs.services
+import qs.services.info
 import qs.components.ui
 
 // The hub's list of one day's events under the calendar: up to five, each with its time (or "All day",

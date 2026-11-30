@@ -15,7 +15,10 @@ import qs.modules.dock
 import qs.modules.polkit
 import qs.modules.switcher
 import qs.modules.overview
-import qs.services
+import qs.services.capture
+import qs.services.desktop
+import qs.services.info
+import qs.services.session
 import qs.components.panel
 
 // The shell: the bar, the wallpaper, the dock, the toasts and every panel, each on the monitors it

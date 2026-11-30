@@ -3,6 +3,7 @@ import Quickshell
 import Quickshell.Io
 import QtQuick
 import qs.config
+import qs.services.shell
 
 // Installing and removing packages, for the Install and Remove panels.
 //

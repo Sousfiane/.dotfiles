@@ -1,7 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import qs.config
-import qs.services
+import qs.services.software
 import qs.components.ui
 
 // One changed file in the dotfiles panel's list: its staged box, git's two status letters and its path.

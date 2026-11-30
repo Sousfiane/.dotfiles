@@ -2,7 +2,7 @@ import Quickshell
 import QtQuick
 import QtQuick.Layouts
 import qs.config
-import qs.services
+import qs.services.hardware
 import qs.components.ui
 
 // The mixer: playback and recording streams, outputs and inputs, and the cards' profiles, in tabs, all driven

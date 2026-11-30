@@ -2,7 +2,7 @@ import Quickshell
 import QtQuick
 import QtQuick.Layouts
 import qs.config
-import qs.services
+import qs.services.hardware
 import qs.components.ui
 
 // Bluetooth: connected, saved and newly found devices, to connect, pair or forget, with j/k and Enter as well

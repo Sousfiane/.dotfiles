@@ -2,7 +2,8 @@ import Quickshell
 import Quickshell.Hyprland
 import QtQuick
 import qs.config
-import qs.services
+import qs.services.desktop
+import qs.services.windows
 import qs.components.ui
 
 // The live previews of an app's windows, over its dock icon: a click goes to one, × or a middle click closes it.

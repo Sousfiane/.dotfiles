@@ -1,5 +1,5 @@
 -- A window dragged by the mouse (its title bar, SUPER + left click): told to Quickshell, whose bars take it on
--- their workspace dots (quickshell/services/Ws.qml). Hyprland sends no event for a drag and gives layers no
+-- their workspace dots (quickshell/services/shell/Ws.qml). Hyprland sends no event for a drag and gives layers no
 -- pointer motion during one, so it's worked out here, and sent as custom events (hl.dsp.event):
 --   windrag,move,X,Y   the cursor, from the moment the window follows it (layout coordinates)
 --   windrag,end,X,Y    let go

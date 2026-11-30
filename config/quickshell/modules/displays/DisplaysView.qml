@@ -1,7 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import qs.config
-import qs.services
+import qs.services.hardware
 import qs.components.ui
 
 // The screens, each on or off, and the selected one's resolution, refresh rate, scale, rotation and VRR. The

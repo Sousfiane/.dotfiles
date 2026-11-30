@@ -1,6 +1,6 @@
 import QtQuick
 import qs.config
-import qs.services
+import qs.services.software
 import qs.components.ui
 
 // Remove: the packages installed on purpose, filtered as you type, and removed with what only they needed

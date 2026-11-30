@@ -1,5 +1,6 @@
 import qs.config
-import qs.services
+import qs.services.shell
+import qs.services.software
 
 // The dotfiles repo in the bar: number of uncommitted changes, click for the panel.
 BarButton {

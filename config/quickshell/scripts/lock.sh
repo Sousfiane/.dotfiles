@@ -1,7 +1,7 @@
 #!/bin/sh
 # Locks the session before it sleeps, and for loginctl lock-session (local/bin/session-guard), whatever state Quickshell is in.
 # Its lock screen is asked to lock; if it isn't locked about 2 s later (not running, stuck, its QML broken: the call's
-# own status says nothing), it's started again with the marker that makes it lock as it starts (services/Lock.qml).
+# own status says nothing), it's started again with the marker that makes it lock as it starts (services/session/Lock.qml).
 # logind waits 5 s for the lock before sleeping.
 
 marker="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/qs-locked"

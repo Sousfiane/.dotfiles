@@ -2,7 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import qs.config
 import qs.components.ui
-import qs.services
+import qs.services.info
 
 // cover, title / artist, progress and controls of the current MPRIS player (hub)
 RowLayout {

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# The processes using the GPU, for the hub's System tab (services/Processes.qml), nvtop-like: one JSON line
+# The processes using the GPU, for the hub's System tab (services/system/Processes.qml), nvtop-like: one JSON line
 # per frame,
 #   {"procs": [{"pid", "name", "type", "gpu", "enc", "dec", "vram", "cpu", "rss"}, ...]}
 # busiest on the GPU first. "type" is "G" (graphics), "C" (compute) or "C+G"; "gpu" 0..1 of the GPU since the

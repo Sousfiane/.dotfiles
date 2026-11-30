@@ -3,7 +3,9 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Hyprland
 import QtQuick
+import qs.services.shell
 import qs.services.util
+import qs.services.windows
 
 // The app switcher, as macOS's Cmd + Tab, with ALT (SUPER + Tab switches workspaces):
 //

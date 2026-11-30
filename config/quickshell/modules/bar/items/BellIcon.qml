@@ -1,5 +1,5 @@
 import qs.config
-import qs.services
+import qs.services.notifications
 
 // The notifications in the bar: unread count, click for the center, right click for do not disturb.
 BarButton {

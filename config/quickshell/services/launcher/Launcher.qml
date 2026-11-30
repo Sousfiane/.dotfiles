@@ -3,7 +3,8 @@ import Quickshell
 import Quickshell.Hyprland
 import QtQuick
 import qs.config
-import qs.services.launcher
+import qs.services.shell
+import qs.services.windows
 
 // The app launcher's search: the desktop entries and their actions, ranked by the query and by use, the open
 // windows and the settings' pages the query names, and starting the one picked through uwsm-app. A first character switches to another mode:

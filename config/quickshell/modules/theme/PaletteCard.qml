@@ -1,6 +1,6 @@
 import QtQuick
 import qs.config
-import qs.services
+import qs.services.appearance
 import qs.components.ui
 
 // One palette in the theme picker, as macOS's appearances: a small desktop in its colours (the bar, a window,

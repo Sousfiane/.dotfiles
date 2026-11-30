@@ -1,6 +1,6 @@
 import QtQuick
 import qs.config
-import qs.services
+import qs.services.software
 import qs.components.ui
 
 // The hub's Default Apps page.

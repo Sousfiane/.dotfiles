@@ -2,11 +2,11 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import qs.config
-import qs.services
+import qs.services.system
 import qs.components.ui
 
 // A process list of the hub's System tab (SystemOverview.qml, SystemGpu.qml): every process, or with `gpu` those
-// using the GPU, busiest first (services/Processes.qml), scrolling, each one can be ended. The rows hold still
+// using the GPU, busiest first (services/system/Processes.qml), scrolling, each one can be ended. The rows hold still
 // under the pointer.
 //
 // Keys (SettingsView passes them on through HubSystem and its tab): j k / arrows, PgUp PgDn, Home End select a process,

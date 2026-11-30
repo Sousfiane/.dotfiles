@@ -2,7 +2,8 @@ import Quickshell
 import Quickshell.Widgets
 import QtQuick
 import qs.config
-import qs.services
+import qs.services.appearance
+import qs.services.desktop
 import qs.components.ui
 
 // A workspace in the overview: its number, its strip at one scale (smaller when it wouldn't fit), and a frame round

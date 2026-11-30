@@ -2,7 +2,7 @@ import Quickshell.Io
 import QtQuick
 import QtQuick.Layouts
 import qs.config
-import qs.services
+import qs.services.shell
 import qs.components.panel
 import qs.components.ui
 import qs.modules.hub.home

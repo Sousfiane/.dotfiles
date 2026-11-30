@@ -1,5 +1,6 @@
 import qs.config
-import qs.services
+import qs.services.hardware
+import qs.services.shell
 
 // The network in the bar: cable or Wi-Fi strength, click for the panel, right click to toggle Wi-Fi.
 BarButton {

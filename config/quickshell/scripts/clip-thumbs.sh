@@ -1,5 +1,5 @@
 #!/bin/sh
-# The clipboard panel's image previews (services/ClipHistory.qml), in the cache folder given, which only the
+# The clipboard panel's image previews (services/capture/ClipHistory.qml), in the cache folder given, which only the
 # user can read: they show what was copied.
 #
 #   clip-thumbs.sh make <folder> <id> <ext>   the preview of an entry, <folder>/<id>.thumb.<ext>

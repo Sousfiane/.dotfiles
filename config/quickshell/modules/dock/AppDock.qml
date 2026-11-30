@@ -3,7 +3,9 @@ import Quickshell.Hyprland
 import Quickshell.Wayland
 import QtQuick
 import qs.config
-import qs.services
+import qs.services.desktop
+import qs.services.shell
+import qs.services.windows
 import qs.components.ui
 
 // A macOS-style dock at the bottom of every monitor: pinned apps, then the other running ones.

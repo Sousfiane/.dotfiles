@@ -2,7 +2,7 @@ import Quickshell
 import Quickshell.Wayland
 import QtQuick
 import qs.config
-import qs.services
+import qs.services.notifications
 import qs.components.ui
 
 // The toasts: new notifications stacked in the top right corner, sliding out when they expire or are

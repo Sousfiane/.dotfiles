@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# The processes for the hub's System tab (services/Processes.qml), in place of top: one JSON line per frame,
+# The processes for the hub's System tab (services/system/Processes.qml), in place of top: one JSON line per frame,
 #   {"procs": [{"pid", "name", "user", "cpu", "rss"}, ...]}
 # busiest first. "cpu" is 0..1 of the whole CPU (all cores) since the last frame, "rss" bytes in RAM.
 # Kernel threads are left out (nothing to kill there). The first frame comes after a short first sample

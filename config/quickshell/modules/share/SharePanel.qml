@@ -4,11 +4,13 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import qs.config
-import qs.services
+import qs.services.capture
+import qs.services.shell
+import qs.services.windows
 import qs.components.panel
 import qs.components.ui
 
-// The screen sharing picker (services/Share.qml), opened when an app asks to share the screen. Tabs as in
+// The screen sharing picker (services/capture/Share.qml), opened when an app asks to share the screen. Tabs as in
 // Hyprland's own picker: the monitors, the windows, the workspaces, and a region to draw, each shown with a
 // live preview where there is one. Picking one shares it; Esc cancels.
 DropdownPanel {

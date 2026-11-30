@@ -3,6 +3,7 @@ import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Io
 import QtQuick
+import qs.services.shell
 
 // The displays panel's data: every connected screen as Hyprland has it, on or off, and the changes made to
 // them. Hyprland's side (config/hypr/actions/displays.lua) applies and keeps those, and puts a change on trial

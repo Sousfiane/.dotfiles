@@ -2,6 +2,7 @@ pragma Singleton
 import Quickshell
 import QtQuick
 import qs.config
+import qs.services.shell
 
 // The power menu's actions, each with its letter, icon and command.
 Singleton {

@@ -1,7 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import qs.config
-import qs.services
+import qs.services.appearance
 import qs.components.ui
 
 // One font of the theme picker's main page (the shell's, the terminal's or the apps'): the font in use,

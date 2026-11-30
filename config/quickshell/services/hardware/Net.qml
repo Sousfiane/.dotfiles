@@ -4,6 +4,7 @@ import Quickshell.Io
 import Quickshell.Networking
 import QtQuick
 import qs.config
+import qs.services.shell
 
 // The network for the bar and the panel (NetworkManager): devices, Wi-Fi networks, connectivity, the
 // active connection's details, and connecting or forgetting.

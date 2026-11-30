@@ -35,7 +35,7 @@ Scope {
     readonly property real panelAlpha: settings.opacity.panel
     readonly property real controlAlpha: settings.opacity.control
 
-    // the shell's current wallpaper: its state file (services/Wallpapers.qml), the newest if there are several
+    // the shell's current wallpaper: its state file (services/appearance/Wallpapers.qml), the newest if there are several
     property string wallpaper: ""
     Process {
         running: true

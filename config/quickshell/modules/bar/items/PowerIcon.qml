@@ -1,5 +1,5 @@
 import qs.config
-import qs.services
+import qs.services.session
 
 // The power button at the right end of the bar: opens the power menu.
 BarButton {

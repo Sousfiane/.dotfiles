@@ -1,7 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import qs.config
-import qs.services
+import qs.services.shell
 import qs.components.ui
 
 // The hub's settings, as macOS's System Settings: the pages in a sidebar with a search field, the one on show

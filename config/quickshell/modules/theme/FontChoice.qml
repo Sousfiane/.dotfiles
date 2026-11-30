@@ -1,7 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import qs.config
-import qs.services
+import qs.services.appearance
 import qs.components.ui
 
 // One installed font in the theme picker's font list, drawn in itself: a check on the one in use, and

@@ -2,7 +2,7 @@ import Quickshell
 import QtQuick
 import QtQuick.Shapes
 import qs.config
-import qs.services
+import qs.services.shell
 
 // A dropdown's card: one shape that flares out of the bar (concave corners where it meets it) and rounds
 // off at the bottom, with a 1px outline. Stuck to a screen edge, that side stays square.

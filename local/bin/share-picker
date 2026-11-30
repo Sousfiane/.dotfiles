@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # The screen sharing picker: xdg-desktop-portal-hyprland runs this (custom_picker_binary in
 # config/hypr/xdph.conf) when an app asks to share the screen, and waits for its answer. The choice is made
-# in Quickshell's share panel (services/Share.qml): this asks it to open, then waits for what was picked.
+# in Quickshell's share panel (services/capture/Share.qml): this asks it to open, then waits for what was picked.
 #
 #   XDPH_WINDOW_SHARING_LIST        the windows that can be shared, as XDPH lists them
 #   XDPH_WORKSPACE_SHARING_LIST_V3  the workspaces, likewise

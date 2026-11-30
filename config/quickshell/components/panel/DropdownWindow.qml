@@ -3,7 +3,7 @@ import Quickshell.Hyprland
 import Quickshell.Wayland
 import QtQuick
 import qs.config
-import qs.services
+import qs.services.shell
 import qs.components.ui
 
 // What shows a DropdownPanel: a layer window on the right monitor, the card sliding out from under the bar,

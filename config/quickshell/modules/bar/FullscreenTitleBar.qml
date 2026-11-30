@@ -1,6 +1,6 @@
 import QtQuick
 import qs.config
-import qs.services
+import qs.services.windows
 
 // Stand-in for the hyprbars title bar while a window is fullscreen (hyprbars draws none then).
 // It slides down under the bar on a top-edge hover, like macOS brings back the window's title bar

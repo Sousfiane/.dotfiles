@@ -3,7 +3,7 @@ import Quickshell.Hyprland
 import QtQuick
 import QtQuick.Layouts
 import qs.config
-import qs.services
+import qs.services.shell
 import qs.components.ui
 
 // Workspace dots. Idle workspaces are small dots; the one this monitor shows stretches into a

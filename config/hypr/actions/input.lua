@@ -1,5 +1,5 @@
 -- The keyboard's and mouse's settings: what config/input.lua sets, with what the hub's Mouse & Keyboard page changed on
--- top (Quickshell's services/InputPrefs.qml). The changes are kept in ~/.local/state/hypr/input, one a line
+-- top (Quickshell's services/hardware/InputPrefs.qml). The changes are kept in ~/.local/state/hypr/input, one a line
 -- (key=value), so a reload leaves them; "default" takes one back. The greeter's home has no such file: the login
 -- screen is always plain config/input.lua.
 local M = {}

@@ -2,7 +2,7 @@ import Quickshell.Widgets
 import QtQuick
 import QtQuick.Layouts
 import qs.config
-import qs.services
+import qs.services.notifications
 import qs.components.ui
 
 // What a notification's card shows, in the toasts and the center: its picture, the app, summary and body.

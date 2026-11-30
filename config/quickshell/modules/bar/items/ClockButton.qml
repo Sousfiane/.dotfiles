@@ -1,6 +1,6 @@
 import Quickshell
 import QtQuick
-import qs.services
+import qs.services.shell
 
 // The clock in the middle of the bar: opens the hub.
 BarButton {

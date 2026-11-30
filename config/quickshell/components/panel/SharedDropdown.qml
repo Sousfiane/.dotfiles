@@ -1,6 +1,6 @@
 import Quickshell
 import QtQuick
-import qs.services
+import qs.services.shell
 
 // The one window the right edge's dropdowns share (DropdownPanel's `shared`): it shows whichever of them is
 // open, and going from one to another swaps the content inside the same card, which grows or shrinks to the

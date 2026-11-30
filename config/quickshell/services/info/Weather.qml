@@ -3,6 +3,7 @@ import Quickshell
 import Quickshell.Io
 import QtQuick
 import qs.config
+import qs.services.hardware
 import qs.services.util
 
 // current weather from Open-Meteo (no API key). The place comes from Config.weatherLocation (a city name,

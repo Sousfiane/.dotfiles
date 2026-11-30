@@ -1,4 +1,4 @@
--- Puts a window at an exact place of a strip, for Quickshell's overview (services/Overview.qml): in a column of its own
+-- Puts a window at an exact place of a strip, for Quickshell's overview (services/desktop/Overview.qml): in a column of its own
 -- beside another window's, or in that window's column, over or under it. The scrolling layout only does this to the
 -- focused window, so the focus goes there and back, with the cursor left where it is. Quickshell gives up the keyboard
 -- meanwhile: Hyprland refuses to focus windows while a layer has it.

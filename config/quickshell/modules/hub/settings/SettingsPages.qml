@@ -2,7 +2,7 @@ pragma Singleton
 import Quickshell
 import QtQuick
 import qs.config
-import qs.services
+import qs.services.software
 import qs.modules.pickers
 import qs.modules.network
 import qs.modules.bluetooth

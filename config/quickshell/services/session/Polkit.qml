@@ -2,6 +2,7 @@ pragma Singleton
 import Quickshell
 import Quickshell.Services.Polkit
 import QtQuick
+import qs.services.shell
 
 // The polkit agent (replaces hyprpolkitagent): when an app asks for a system action (mounting a disk,
 // a package manager's GUI, `pkexec`...), the polkit panel asks for the password. Only one agent can

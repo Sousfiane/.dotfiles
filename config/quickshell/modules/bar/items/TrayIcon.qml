@@ -1,7 +1,7 @@
 import Quickshell.Services.SystemTray
 import QtQuick
 import qs.config
-import qs.services
+import qs.services.desktop
 import qs.components.ui
 
 // The system tray as a drawer: three quiet dots in the bar, the apps' icons popping out of them on hover.

@@ -3,6 +3,7 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Hyprland
 import QtQuick
+import qs.services.shell
 
 // Screen sharing's picker. When an app asks to share the screen, xdg-desktop-portal-hyprland runs
 // ~/.local/bin/share-picker, which calls `qs ipc call share pick <pipe> <windows> <workspaces> <remember>`

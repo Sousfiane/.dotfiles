@@ -1,7 +1,7 @@
 import Quickshell.Widgets
 import QtQuick
 import qs.config
-import qs.services
+import qs.services.appearance
 import qs.components.ui
 
 // The wallpaper picker (SUPER + W): a searchable grid of the images in ~/.wallpapers.

@@ -2,7 +2,7 @@ import Quickshell
 import QtQuick
 import QtQuick.Layouts
 import qs.config
-import qs.services
+import qs.services.software
 import qs.components.ui
 
 // Keybinds: the Hyprland shortcuts, under the section headers of bindings.lua, filtered as you type (by what

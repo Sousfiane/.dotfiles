@@ -1,5 +1,5 @@
 import Quickshell
-import qs.services
+import qs.services.shell
 
 // One bar on every monitor.
 Variants {

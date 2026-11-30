@@ -1,7 +1,7 @@
 import Quickshell
 import QtQuick
 import qs.config
-import qs.services
+import qs.services.shell
 import qs.components.ui
 
 // The clipped area under the bar a dropdown slides in and out of: it waits for the bar of its monitor to

@@ -4,6 +4,7 @@ import Quickshell.Io
 import QtQuick
 import Qt.labs.folderlistmodel
 import qs.config
+import qs.services.shell
 
 // The wallpapers in ~/.wallpapers, filtered for the picker, and the one chosen (kept in Quickshell's
 // state, drawn by modules/background).

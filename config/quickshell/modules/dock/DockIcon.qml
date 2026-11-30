@@ -1,6 +1,6 @@
 import QtQuick
 import qs.config
-import qs.services
+import qs.services.desktop
 import qs.components.ui
 
 // One dock icon (or the separator between pins and running apps): magnified near the pointer, a dot

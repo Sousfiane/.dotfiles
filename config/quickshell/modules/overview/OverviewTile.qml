@@ -1,6 +1,7 @@
 import QtQuick
 import qs.config
-import qs.services
+import qs.services.desktop
+import qs.services.windows
 import qs.components.ui
 
 // A window in the overview: its live picture, its app's icon and, pointed at or chosen, its title and a × to close it.

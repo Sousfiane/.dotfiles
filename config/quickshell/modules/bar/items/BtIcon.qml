@@ -1,5 +1,6 @@
 import qs.config
-import qs.services
+import qs.services.hardware
+import qs.services.shell
 
 // Bluetooth in the bar: click for the panel, right click to power it on or off.
 BarButton {

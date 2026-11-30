@@ -2,7 +2,7 @@ import Quickshell
 import QtQuick
 import QtQuick.Layouts
 import qs.config
-import qs.services
+import qs.services.hardware
 import qs.components.ui
 
 // A stream or device in the mixer: name, volume slider and mute, and for a stream the device it plays to

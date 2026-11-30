@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # The installed games of Steam and Heroic with their cover art, for the dock and the workspace panel
-# (services/Games.qml), which match a game's window to one of them and show its art as the icon.
+# (services/windows/Games.qml), which match a game's window to one of them and show its art as the icon.
 #
 # Prints a JSON list of {"name", "art", "steam"}: "steam" is the Steam app id (a Proton game's window
 # class is steam_app_<id>), null for Heroic; "art" is a local image path, or for a Heroic game whose

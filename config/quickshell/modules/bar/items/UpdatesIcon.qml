@@ -1,5 +1,6 @@
 import qs.config
-import qs.services
+import qs.services.shell
+import qs.services.software
 
 // The updates in the bar: number of pending packages, click for the panel.
 BarButton {

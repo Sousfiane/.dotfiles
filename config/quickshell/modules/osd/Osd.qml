@@ -4,7 +4,7 @@ import Quickshell.Wayland
 import QtQuick
 import QtQuick.Layouts
 import qs.config
-import qs.services
+import qs.services.hardware
 import qs.components.ui
 
 // a short-lived bubble at the bottom of the screen: the volume, the microphone, Caps Lock

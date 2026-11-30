@@ -1,6 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
-import qs.services
+import qs.services.system
 import qs.components.ui
 
 // The settings' System page, in two tabs: the overview, btop-like (SystemOverview.qml), and the GPU, nvtop-like

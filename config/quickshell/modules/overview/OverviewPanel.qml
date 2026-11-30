@@ -3,11 +3,13 @@ import Quickshell.Wayland
 import Quickshell.Hyprland
 import QtQuick
 import qs.config
-import qs.services
+import qs.services.desktop
+import qs.services.shell
+import qs.services.windows
 import qs.components.panel
 import qs.components.ui
 
-// The overview on screen (services/Overview.qml: what it lists and does): a layer over each monitor, with its
+// The overview on screen (services/desktop/Overview.qml: what it lists and does): a layer over each monitor, with its
 // workspaces as rows and a last one for a new workspace. It exists only while it shows.
 Variants {
     model: Screens.real

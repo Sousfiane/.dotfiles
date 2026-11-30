@@ -2,7 +2,7 @@ import Quickshell
 import QtQuick
 import QtQuick.Layouts
 import qs.config
-import qs.services
+import qs.services.info
 import qs.components.ui
 
 // The hub's month calendar: the month's name with arrows (click it for today), the days in a grid

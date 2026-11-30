@@ -5,7 +5,7 @@
 #   - loginctl lock-session locks
 #   - apps that ask for no idling (a video playing): org.freedesktop.ScreenSaver's Inhibit, and logind's own
 #     (systemd-inhibit --what=idle). While there's one, $XDG_RUNTIME_DIR/idle-inhibited has a line per reason, and
-#     Quickshell (services/Idle.qml) does nothing when idle. Wayland's inhibitors are Hyprland's, not here
+#     Quickshell (services/session/Idle.qml) does nothing when idle. Wayland's inhibitors are Hyprland's, not here
 #
 # A user service (install/units/session-guard.service). Locking is quickshell/scripts/lock.sh.
 

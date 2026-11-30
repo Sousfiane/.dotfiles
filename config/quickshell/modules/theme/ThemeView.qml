@@ -1,7 +1,8 @@
 import QtQuick
 import QtQuick.Layouts
 import qs.config
-import qs.services
+import qs.services.appearance
+import qs.services.desktop
 import qs.components.ui
 
 // The appearance: the palettes in ~/.config/theme/palettes, each as a small desktop in its colours, then the fonts

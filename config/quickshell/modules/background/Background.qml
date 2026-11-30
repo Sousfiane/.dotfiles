@@ -2,7 +2,8 @@ import Quickshell
 import Quickshell.Wayland
 import QtQuick
 import qs.config
-import qs.services
+import qs.services.appearance
+import qs.services.shell
 import qs.components.ui
 
 // Wallpaper on every screen, on the background layer (replaces swaybg).

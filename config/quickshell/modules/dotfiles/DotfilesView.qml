@@ -2,7 +2,7 @@ import Quickshell
 import QtQuick
 import QtQuick.Layouts
 import qs.config
-import qs.services
+import qs.services.software
 import qs.components.ui
 
 // The dotfiles repo without leaving the shell: what changed, the diff of each file, staging, discarding,

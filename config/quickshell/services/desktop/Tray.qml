@@ -3,6 +3,8 @@ import Quickshell
 import Quickshell.Services.SystemTray
 import Quickshell.Io
 import QtQuick
+import qs.services.shell
+import qs.services.windows
 
 // The system tray: apps living in the background (Vesktop, EasyEffects...). The bar keeps them in a
 // drawer that opens on hover (modules/bar/items/TrayIcon); their menus open as a dropdown (modules/tray).

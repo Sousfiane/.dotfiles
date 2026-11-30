@@ -1,7 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import qs.config
-import qs.services
+import qs.services.system
 import qs.components.ui
 
 // The System tab's overview (HubSystem.qml): an even grid of CPU (graph, load, temperature, power, clock, each thread

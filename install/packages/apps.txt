@@ -57,7 +57,7 @@ v4l2loopback-dkms            # OBS's virtual camera
 vlc                          # video files (config/mimeapps.list)
 vlc-plugin-ffmpeg            # VLC's codecs
 ffmpeg                       # discord-converter, to-mov and to-mp4 (aliases.zsh)
-imagemagick                  # the clipboard panel's image previews (services/ClipHistory.qml), else full-size copies
+imagemagick                  # the clipboard panel's image previews (services/capture/ClipHistory.qml), else full-size copies
 
 # ---------- music (REAPER's plugins) ----------
 sitala-bin

@@ -1,6 +1,6 @@
 import QtQuick
 import qs.config
-import qs.services
+import qs.services.session
 import qs.components.ui
 
 // The hub's Power page: when the screens go off, when the session locks, and keeping it awake.

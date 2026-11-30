@@ -3,6 +3,7 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Services.Pipewire
 import QtQuick
+import qs.services.shell
 
 // The mixer's data: PipeWire streams and devices for each tab, moving a stream to another device, and the
 // cards' profiles (through pactl).

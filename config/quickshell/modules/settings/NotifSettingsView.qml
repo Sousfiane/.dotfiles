@@ -1,6 +1,6 @@
 import QtQuick
 import qs.config
-import qs.services
+import qs.services.notifications
 import qs.components.ui
 
 // The hub's Notifications page: do not disturb, and the apps whose toasts show.

@@ -1,6 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
-import qs.services
+import qs.services.software
 import qs.components.ui
 
 // The SSH passphrase prompt of the dotfiles panel: shown while a pull or push waits for it

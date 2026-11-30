@@ -3,7 +3,9 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Hyprland
 import QtQuick
+import qs.services.shell
 import qs.services.util
+import qs.services.windows
 
 // The overview, as macOS's Mission Control but of strips: on every monitor, its workspaces as rows, each with its
 // whole strip, the columns out of view too, and a frame round what's on screen.

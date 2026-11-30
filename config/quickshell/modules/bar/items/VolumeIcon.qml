@@ -1,5 +1,6 @@
 import qs.config
-import qs.services
+import qs.services.hardware
+import qs.services.shell
 
 // The volume in the bar: click for the mixer, right click to mute, scroll to change it.
 BarButton {

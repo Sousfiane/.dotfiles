@@ -4,7 +4,7 @@ import Quickshell.Io
 import QtQuick
 
 // System figures for the hub's System tab: CPU, memory and GPU, plus per core, frequency, load, network and
-// disks (the processes are services/Processes.qml). Nothing is read unless
+// disks (the processes are services/system/Processes.qml). Nothing is read unless
 // something on screen uses it: a view calls use() when it appears and release() when it goes, and detail
 // views useDetail()/releaseDetail() for the costlier parts (frequency, load, network, disks).
 Singleton {

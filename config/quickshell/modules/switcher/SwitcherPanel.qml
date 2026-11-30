@@ -2,10 +2,11 @@ import Quickshell
 import Quickshell.Wayland
 import QtQuick
 import qs.config
-import qs.services
+import qs.services.desktop
+import qs.services.shell
 import qs.components.ui
 
-// The app switcher on screen (services/Switcher.qml: what it lists and does): a card on the focused monitor,
+// The app switcher on screen (services/desktop/Switcher.qml: what it lists and does): a card on the focused monitor,
 // the apps' icons or the front app's windows as live previews, the chosen one's name under them.
 Scope {
     // ---------- drawing, on the focused monitor ----------

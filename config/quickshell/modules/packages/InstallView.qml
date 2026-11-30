@@ -1,6 +1,6 @@
 import QtQuick
 import qs.config
-import qs.services
+import qs.services.software
 import qs.components.ui
 
 // Install: search the official repos and the AUR, and install the chosen package with yay in a floating

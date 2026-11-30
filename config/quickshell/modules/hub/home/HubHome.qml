@@ -1,7 +1,11 @@
 import QtQuick
 import QtQuick.Layouts
 import qs.config
-import qs.services
+import qs.services.hardware
+import qs.services.info
+import qs.services.notifications
+import qs.services.session
+import qs.services.shell
 import qs.components.ui
 import qs.modules.pickers
 import qs.modules.weather

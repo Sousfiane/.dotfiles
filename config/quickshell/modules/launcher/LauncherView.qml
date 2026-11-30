@@ -2,7 +2,8 @@ import Quickshell
 import QtQuick
 import QtQuick.Layouts
 import qs.config
-import qs.services
+import qs.services.desktop
+import qs.services.launcher
 import qs.components.ui
 
 // The app launcher (SUPER + Space): search the installed apps and their actions, Enter starts one.

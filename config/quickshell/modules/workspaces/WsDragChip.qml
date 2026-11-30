@@ -3,7 +3,7 @@ import Quickshell.Wayland
 import QtQuick
 import QtQuick.Layouts
 import qs.config
-import qs.services
+import qs.services.shell
 import qs.components.ui
 
 // While a workspace dot is dragged out of the bar, a chip rides under the cursor: the workspace's

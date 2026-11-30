@@ -3,6 +3,7 @@ import Quickshell
 import Quickshell.Io
 import QtQuick
 import qs.config
+import qs.services.shell
 
 // The clipboard history from clipvault: listed, filtered and thumbnailed for the panel, an entry copied
 // again on Enter.

@@ -1,7 +1,8 @@
 import Quickshell.Hyprland
 import QtQuick
 import qs.config
-import qs.services
+import qs.services.desktop
+import qs.services.windows
 import qs.components.ui
 
 // An icon's right-click menu: its windows (click one to go to it), pin / unpin, a new window, close.
