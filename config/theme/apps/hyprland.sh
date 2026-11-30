@@ -10,34 +10,11 @@ theme_load
 
 # ---------- hyprtoolkit ----------
 
+# mapped the way quickshell's Theme.qml uses them: background is Theme.bg (bar, dropdowns), base Theme.surface (rows,
+# buttons, inputs), alternate_base a hovered or unfocused input's border, accent Theme.accent and Theme.border
 hyprtoolkit() {
     theme_header "#"
-    jq -r '
-        def argb(name): "0xFF" + (.colors[name] | .[1:]);
-        .font.appPointSize as $size
-        | [
-            # mapped the way quickshell'"'"'s Theme.qml uses them
-            "background = " + argb("base"),            # Theme.bg (bar, dropdowns)
-            "base = " + argb("overlay"),               # Theme.surface (rows, buttons, inputs)
-            "alternate_base = " + argb("highlightMed"),  # hovered / unfocused input border
-            "text = " + argb("text"),
-            "bright_text = " + argb("rose"),
-            "link_text = " + argb("foam"),
-            "accent = " + argb("iris"),                # Theme.accent / Theme.border
-            "accent_secondary = " + argb("foam"),
-            "",
-            "font_family = " + (.font.app // .font.ui),
-            "font_family_monospace = " + .font.mono,
-            "font_size = \($size)",
-            "small_font_size = \($size - 1)",
-            "h3_size = \($size + 1)",
-            "h2_size = \($size + 2)",
-            "h1_size = \($size + 4)",
-            "",
-            "icon_theme = " + .icons,
-            "rounding_small = \(.radius.medium)",
-            "rounding_large = \(.radius.large)"
-        ] | join("\n")' <<<"$theme"
+    theme_render hyprtoolkit.conf.tmpl
 }
 
 theme_write "$HOME/.config/hypr/hyprtoolkit.conf" hyprtoolkit || status=1

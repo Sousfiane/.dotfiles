@@ -91,7 +91,7 @@ for out in "$work"/now.out/*; do
         status=1
     fi
     # only in the files made for the apps: JSON may hold a null
-    if grep -rnE '\{\{\w+\}\}|\bnull\b' --include='*.css' --include='*.js' --include='*.conf' --include='*.colors' \
+    if grep -rnE '\{\{|\bnull\b' --include='*.css' --include='*.js' --include='*.conf' --include='*.colors' \
         --include=kdeglobals "$out"; then
         status=1
     fi

@@ -27,8 +27,9 @@ mkdir -p "$THEME_STATE"
 fonts=$(jq -ce 'select(type == "object")' "$THEME_STATE/fonts.json" 2>/dev/null) || fonts='{}'
 
 name=$(theme_palette_name)
+# (the app font is the shell's when theme.json has none)
 merged=$(jq -s --arg name "$name" --argjson fonts "$fonts" '.[0] as $t | .[1] as $p
-    | ($t.font // {}) as $own
+    | ($t.font // {} | .app //= .ui) as $own
     | ($t | .font = $own + ($fonts | with_entries(select((.value | type) == ($own[.key] | type)))))
       + $p + {palette: $name}' \
     "$THEME_DIR/theme.json" "$THEME_DIR/palettes/$name.json") || {

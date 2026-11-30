@@ -20,25 +20,8 @@ scheme="$HOME/.config/qt6ct/colors/$(jq -r '.palette' "$file").colors"
 # back to Fusion
 qt6ct() {
     theme_header ";"
-    jq -r --arg scheme "$scheme" '
-        .font.appPointSize as $size
-        | [
-            "[Appearance]",
-            "color_scheme_path=" + $scheme,
-            "custom_palette=true",
-            "icon_theme=" + .icons,
-            "standard_dialogs=default",
-            "style=Darkly",
-            "",
-            "[Fonts]",
-            "fixed=\"\(.font.mono),\($size)\"",
-            "general=\"\(.font.app // .font.ui),\($size)\"",
-            "",
-            "[Interface]",
-            "activate_item_on_single_click=1",
-            "menus_have_icons=true",
-            "show_shortcuts_in_context_menus=true"
-        ] | join("\n")' <<<"$theme"
+    # the scheme's path is ours, not the theme's: from the palette's file name, as $scheme
+    theme_render qt6ct.conf.tmpl "{colorScheme: $(jq -n --arg s "$scheme" '$s')}"
 }
 
 # ---------- KDE colours ----------

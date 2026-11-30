@@ -29,14 +29,7 @@ zen_content() {
 
 zen_prefs() {
     theme_header "//"
-    jq -r '
-        (if .dark then 0 else 1 end) as $scheme
-        | "user_pref(\"toolkit.legacyUserProfileCustomizations.stylesheets\", true);",
-          "user_pref(\"zen.view.window.scheme\", \($scheme));                           // 0 dark, 1 light",
-          "user_pref(\"layout.css.prefers-color-scheme.content-override\", \($scheme));  // websites the same",
-          "user_pref(\"zen.theme.accent-color\", \"\(.colors.iris)\");",
-          "user_pref(\"browser.display.background_color.dark\", \"\(.colors.base)\");    // before a page draws"
-    ' <<<"$theme"
+    theme_render zen-user.js.tmpl '{schemePref: (if .dark then 0 else 1 end)}'
 }
 
 # the profiles Zen uses: each one listed in its profiles.ini that has been opened (it has a prefs.js)

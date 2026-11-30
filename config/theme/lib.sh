@@ -8,7 +8,7 @@
 #   theme_load              its path in $file, its text in $theme, and status=0 (the apps/ scripts)
 #   theme_write <path> <fn> a file written from what a function prints (the apps/ scripts)
 #   theme_header <mark>     the note at the top of such a file
-#   theme_render <name>     a template of apps/templates, its {{colour}}s filled in
+#   theme_render <name>     a template of apps/templates, its {{name}}s filled in
 #   theme_detach <cmd...>   runs a command in the background, outliving the script
 
 THEME_DIR="$HOME/.config/theme"            # theme.json and palettes/ (config/theme in the dotfiles)
@@ -67,14 +67,29 @@ theme_header() {
     printf '%s edit those, since this file is replaced on every theme change.%s\n\n' "$1" "$end"
 }
 
-# a template (apps/templates/<name>) with each {{name}} in it filled in from $theme (theme_load): a colour of the
-# palette ("{{iris}}" -> "#c4a7e7"), or {{scheme}}, "dark" or "light". Fails on a name the palette doesn't have,
-# so theme_write keeps the old file. Named .tmpl, not .css: a CSS formatter would break the {{name}}s
+# a template (apps/templates/<name>) filled in from $theme (theme_load). Fails on a name the theme doesn't have, so
+# theme_write keeps the old file. Named .tmpl, not .css: a CSS formatter would break the {{name}}s
+#   {{iris}}                   a colour of the palette: #c4a7e7
+#   {{iris|hex}}               without the #: c4a7e7
+#   {{font.mono}}              anything else in the theme, by its path
+#   {{font.appPointSize|+2}}   a number, with some added or (-2) taken away
+#   {{scheme}}                 "dark" or "light"
+#   {{other}}                  what the second argument says: theme_render <name> '{other: (jq on the theme)}'
 theme_render() {
+    local extra=${2:-'{}'}
     jq -rn --rawfile template "$THEME_DIR/apps/templates/$1" --argjson theme "$theme" '
-        ($theme.colors + {scheme: (if $theme.dark then "dark" else "light" end)}) as $values
-        | $template | rtrimstr("\n")
-        | gsub("\\{\\{(?<name>\\w+)\\}\\}"; $values[.name] // error("no colour named \(.name)"))'
+        ($theme + $theme.colors + {scheme: (if $theme.dark then "dark" else "light" end)}
+            + ($theme | '"$extra"')) as $values
+        | def filled($f):
+            if $f == null then .
+            elif $f == "hex" then ltrimstr("#")
+            elif $f | test("^[+-][0-9]+$") then . + ($f | ltrimstr("+") | tonumber)
+            else error("no filter named \($f)") end;
+        $template | rtrimstr("\n")
+        | gsub("\\{\\{(?<name>[^{}|]+)(\\|(?<filter>[^{}]+))?\\}\\}";
+            .filter as $f | .name as $n
+            | (try ($values | getpath($n / ".")) catch null) // error("nothing named \($n) in the theme")
+            | filled($f) | tostring)'
 }
 
 # runs a command in the background, on its own: one that takes longer than the apps/ script asking for it. As its own
