@@ -2,8 +2,8 @@ import Quickshell
 import QtQuick
 import qs.services.shell
 
-// Loads a window that slides in and out (a dropdown's, the overview's) when it opens and keeps it until its way out
-// is over (Panels.closeMs), so closing never cuts the animation short.
+// Loads a window that slides in and out (a dropdown's) when it opens and keeps it until its way out is over
+// (Panels.closeMs), so closing never cuts the animation short.
 LazyLoader {
     id: root
 

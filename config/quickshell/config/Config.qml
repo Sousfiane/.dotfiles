@@ -22,9 +22,6 @@ Singleton {
         return ["uwsm-app", "--", ...cmd];
     }
 
-    // the pointer held in a screen's top-left corner opens the overview (not over a fullscreen window)
-    property bool hotCorner: true
-
     // the launcher's web search ("? query"): the query goes at the end, URL-encoded
     property string searchUrl: "https://duckduckgo.com/?q="
 

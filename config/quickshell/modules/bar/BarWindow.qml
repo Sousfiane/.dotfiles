@@ -3,7 +3,6 @@ import Quickshell.Wayland
 import QtQuick
 import QtQuick.Layouts
 import qs.config
-import qs.services.desktop
 import qs.services.shell
 import qs.services.windows
 import qs.components.ui
@@ -108,8 +107,6 @@ PanelWindow {
     }
 
     HoverHandler {
-        onPointChanged: if (point.position.x > 12 || point.position.y > 12)
-            Overview.cornerArmed = true
         onHoveredChanged: {
             if (hovered) {
                 hideTimer.stop();
@@ -226,22 +223,6 @@ PanelWindow {
                 height: 1
                 color: Theme.line
             }
-        }
-    }
-
-    // ---------- the hot corner: held in the top-left one, the pointer opens the overview ----------
-    Item {
-        width: 2
-        height: 2
-
-        HoverHandler {
-            id: corner
-            enabled: Config.hotCorner && !win.fullscreen
-        }
-        Timer {
-            interval: 180
-            running: corner.hovered && Overview.cornerArmed
-            onTriggered: Overview.show()
         }
     }
 

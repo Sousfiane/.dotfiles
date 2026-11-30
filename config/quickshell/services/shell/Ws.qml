@@ -10,7 +10,7 @@ import qs.services.util
 Singleton {
     id: root
 
-    // the first number nobody has: the workspace a plus makes (the bar's, the overview's)
+    // the first number nobody has: the workspace a plus makes (the bar's)
     readonly property int newId: {
         const used = Hyprland.workspaces.values.map(w => w.id);
         let id = 1;

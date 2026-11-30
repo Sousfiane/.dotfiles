@@ -9,13 +9,11 @@ Scope {
 
     required property string layer          // its namespace
     property int limit: 400                 // ms: run anyway (a quick close may never have had a layer)
-    property int settle: 0                  // ms after it closed, for one on every monitor: after the last
 
     property var pending: null
 
     function run(fn) {
         pending = fn;
-        timer.interval = limit;
         timer.restart();
     }
 
@@ -33,6 +31,7 @@ Scope {
 
     Timer {
         id: timer
+        interval: root.limit
         onTriggered: root.go()
     }
 
@@ -40,14 +39,8 @@ Scope {
         target: Hyprland
 
         function onRawEvent(event) {
-            if (event.name !== "closelayer" || event.data !== root.layer || !root.pending)
-                return;
-            if (root.settle > 0) {
-                timer.interval = root.settle;
-                timer.restart();
-            } else {
+            if (event.name === "closelayer" && event.data === root.layer && root.pending)
                 root.go();
-            }
         }
     }
 }

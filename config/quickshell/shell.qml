@@ -14,9 +14,7 @@ import qs.modules.tray
 import qs.modules.dock
 import qs.modules.polkit
 import qs.modules.switcher
-import qs.modules.overview
 import qs.services.capture
-import qs.services.desktop
 import qs.services.info
 import qs.services.session
 import qs.components.panel
@@ -25,8 +23,8 @@ import qs.components.panel
 // needs.
 ShellRoot {
     // singletons are created on first use: these must exist from the start (the media keys' and the
-    // screen sharing picker's and the overview's IPC targets, the polkit agent, the idle times)
-    readonly property var startServices: [Media, Share, Polkit, Overview, Idle]
+    // screen sharing picker's IPC targets, the polkit agent, the idle times)
+    readonly property var startServices: [Media, Share, Polkit, Idle]
 
     Background {}
     Bar {}
@@ -45,7 +43,6 @@ ShellRoot {
     TrayPanel {}
     AppDock {}
     SwitcherPanel {}
-    OverviewPanel {}
 
     // the window the right edge's dropdowns share: one card, growing or shrinking from one to another
     SharedDropdown {}

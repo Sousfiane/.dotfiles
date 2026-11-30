@@ -8,8 +8,6 @@ Item {
     id: root
 
     property alias source: picture.captureSource        // its Wayland toplevel, null for none
-    property alias live: picture.live
-    readonly property bool hasContent: picture.hasContent
 
     property real ratio: 0                              // its height for a width of 1, 0 = the frame's own
     property real radius: Theme.radius

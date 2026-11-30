@@ -16,8 +16,6 @@ hl.bind("SUPER + SHIFT + F", require("actions.floating").toggle, { description =
 
 hl.bind("SUPER + P", require("actions.popout").toggle, { description = "Toggle picture-in-picture / popup mode" })
 
-hl.bind("SUPER + A", shell("overview", "toggle"), { description = "Overview: every strip" })
-
 hl.bind("SUPER + T", require("actions.tv").toggle, { description = "Toggle the TV (left of the main screen)" })
 
 --------------------------------------------------

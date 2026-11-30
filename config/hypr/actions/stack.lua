@@ -3,14 +3,23 @@
 -- other side, so the same key again undoes it.
 local M = {}
 
-local column = require("lib.column")
+-- whether its column has other windows: tiled ones with the same left edge (Hyprland doesn't report columns)
+local function stacked(w)
+	local n = 0
+	for _, o in ipairs(hl.get_windows({ workspace = w.workspace, floating = false, mapped = true })) do
+		if o.at.x == w.at.x then
+			n = n + 1
+		end
+	end
+	return n > 1
+end
 
 local function toggle(side, back)
 	local w = hl.get_active_window()
 	if w == nil or w.floating or w.workspace == nil then
 		return
 	end
-	hl.dispatch(hl.dsp.layout("consume_or_expel " .. (#column(w) > 1 and back or side)))
+	hl.dispatch(hl.dsp.layout("consume_or_expel " .. (stacked(w) and back or side)))
 end
 
 function M.left()

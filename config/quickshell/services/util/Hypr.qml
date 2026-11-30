@@ -17,10 +17,6 @@ Singleton {
     function closeWindow(address) {
         Hyprland.dispatch(`hl.dsp.window.close({ window = "address:${address}" })`);
     }
-    // the workspace shown stays
-    function moveWindow(address, workspace) {
-        Hyprland.dispatch(`hl.dsp.window.move({ workspace = ${workspace}, window = "address:${address}", follow = false })`);
-    }
 
     function focusWorkspace(id) {
         Hyprland.dispatch(`hl.dsp.focus({ workspace = ${id} })`);
@@ -31,9 +27,6 @@ Singleton {
     }
     function moveWorkspace(id, monitor) {
         Hyprland.dispatch(`hl.dsp.workspace.move({ workspace = ${id}, monitor = "${monitor}" })`);
-    }
-    function focusMonitor(name) {
-        Hyprland.dispatch(`hl.dsp.focus({ monitor = "${name}" })`);
     }
 
     // a message to the scrolling layout
