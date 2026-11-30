@@ -42,7 +42,8 @@ Singleton {
     function copy(id) {
         if (!/^[0-9]+$/.test(id))
             return;
-        Quickshell.execDetached(["bash", "-c", "set -o pipefail; clipvault get \"$1\" | wl-copy", "clipboard-copy", id]);
+        // outside the unit: wl-copy holds the clipboard, and would lose it when the shell restarts
+        Quickshell.execDetached(Config.app(["bash", "-c", "set -o pipefail; clipvault get \"$1\" | wl-copy", "clipboard-copy", id]));
         Panels.hide("clipboard");
     }
 

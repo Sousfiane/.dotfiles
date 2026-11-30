@@ -2,7 +2,6 @@ import Quickshell
 import Quickshell.Hyprland
 import QtQuick
 import QtQuick.Layouts
-import qs.config
 import qs.services.shell
 import qs.services.windows
 import qs.components.panel

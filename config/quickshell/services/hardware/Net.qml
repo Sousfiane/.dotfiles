@@ -104,7 +104,7 @@ Singleton {
     // NetworkManager's own editor, for what the panel doesn't do (static IP, DNS, MTU, VPN...)
     function editConnections() {
         Panels.hide("network");
-        Quickshell.execDetached(["uwsm-app", "--", "nm-connection-editor"]);
+        Quickshell.execDetached(Config.app(["nm-connection-editor"]));
     }
 
     // a click on a detail copies it
@@ -250,7 +250,7 @@ Singleton {
 
     // captive portals
     function signIn() {
-        Quickshell.execDetached(["uwsm-app", "--", "xdg-open", "http://neverssl.com"]);
+        Quickshell.execDetached(Config.app(["xdg-open", "http://neverssl.com"]));
     }
 
     function recheck() {

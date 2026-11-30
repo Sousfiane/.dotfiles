@@ -32,7 +32,7 @@ Singleton {
 
     Process {
         id: updater
-        command: ["uwsm-app", "--", ...Config.floatingTerm(["bash", "-c", "yay -Syu; echo; read -rp 'Press Enter to close...'"])]
+        command: Config.app(Config.floatingTerm(["bash", "-c", "yay -Syu; echo; read -rp 'Press Enter to close...'"]))
         onExited: root.refresh()
     }
 

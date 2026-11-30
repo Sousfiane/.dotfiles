@@ -155,7 +155,7 @@ Singleton {
             return;
         Panels.hide(panel);
         // the command as arguments of bash, never in its script: a package name is only ever an argument
-        runner.command = ["uwsm-app", "--", ...Config.floatingTerm(["bash", "-c", '"$@"; echo; read -rp "Press Enter to close..."', "bash", ...cmd])];
+        runner.command = Config.app(Config.floatingTerm(["bash", "-c", '"$@"; echo; read -rp "Press Enter to close..."', "bash", ...cmd]));
         runner.running = true;
     }
 

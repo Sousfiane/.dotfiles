@@ -19,6 +19,11 @@ Singleton {
         return ["xdg-terminal-exec", "--app-id=" + floatingClass, "--", ...cmd];
     }
 
+    // command line that starts `cmd` outside the shell's own unit, where it would close when that restarts
+    function app(cmd) {
+        return ["uwsm-app", "--", ...cmd];
+    }
+
     // the pointer held in a screen's top-left corner opens the overview (not over a fullscreen window)
     property bool hotCorner: true
 

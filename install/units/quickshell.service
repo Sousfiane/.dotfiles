@@ -1,10 +1,12 @@
 # The shell (config/quickshell): bar, wallpaper, dock, notifications, panels, lock screen and polkit agent,
-# all in this one process. A user service so that a crash brings it straight back: with Hyprland's
-# misc.allow_session_lock_restore (misc.lua), even a lock screen that crashed while locked comes back
-# locked. steps/services.sh enables it from here (systemctl --user enable <this file>); uwsm starts it with
-# the session and stops it at the end.
+# all in this one process. A user service so that it always comes back: Quickshell starts itself again after most
+# crashes (in place: same PID, systemd doesn't see them), and systemd does however else it ended. With Hyprland's
+# misc.allow_session_lock_restore (misc.lua), even a lock screen that went away while locked comes back locked.
+# steps/services.sh enables it from here (systemctl --user enable <this file>); uwsm starts it with the session and
+# stops it at the end.
 #
-#   systemctl --user restart quickshell     restart it by hand (`qs kill` stops it: a clean exit isn't restarted)
+#   systemctl --user restart quickshell     restart it by hand (after `qs kill` it comes back too)
+#   systemctl --user stop quickshell        stop it
 
 [Unit]
 Description=Quickshell, the desktop shell
@@ -18,19 +20,17 @@ StartLimitIntervalSec=0
 [Service]
 # exec: started once qs itself runs, so a qs that can't be run fails the start instead of looking started
 Type=exec
-# jemalloc (Quickshell's allocator) kept lean: by default it makes 4 arenas per CPU thread, and the kernel
-# (THP "always") can round their scattered small blocks up to 2 MB pages. Four arenas and no huge pages, as
-# DankMaterialShell does. The apps it starts inherit this, which only matters to those on the system jemalloc (fd)
-Environment=MALLOC_CONF=thp:never,narenas:4
-# On NVIDIA, Quickshell is shown only NVIDIA's EGL driver: otherwise it also loads Mesa's (and LLVM), unused
-# (~10 MB). Only when the NVIDIA driver is loaded, so another machine starts it the plain way
-# ($$ is a $ for the shell: systemd expands $ itself)
-ExecStart=/bin/sh -c 'v=/usr/share/glvnd/egl_vendor.d/10_nvidia.json; if [ -e /proc/driver/nvidia/version ] && [ -e "$$v" ]; then export __EGL_VENDOR_LIBRARY_FILENAMES="$$v"; fi; exec qs'
-Restart=on-failure
+ExecStart=/usr/bin/qs --no-color
+# however it ended: it's the lock screen
+Restart=always
 # at once, then less and less often while it keeps failing (a broken QML file), up to every 30 s
 RestartSec=1
 RestartSteps=6
 RestartMaxDelaySec=30
+# out of memory: something it runs (a thumbnail, git) being killed doesn't stop it, and the apps (200) go before it
+# (100: the lowest a user service can have)
+OOMPolicy=continue
+OOMScoreAdjust=100
 Slice=session-graphical.slice
 
 [Install]

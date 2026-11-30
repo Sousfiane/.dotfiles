@@ -65,14 +65,13 @@ Singleton {
         return Images.icon(entry?.icon ?? game?.art ?? cls.toLowerCase(), "application-x-executable");
     }
 
-    // starts a desktop entry, or one of its actions. Through uwsm-app, as everything here that may start an app: in
-    // the shell's own unit, it would close when that restarts
+    // starts a desktop entry, or one of its actions
     function run(entry, action) {
         const command = action ? action.command : entry.command;
         const cmd = entry.runInTerminal ? Config.floatingTerm(command) : command;
 
         Quickshell.execDetached({
-            command: ["uwsm-app", "--", ...cmd],
+            command: Config.app(cmd),
             workingDirectory: entry.workingDirectory
         });
     }

@@ -151,7 +151,8 @@ Singleton {
     }
 
     function copy(text) {
-        Quickshell.execDetached(["wl-copy", "--", text]);
+        // outside the unit: wl-copy holds the clipboard, and would lose it when the shell restarts
+        Quickshell.execDetached(Config.app(["wl-copy", "--", text]));
     }
 
     // ---------- calculator ----------
@@ -207,13 +208,13 @@ Singleton {
                 name: cmd,
                 detail: "in a terminal",
                 // the window stays until a key, so the output can be read
-                run: () => Quickshell.execDetached(["uwsm-app", "--", ...Config.floatingTerm(["bash", "-c", cmd + "\nprintf '\\n[exit %d: press a key]' $?; read -rsn1"])])
+                run: () => Quickshell.execDetached(Config.app(Config.floatingTerm(["bash", "-c", cmd + "\nprintf '\\n[exit %d: press a key]' $?; read -rsn1"])))
             },
             {
                 glyph: Icons.terminal,
                 name: cmd,
                 detail: "in the background",
-                run: () => Quickshell.execDetached(["uwsm-app", "--", "bash", "-c", cmd])
+                run: () => Quickshell.execDetached(Config.app(["bash", "-c", cmd]))
             }
         ];
     }
@@ -231,14 +232,14 @@ Singleton {
                 glyph: Icons.web,
                 name: url,
                 detail: "open",
-                run: () => Quickshell.execDetached(["uwsm-app", "--", "xdg-open", url])
+                run: () => Quickshell.execDetached(Config.app(["xdg-open", url]))
             });
         }
         rows.push({
             glyph: Icons.web,
             name: text,
             detail: "search the web",
-            run: () => Quickshell.execDetached(["uwsm-app", "--", "xdg-open", Config.searchUrl + encodeURIComponent(text)])
+            run: () => Quickshell.execDetached(Config.app(["xdg-open", Config.searchUrl + encodeURIComponent(text)]))
         });
         return rows;
     }
@@ -265,8 +266,8 @@ Singleton {
                     detail: f.folder,
                     // with its default app, as Nautilus opens it (gio: the defaults set in its "Open With",
                     // and a terminal app such as Neovim started in a terminal, which xdg-open can't do)
-                    run: () => Quickshell.execDetached(["uwsm-app", "--", "gio", "open", f.path]),
-                    alt: () => Quickshell.execDetached(["uwsm-app", "--", "gio", "open", f.dir])
+                    run: () => Quickshell.execDetached(Config.app(["gio", "open", f.path])),
+                    alt: () => Quickshell.execDetached(Config.app(["gio", "open", f.dir]))
                 }));
     }
 

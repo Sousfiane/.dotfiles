@@ -19,7 +19,6 @@ while [ "$answer" -ne 124 ] && [ "$tries" -lt 18 ]; do
 done
 
 touch "$marker"
-# killed first: a stuck one would take its time to stop. reset-failed: one that crashed too often can start again
+# killed first, so that nothing it still does can hold the restart up
 systemctl --user kill -s KILL quickshell 2>/dev/null
-systemctl --user reset-failed quickshell 2>/dev/null
 systemctl --user --no-block restart quickshell
