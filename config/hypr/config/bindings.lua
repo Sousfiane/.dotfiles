@@ -38,6 +38,8 @@ local menus = {
 	{ key = "Escape", target = "power", description = "Menu: Power" },
 	-- SUPER + / : on the French layout / is SHIFT + :, and a key is matched by what it types without SHIFT
 	{ key = "SHIFT + colon", target = "keybinds", description = "Menu: Keybinds" },
+	-- where / is a key of its own (QWERTY)
+	{ key = "slash", target = "keybinds", description = "Menu: Keybinds" },
 	{ key = "ALT + Space", target = "hub", description = "Menu: Hub" },
 }
 

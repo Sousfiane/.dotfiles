@@ -10,6 +10,8 @@ import qs.config
 // time the panel opens. Their sections are the headers of hypr/config/bindings.lua ("-- 🪟 Window
 // management"): each bind goes under the header its description follows in that file.
 //
+// A key bound by its keycode (the same key on any layout) is named as it's printed on the layout in use.
+//
 // Binds that only differ by a number (workspaces 1-9) become one row, and binds with the same description
 // (play and pause keys) one row with both keys.
 Singleton {
@@ -63,19 +65,38 @@ Singleton {
 
     readonly property var modNames: [[64, "SUPER"], [4, "CTRL"], [8, "ALT"], [1, "SHIFT"]]
 
+    // keycode -> what it types without SHIFT (an XKB name: "twosuperior", "a"), in the layout in use
+    property var keymap: ({})
+
+    // `xkbcli compile-keymap`: "<TLDE> = 49;" and "key <TLDE> { [ twosuperior, asciitilde ] };"
+    function readKeymap(text) {
+        const codes = {}, out = {};
+        const code = /<(\w+)>\s*=\s*(\d+);/g, key = /key <(\w+)>\s*\{\s*\[\s*(\w+)/g;
+        let m;
+        while ((m = code.exec(text)) !== null)
+            codes[m[1]] = m[2];
+        while ((m = key.exec(text)) !== null)
+            if (codes[m[1]])
+                out[codes[m[1]]] = m[2];
+        return out;
+    }
+
     // a key's name as it's printed on the keyboard
     function keyName(b) {
         if (b.mouse)
             return { "mouse:272": "Left click", "mouse:273": "Right click", "mouse:274": "Middle click" }[b.key] ?? b.key;
         if (b.key === "" && b.keycode >= 10 && b.keycode <= 19)
             return String((b.keycode - 9) % 10);          // the number row, bound by keycode
-        if (b.key === "")
+        const key = b.key !== "" ? b.key : keymap[b.keycode];
+        if (!key)
             return "code " + b.keycode;
         const named = {
             "TAB": "Tab",
             "Return": "Enter",
             "Escape": "Esc",
             "Caps_Lock": "Caps Lock",
+            "mouse_down": "Wheel down",
+            "mouse_up": "Wheel up",
             "slash": "/",
             "question": "?",
             "colon": ":",
@@ -83,6 +104,17 @@ Singleton {
             "comma": ",",
             "period": ".",
             "exclam": "!",
+            "twosuperior": "²",
+            "grave": "`",
+            "dead_grave": "`",
+            "dead_circumflex": "^",
+            "apostrophe": "'",
+            "minus": "-",
+            "equal": "=",
+            "less": "<",
+            "backslash": "\\",
+            "bracketleft": "[",
+            "bracketright": "]",
             "XF86AudioRaiseVolume": "Volume up",
             "XF86AudioLowerVolume": "Volume down",
             "XF86AudioMute": "Mute",
@@ -94,12 +126,12 @@ Singleton {
             "XF86KbdBrightnessUp": "Backlight up",
             "XF86KbdBrightnessDown": "Backlight down"
         };
-        if (named[b.key])
-            return named[b.key];
+        if (named[key])
+            return named[key];
         // other media keys: XF86MonBrightnessUp -> Mon Brightness Up
-        if (b.key.startsWith("XF86"))
-            return b.key.slice(4).replace(/([a-z])([A-Z])/g, "$1 $2");
-        return b.key.length === 1 ? b.key.toUpperCase() : b.key;
+        if (key.startsWith("XF86"))
+            return key.slice(4).replace(/([a-z])([A-Z])/g, "$1 $2");
+        return key.length === 1 ? key.toUpperCase() : key;
     }
 
     function combo(b) {
@@ -179,12 +211,24 @@ Singleton {
 
     Process {
         id: proc
-        command: ["hyprctl", "binds", "-j"]
+        // the binds, then the main keyboard's layout as a keymap
+        command: ["sh", "-c", `
+            hyprctl binds -j || exit 1
+            echo @@keymap
+            hyprctl devices -j | jq -r '.keyboards | (map(select(.main))[0] // .[0])
+                | .active_layout_index as $i | [.layout, .variant] | map(split(",")[$i] // "") | .[]' | {
+                read -r layout
+                read -r variant
+                xkbcli compile-keymap --layout "$layout" --variant "$variant" 2>/dev/null
+            }
+            exit 0`]
 
         stdout: StdioCollector {
             onStreamFinished: {
                 try {
-                    root.binds = root.parse(text);
+                    const [binds, keymap] = text.split("@@keymap\n");
+                    root.keymap = root.readKeymap(keymap ?? "");
+                    root.binds = root.parse(binds);
                     root.error = "";
                 } catch (e) {
                     root.error = "couldn't read hyprctl's answer: " + e;
