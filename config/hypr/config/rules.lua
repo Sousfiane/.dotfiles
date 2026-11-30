@@ -34,18 +34,53 @@ hl.window_rule({
 	size = { floating.size.x, floating.size.y }, -- the same as SUPER + SHIFT + F
 })
 
--- Apps open where you are, next to the focused window in the strip, as macOS opens them on the current
--- Space: SUPER + B, C, E go to the app if it's open (bindings.lua), and ALT + Tab finds the rest; where an
--- app lives is up to you. One exception: games, below.
+-- Each workspace has its theme: an app's windows open on its workspace, shown as they do. 1 terminal, 2 browser,
+-- 3 chat, 4 games, 5 media, 6 creation. Anything else opens where you are, next to the focused window in the strip.
+-- Only where a window opens: it can be moved anywhere after. Which screen they're on: monitors.lua.
 
--- Gaming on 4: the launchers and the games. Steam, its web helper and every Proton game (steam_app_*,
--- also what Heroic's umu runs give, steam_app_default); Heroic; gamescope. Games that pick their own
+-- the floating terminal (FloatingTerm) is another class: it stays where you are
+hl.window_rule({
+	name = "terminal-on-ws1",
+	match = { class = "^(kitty)$" },
+	workspace = "1",
+})
+
+-- not its picture-in-picture, which is for watching from elsewhere
+hl.window_rule({
+	name = "browser-on-ws2",
+	match = { class = "^(zen)$", title = "negative:^(Picture-in-Picture)$" },
+	workspace = "2",
+})
+
+hl.window_rule({
+	name = "chat-on-ws3",
+	match = { class = "^(vesktop)$" },
+	workspace = "3",
+})
+
+-- Games on 4: the launchers and the games. Steam, its web helper and every Proton game (steam_app_*,
+-- also what Heroic's umu runs give, steam_app_default); Heroic; gamescope; Prism Launcher and Minecraft (its
+-- class has the version: "Minecraft* 1.21.11"). Games that pick their own
 -- class (native ones, a game run in plain Wine: its .exe) are listed by name, so other Wine programs
 -- stay where they open
 hl.window_rule({
-	name = "gaming-on-ws4",
-	match = { class = "(?i)^(steam.*|heroic|gamescope|cs2)$" },
+	name = "games-on-ws4",
+	match = { class = "(?i)^(steam.*|heroic|gamescope|cs2|(org\\.prismlauncher\\.)?prismlauncher|minecraft.*)$" },
 	workspace = "4",
+})
+
+-- silent: music put on doesn't take you there
+hl.window_rule({
+	name = "media-on-ws5",
+	match = { class = "(?i)^(spotify|vlc)$" },
+	workspace = "5 silent",
+})
+
+-- OBS, GIMP, REAPER, Vegas (Wine's class is its .exe)
+hl.window_rule({
+	name = "creation-on-ws6",
+	match = { class = "(?i)^(obs|com\\.obsproject\\.studio|gimp.*|reaper|vegas130\\.exe)$" },
+	workspace = "6",
 })
 
 -- OBS gets background rendering

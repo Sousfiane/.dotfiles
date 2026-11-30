@@ -25,9 +25,9 @@ Singleton {
     function focusWorkspace(id) {
         Hyprland.dispatch(`hl.dsp.focus({ workspace = ${id} })`);
     }
-    // the first one without a window
+    // the first one without a window, skipping those kept for another screen (hypr/config/monitors.lua)
     function focusEmptyWorkspace() {
-        Hyprland.dispatch('hl.dsp.focus({ workspace = "empty" })');
+        Hyprland.dispatch('hl.dsp.focus({ workspace = "emptym" })');
     }
     function moveWorkspace(id, monitor) {
         Hyprland.dispatch(`hl.dsp.workspace.move({ workspace = ${id}, monitor = "${monitor}" })`);

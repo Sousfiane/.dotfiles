@@ -82,6 +82,7 @@ local function load()
 				end
 			end
 		end,
+		workspace_rule = function() end,
 		get_monitors = function(options)
 			if options ~= nil and options.all then
 				return monitors

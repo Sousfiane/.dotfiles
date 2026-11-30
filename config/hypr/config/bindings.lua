@@ -87,7 +87,8 @@ hl.bind(
 -- 🖥️ Applications
 --------------------------------------------------
 
--- the terminal always opens a new one, here; the others go to the default app when it's open (actions/apps.lua)
+-- the terminal always opens a new one, on its workspace (rules.lua); the others go to the default app when it's open
+-- (actions/apps.lua)
 local apps = require("actions.apps")
 
 hl.bind("SUPER + Return", hl.dsp.exec_cmd("uwsm-app -- xdg-terminal-exec"), { description = "Open terminal" })
@@ -210,7 +211,7 @@ hl.bind("SUPER + SHIFT + Tab", hl.dsp.focus({ workspace = "m-1" }), { descriptio
 
 hl.bind("SUPER + CTRL + Tab", hl.dsp.focus({ workspace = "previous" }), { description = "Toggle previous workspace" })
 
-hl.bind("SUPER + SHIFT + N", hl.dsp.focus({ workspace = "empty" }), { description = "Go to first empty workspace" })
+hl.bind("SUPER + SHIFT + N", hl.dsp.focus({ workspace = "emptym" }), { description = "Go to first empty workspace" })
 
 --------------------------------------------------
 -- 🖱️ Mouse actions

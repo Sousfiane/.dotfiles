@@ -5,6 +5,9 @@
 -- Hyprland, as in Hyprland's own default config
 hl.monitor({ output = "", mode = "preferred", position = "auto", scale = "auto" })
 
+local ASUS = "desc:ASUSTek COMPUTER INC VG259QR M5LMQS094202"
+local IIYAMA = "desc:iiyama Corporation PL2488H 0"
+
 -- the screens named here, left to right, with what the displays panel changed on top (actions/displays.lua)
 local displays = require("actions.displays")
 local tv = require("actions.tv")
@@ -24,11 +27,17 @@ displays.define({
 	toggle = tv.toggle,
 })
 displays.define({
-	output = "desc:ASUSTek COMPUTER INC VG259QR M5LMQS094202",
+	output = ASUS,
 	mode = "1920x1080@165",
 	scale = 1,
 	main = true,
 })
-displays.define({ output = "desc:iiyama Corporation PL2488H 0", mode = "1920x1080@60", scale = 1 })
+displays.define({ output = IIYAMA, mode = "1920x1080@60", scale = 1 })
 
 displays.load()
+
+-- The themed workspaces (rules.lua) each on their screen, games on the 165 Hz one; the others open on the focused
+-- screen. While a screen is off, its workspaces are on another.
+for id, output in pairs({ ASUS, ASUS, IIYAMA, ASUS, IIYAMA, ASUS }) do
+	hl.workspace_rule({ workspace = tostring(id), monitor = output, default = id == 1 or id == 3 })
+end
