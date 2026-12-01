@@ -115,6 +115,7 @@ DropdownPanel {
             displaced: Transition {
                 Anim {
                     property: "y"
+                    duration: Motion.resize      // along with the list's height
                 }
             }
 

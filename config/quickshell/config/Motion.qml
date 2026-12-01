@@ -18,6 +18,7 @@ Singleton {
     readonly property int fast: 120      // hover, colour, toggles, small state changes
     readonly property int normal: 200    // moves and entrances
     readonly property int out: 150       // exits
+    readonly property int resize: 150    // a panel growing or shrinking around its content
     readonly property int slow: 350      // full-screen fades (lock screen, wallpaper)
     readonly property int barIn: 140     // the bar sliding in: snappier than a panel
     readonly property int barOut: 100    // the bar sliding out

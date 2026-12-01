@@ -83,7 +83,7 @@ Scope {
     }
     Timer {
         id: switchEnd
-        interval: Motion.normal + 50
+        interval: Motion.resize + 50
         onTriggered: root.switching = false
     }
 
@@ -286,11 +286,15 @@ Scope {
                         height: targetHeight
                         Behavior on width {
                             enabled: card.animates
-                            Anim {}
+                            Anim {
+                                duration: Motion.resize
+                            }
                         }
                         Behavior on height {
                             enabled: card.animates
-                            Anim {}
+                            Anim {
+                                duration: Motion.resize
+                            }
                         }
 
                         // the height the compact window holds: the tallest the card has been since it opened

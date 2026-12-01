@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
+import qs.config
 
 // A list that grows with its rows up to `maxHeight`, then scrolls, with a gutter for the scrollbar. With `fill`, it
 // also takes whatever height is left, where its view is given more than it asks for (a page of the hub).
@@ -15,7 +16,9 @@ RowList {
     property real shownHeight: Math.min(contentHeight, maxHeight)
     Behavior on shownHeight {
         enabled: root.animateHeight
-        Anim {}
+        Anim {
+            duration: Motion.resize
+        }
     }
 
     function scrollBy(d) {
