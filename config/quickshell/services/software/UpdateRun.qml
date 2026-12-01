@@ -80,6 +80,8 @@ Scope {
         tell({
             do: "dismiss"
         });
+        // closed from here: the helper leaving first would be logged as a socket error
+        socket.connected = false;
         state = null;
         lines.clear();
     }
