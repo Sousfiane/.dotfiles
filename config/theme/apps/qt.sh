@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Qt apps: qt6ct (qt6ct-kde, their platform theme: QT_QPA_PLATFORMTHEME in uwsm/env) and the Darkly style can
+# Qt apps: qt6ct (qt6ct-kde, their platform theme: QT_QPA_PLATFORMTHEME in uwsm/env) and KDE's libraries can
 # only read their own formats, so they're written from the theme:
 #   ~/.config/qt6ct/colors/<palette>.colors    colours, a KDE colour scheme
-#   ~/.config/kdeglobals                       the same colours ([Colors:*] only), which Darkly reads
+#   ~/.config/kdeglobals                       the same colours ([Colors:*] only), for KDE's libraries
 #   ~/.config/qt6ct/qt6ct.conf                 style, fonts, icons, and which colours
 # Open apps follow: qt6ct watches its config. Each palette has its own file, since KDE's libraries keep a scheme
 # they've read: a new name is what makes them read it (a palette edited by hand shows in apps opened after).
@@ -16,8 +16,7 @@ scheme="$HOME/.config/qt6ct/colors/$(jq -r '.palette' "$file").colors"
 
 # ---------- qt6ct ----------
 
-# The style is Darkly (rounded, from the AUR), which takes its colours from the scheme below; without it Qt falls
-# back to Fusion
+# The style is Fusion, Qt's own, which takes its colours from the scheme below
 qt6ct() {
     theme_header ";"
     # the scheme's path is ours, not the theme's: from the palette's file name, as $scheme
@@ -55,8 +54,7 @@ colors() {
         group("View";            "overlay";       "surface";      "text";   "subtle"),
         # rose is too faint on a light palette
         group("Button";          "overlay";       "surface";      (if $t.dark then "rose" else "text" end); "subtle"),
-        # like the highlighted rows of the shell. Darkly also puts its text on a checked button, over the iris
-        # that View has for focus
+        # like the highlighted rows of the shell
         group("Selection";       "iris";          "iris";         "base";   "overlay"),
         group("Tooltip";         "highlightLow";  "surface";      "subtle"; "muted"),
         group("Complementary";   "base";          "surface";      "text";   "subtle"),
@@ -71,9 +69,9 @@ colors() {
     ' <<<"$theme"
 }
 
-# Darkly takes some colours straight from kdeglobals: the menu bar from Header, text fields from View... Without
-# them they fall back to KDE's light defaults (dark menu bar text, white fields). kdeglobals also holds the KDE
-# apps' own settings (the file dialog's): those stay, only [Colors:*] and [ColorEffects:*] are replaced
+# KDE's libraries can take colours straight from kdeglobals, and without them fall back to their light defaults.
+# kdeglobals also holds the KDE apps' own settings (the file dialog's): those stay, only [Colors:*] and
+# [ColorEffects:*] are replaced
 kdeglobals() {
     local file="$HOME/.config/kdeglobals"
     # the file as the apps left it, without its colour groups or the blank lines they leave at the end

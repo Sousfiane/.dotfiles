@@ -68,7 +68,6 @@ exists "Nautilus's extension" "$HOME/.local/share/nautilus-python/extensions/liv
 
 part Qt
 exists "qt6ct" /usr/lib/qt6/plugins/platformthemes/libqt6ct.so
-exists "Darkly" /usr/lib/qt6/plugins/styles/darkly6.so /usr/lib/qt6/plugins/styles/*arkly*
 
 part Shell
 if command -v vivid >/dev/null; then
