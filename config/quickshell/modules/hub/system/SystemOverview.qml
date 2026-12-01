@@ -141,8 +141,8 @@ ColumnLayout {
                 delegate: SystemBar {
                     required property var modelData
                     name: modelData.mount
-                    fraction: modelData.used / modelData.size
-                    text: SysMon.bytes(modelData.used) + " / " + SysMon.bytes(modelData.size)
+                    fraction: modelData.size > 0 ? modelData.used / modelData.size : 0
+                    text: modelData.size > 0 ? SysMon.bytes(modelData.used) + " / " + SysMon.bytes(modelData.size) : "offline"
                 }
             }
         }

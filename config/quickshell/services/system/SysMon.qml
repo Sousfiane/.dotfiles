@@ -35,7 +35,7 @@ Singleton {
         readHistory = [];
         writeHistory = [];
         lastIo = null;
-        df.running = true;
+        readDisks();
     }
 
     function pushed(list, v) {
@@ -125,7 +125,9 @@ Singleton {
 
     // ---------- disks ----------
 
-    property var disks: []               // [{ mount, size, used }] in bytes
+    property var localDisks: []          // [{ mount, size, used }] in bytes
+    property var netDisks: []            // the same, size 0 for one that doesn't answer
+    readonly property var disks: localDisks.concat(netDisks).sort((a, b) => a.mount < b.mount ? -1 : 1)
 
     // bytes per second over every local drive
     property var lastIo: null            // [read, written, ms]
@@ -231,29 +233,60 @@ done; echo none`]
         }
     }
 
-    // local disks, and network ones that answer within 3 s (a NAS that is down must not hang this)
+    // "size used mount" lines (the mount last: it may hold spaces)
+    function parseDf(text) {
+        return text.split("\n").map(l => l.trim().match(/^(\d+)\s+(\d+)\s+(.*)$/)).filter(f => f).map(f => ({
+                    mount: f[3],
+                    size: Number(f[1]),
+                    used: Number(f[2])
+                }));
+    }
+
+    function readDisks() {
+        df.running = true;
+        netDf.running = true;
+    }
+
+    // the local disks. Network ones are apart: a NAS that is down must not hold these back
     Process {
         id: df
-        command: ["timeout", "3", "df", "-B1", "--output=size,used,target", "-x", "tmpfs", "-x", "devtmpfs", "-x", "efivarfs", "-x", "overlay", "-x", "squashfs"]
+        command: ["timeout", "3", "df", "-l", "-B1", "--output=size,used,target", "-x", "tmpfs", "-x", "devtmpfs", "-x", "efivarfs", "-x", "overlay", "-x", "squashfs"]
         environment: ({
                 LC_ALL: "C"
             })
         stdout: StdioCollector {
-            onStreamFinished: root.disks = text.trim().split("\n").slice(1).map(l => {
-                    const f = l.trim().match(/^(\d+)\s+(\d+)\s+(.*)$/) ?? [];      // the mount last: it may hold spaces
-                    return {
-                        mount: f[3],
-                        size: Number(f[1]),
-                        used: Number(f[2])
-                    };
-                }).filter(d => d.size > 4e9 && d.mount !== "/boot")
+            onStreamFinished: root.localDisks = root.parseDf(text).filter(d => d.size > 4e9 && d.mount !== "/boot")
+        }
+    }
+
+    // the network ones: those mounted, and those of fstab, which an automount only mounts once they're used: asking
+    // df for the path does it. Each on its own, size 0 when it doesn't answer (df then fails, or gives the parent's)
+    Process {
+        id: netDf
+        command: ["bash", "-c", `types=cifs,smb3,nfs,nfs4,fuse.sshfs
+{ findmnt --fstab -t "$types" -no TARGET; findmnt -t "$types" -no TARGET -l; } | sort -u | {
+    while read -r m; do
+        (
+            line=$(timeout -s KILL 10 df -B1 --output=size,used,target -- "$m" 2>/dev/null | tail -n 1)
+            read -r size used target <<< "$line"
+            [[ $target == "$m" ]] || size=0 used=0
+            echo "$size $used $m"
+        ) &
+    done
+    wait
+}`]
+        environment: ({
+                LC_ALL: "C"
+            })
+        stdout: StdioCollector {
+            onStreamFinished: root.netDisks = root.parseDf(text)
         }
     }
     Timer {
         running: root.active
         interval: 30000                      // disks fill slowly
         repeat: true
-        onTriggered: df.running = true
+        onTriggered: root.readDisks()
     }
 
     // the cores' clock: each core's own file, read with the rest (the cores are known once /proc/stat was
