@@ -62,7 +62,8 @@ ColumnLayout {
         Layout.fillHeight: true
 
         clip: true
-        cellWidth: 220
+        // tiles about 220 wide, filling the row
+        cellWidth: Math.floor(width / Math.max(1, Math.round(width / 220)))
         cellHeight: 166
         currentIndex: 0
 

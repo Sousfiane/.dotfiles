@@ -14,7 +14,7 @@ Rectangle {
     signal clicked
 
     Layout.fillWidth: true
-    implicitHeight: 30
+    implicitHeight: 27
     radius: Theme.radius
     color: current ? Theme.accent : mouse.containsMouse ? Theme.surface : Theme.surfaceClear
     Behavior on color {

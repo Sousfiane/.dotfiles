@@ -104,7 +104,7 @@ RowLayout {
 
     // ---------- the sidebar ----------
     Rectangle {
-        Layout.preferredWidth: 204
+        Layout.preferredWidth: 192
         Layout.fillHeight: true
         radius: Theme.radiusLarge
         color: Theme.withAlpha(Theme.overlay, 0.35)
@@ -157,7 +157,7 @@ RowLayout {
                 ColumnLayout {
                     id: rows
                     width: parent.width
-                    spacing: 12
+                    spacing: 10
 
                     Repeater {
                         model: root.groups

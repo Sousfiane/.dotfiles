@@ -104,6 +104,7 @@ printf 'Monitors\\t%s\\n' "$(hyprctl monitors -j 2>/dev/null | jq -r '[.[] | "\\
                     }
 
                     Txt {
+                        Layout.fillWidth: true          // shortened when the card is too narrow
                         Layout.maximumWidth: 380
                         font.family: Theme.fonts.mono
                         text: modelData[1]

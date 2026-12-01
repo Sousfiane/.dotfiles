@@ -12,8 +12,8 @@ DropdownPanel {
     name: "hub"
     edge: "center"
     ipc: false
-    cardWidth: 940
-    cardHeight: 800          // the whole sidebar
+    cardWidth: 880
+    cardHeight: 720          // the whole sidebar
 
     readonly property var pages: SettingsPages.all
     onPagesChanged: Hub.pages = pages
