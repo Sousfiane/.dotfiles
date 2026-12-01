@@ -48,6 +48,8 @@ Singleton {
     readonly property string packageInstall: glyph(0xF19D8)  // md-package_variant_plus
     readonly property string packageRemove: glyph(0xF19D7)   // md-package_variant_minus
     readonly property string check: glyph(0xF012C)
+    readonly property string alert: glyph(0xF0026)         // md-alert
+    readonly property string cross: glyph(0xF0156)         // md-close
     readonly property string keyboard: glyph(0xF030C)      // md-keyboard
     readonly property string mouse: glyph(0xF037D)         // md-mouse
     readonly property string defaultApps: glyph(0xF0614)   // md-application

@@ -123,10 +123,10 @@ Singleton {
                 label: "Updates",
                 icon: Icons.update,
                 tint: Theme.gold,
-                words: "upgrade packages pacman yay software",
+                words: "upgrade packages pacman yay aur software",
                 view: updates,
                 fill: true,
-                panelWidth: 460,
+                panelWidth: 560,
                 badge: Updates.count
             },
             picker("install", {

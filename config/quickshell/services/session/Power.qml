@@ -3,6 +3,7 @@ import Quickshell
 import QtQuick
 import qs.config
 import qs.services.shell
+import qs.services.software
 
 // The power menu's actions, each with its letter, icon and what it runs.
 Singleton {
@@ -49,6 +50,9 @@ Singleton {
         Panels.hide("power");
         if (action.run)
             action.run();
+        // not in the middle of an update: shown instead
+        else if (Updates.updating)
+            Panels.show("updates");
         else
             Quickshell.execDetached(action.command);
     }

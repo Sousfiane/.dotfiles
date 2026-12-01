@@ -12,7 +12,7 @@ import qs.services.shell
 //   remove    the packages installed on purpose (pacman -Qe), the AUR ones marked, with the dotfiles' package
 //             list each is in (install/packages), since removing one there doesn't take it off the list
 //
-// Either runs yay in a floating terminal, like the updates panel: sudo's password, AUR build files and
+// Either runs yay in a floating terminal: sudo's password, AUR build files and
 // pacman's [Y/n] are all answered there, and the lists are read again when it closes.
 Singleton {
     id: root
