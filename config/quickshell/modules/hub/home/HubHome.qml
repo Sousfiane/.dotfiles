@@ -5,7 +5,6 @@ import qs.services.hardware
 import qs.services.info
 import qs.services.notifications
 import qs.services.session
-import qs.services.shell
 import qs.components.ui
 import qs.modules.weather
 

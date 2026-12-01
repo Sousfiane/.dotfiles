@@ -144,8 +144,11 @@ RowLayout {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
 
-                // a row kept on screen, when the sidebar is taller than the card
+                // a row kept on screen, when the sidebar is taller than the card. Called later as it is, not from a
+                // function of the row's: a search replaces the rows, which may be gone by then
                 function reveal(row) {
+                    if (!row)
+                        return;
                     const y = row.mapToItem(contentItem, 0, 0).y;
                     contentY = Math.max(0, y + row.height - height, Math.min(contentY, y));
                 }
@@ -180,10 +183,7 @@ RowLayout {
                                     current: root.page.id === modelData.id
                                     onClicked: root.show(modelData.id)
                                     onCurrentChanged: if (current)
-                                        Qt.callLater(() => {
-                                            if (row)
-                                                sidebar.reveal(row);
-                                        })
+                                        Qt.callLater(sidebar.reveal, row)
                                 }
                             }
                         }
