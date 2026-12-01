@@ -4,7 +4,7 @@ import qs.config
 import qs.services.info
 import qs.components.ui
 
-// The hub's list of one day's events under the calendar: up to five, each with its time (or "All day",
+// The hub's list of one day's events, next to the calendar: up to eight, each with its time (or "All day",
 // or the part of a multi-day event on that day), calendar and place. Also the calendar's error.
 ColumnLayout {
     id: root
@@ -13,7 +13,7 @@ ColumnLayout {
     property date today: new Date()     // the hub's clock, so "Today" moves at midnight
     readonly property var events: Calendar.eventsOn(day.getFullYear(), day.getMonth(), day.getDate())
 
-    spacing: 6
+    spacing: 10
 
     RowLayout {
         Layout.fillWidth: true
@@ -31,7 +31,7 @@ ColumnLayout {
     }
 
     Repeater {
-        model: root.events.slice(0, 5)
+        model: root.events.slice(0, 8)
 
         delegate: RowLayout {
             id: evRow
@@ -69,22 +69,17 @@ ColumnLayout {
                 Layout.fillWidth: true
                 spacing: 0
 
-                RowLayout {
+                Txt {
                     Layout.fillWidth: true
-                    spacing: 8
+                    variant: "row"
+                    font.bold: true
+                    text: evRow.modelData.title
+                    elide: Text.ElideRight
+                }
 
-                    Txt {
-                        Layout.fillWidth: true
-                        variant: "row"
-                        font.bold: true
-                        text: evRow.modelData.title
-                        elide: Text.ElideRight
-                    }
-
-                    Txt {
-                        variant: "small"
-                        text: evRow.when
-                    }
+                Txt {
+                    variant: "small"
+                    text: evRow.when
                 }
 
                 Txt {
@@ -98,9 +93,9 @@ ColumnLayout {
     }
 
     Txt {
-        visible: root.events.length > 5
+        visible: root.events.length > 8
         variant: "small"
-        text: "+ " + (root.events.length - 5) + " more"
+        text: "+ " + (root.events.length - 8) + " more"
     }
 
     Txt {

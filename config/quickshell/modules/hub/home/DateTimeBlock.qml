@@ -15,12 +15,13 @@ ColumnLayout {
 
     Txt {
         text: Qt.formatDateTime(clock.date, "HH:mm")
-        font.pixelSize: Theme.fontSize + 18
+        font.pixelSize: Theme.fontSize + 30
         font.bold: true
     }
 
     Txt {
         variant: "dim"
+        font.pixelSize: Theme.fontSize + 1
         text: Qt.formatDateTime(clock.date, "dddd d MMMM")
     }
 }

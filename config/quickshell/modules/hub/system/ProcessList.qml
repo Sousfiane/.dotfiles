@@ -9,7 +9,7 @@ import qs.components.ui
 // using the GPU, busiest first (services/system/Processes.qml), scrolling, each one can be ended. The rows hold still
 // under the pointer.
 //
-// Keys (SettingsView passes them on through HubSystem and its tab): j k / arrows, PgUp PgDn, Home End select a process,
+// Keys (HubView passes them on through HubSystem and its tab): j k / arrows, PgUp PgDn, Home End select a process,
 // x or Delete asks it to quit (TERM), Shift + X or Shift + Delete kills it (KILL), Esc unselects. The pointer
 // on a row shows its ×, the same as x.
 Rectangle {

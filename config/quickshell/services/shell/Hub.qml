@@ -2,7 +2,7 @@ pragma Singleton
 import Quickshell
 import QtQuick
 
-// What the hub shows: "home", one of its tools, or a page of its settings (SettingsPages). Most of these are also a
+// The hub's page on show: "home", one of its tools, or one of its settings (HubPages). Most of these are also a
 // panel of their own, by the same name.
 Singleton {
     property string tab: "home"

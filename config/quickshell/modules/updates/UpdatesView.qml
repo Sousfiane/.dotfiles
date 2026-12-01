@@ -56,6 +56,7 @@ ColumnLayout {
 
     ScrollList {
         id: list
+        fill: true
         visible: Updates.count > 0
         model: Updates.packages
 
@@ -85,6 +86,7 @@ ColumnLayout {
     }
 
     EmptyState {
+        fill: true
         visible: Updates.count === 0
         text: Updates.failed ? "Check your network, then press r to retry" : Updates.checking ? "Checking for updates…" : "Nothing to update"
     }

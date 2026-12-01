@@ -5,7 +5,7 @@ import qs.config
 import qs.services.info
 import qs.components.ui
 
-// The hub's month calendar: the month's name with arrows (click it for today), the days in a grid
+// The hub's month calendar: the month's name with arrows (click it for today), the days in a grid as big as its place,
 // from Monday with a dot per event, the selected day outlined. Scroll over it to change month.
 // The keys are the hub's: it calls shiftMonth, moveDay and goToday.
 ColumnLayout {
@@ -108,9 +108,11 @@ ColumnLayout {
     }
 
     // ---------- calendar grid ----------
-    Grid {
-        Layout.alignment: Qt.AlignHCenter
+    GridLayout {
+        Layout.fillWidth: true
+        Layout.fillHeight: true
         columns: 7
+        uniformCellWidths: true
         columnSpacing: 4
         rowSpacing: 2
 
@@ -121,8 +123,8 @@ ColumnLayout {
             delegate: Txt {
                 required property string modelData
 
-                width: 42
-                height: 22
+                Layout.fillWidth: true
+                Layout.preferredHeight: 22
                 horizontalAlignment: Text.AlignHCenter
                 verticalAlignment: Text.AlignVCenter
                 variant: "small"
@@ -144,8 +146,10 @@ ColumnLayout {
                 readonly property bool isSelected: Calendar.sameDay(modelData.date, cal.selected)
                 readonly property var events: Calendar.eventsOn(modelData.year, modelData.month, modelData.day)
 
-                width: 42
-                height: 30
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                implicitWidth: 42
+                implicitHeight: 30
                 radius: Theme.radius
                 color: isToday ? Theme.accent : dayMouse.containsMouse ? Theme.surface : Theme.surfaceClear
                 border.width: 1
@@ -159,8 +163,8 @@ ColumnLayout {
 
                 Txt {
                     anchors.centerIn: parent
-                    anchors.verticalCenterOffset: -2
-                    variant: "row"
+                    anchors.verticalCenterOffset: -3
+                    font.pixelSize: Theme.fontSize + 1
                     text: dayCell.modelData.day
                     color: dayCell.isToday ? Theme.bgSolid : dayCell.inMonth ? Theme.fg : Theme.dim
                     opacity: dayCell.inMonth || dayCell.isToday ? 1 : 0.5
@@ -172,7 +176,7 @@ ColumnLayout {
                     anchors {
                         horizontalCenter: parent.horizontalCenter
                         bottom: parent.bottom
-                        bottomMargin: 3
+                        bottomMargin: Math.max(3, dayCell.height / 8)
                     }
                     spacing: 2
                     opacity: dayCell.inMonth || dayCell.isToday ? 1 : 0.5

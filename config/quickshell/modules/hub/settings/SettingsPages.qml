@@ -13,7 +13,7 @@ import qs.modules.dotfiles
 import qs.modules.hub.settings.pages
 import qs.modules.hub.system
 
-// The settings' pages, in the sidebar's order, grouped. Most are also a panel of their own (the same view): its
+// The settings' pages, in the sidebar's order, grouped (after Home and the tools: HubPages). Most are also a panel of their own (the same view): its
 // name is the page's id, which its service goes by (Panels.isShown). A new page is an entry here:
 //   id, label, icon, tint    its row in the sidebar
 //   words                    what else the search finds it by
@@ -32,6 +32,7 @@ Singleton {
                 tint: Theme.pine,
                 words: "wifi wi-fi ethernet internet connection",
                 view: network,
+                fill: true,
                 panelWidth: 440
             },
             {
@@ -41,6 +42,7 @@ Singleton {
                 tint: Theme.pine,
                 words: "devices headphones pair",
                 view: bluetooth,
+                fill: true,
                 panelWidth: 460
             }
         ],
@@ -61,6 +63,7 @@ Singleton {
                 tint: Theme.love,
                 words: "audio volume mixer output input microphone",
                 view: mixer,
+                fill: true,
                 panelWidth: 560
             },
             {
@@ -122,6 +125,7 @@ Singleton {
                 tint: Theme.gold,
                 words: "upgrade packages pacman yay software",
                 view: updates,
+                fill: true,
                 panelWidth: 460,
                 badge: Updates.count
             },
@@ -144,6 +148,7 @@ Singleton {
                 tint: Theme.rose,
                 words: "git commit push config",
                 view: dotfiles,
+                fill: true,
                 panelWidth: 560,
                 badge: Dotfiles.count
             }

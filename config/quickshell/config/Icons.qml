@@ -38,6 +38,7 @@ Singleton {
     readonly property string bell: glyph(0xF009C)
     readonly property string bellRing: glyph(0xF009D)
     readonly property string bellOff: glyph(0xF009B)
+    readonly property string home: glyph(0xF02DC)
     readonly property string apps: glyph(0xF003B)
     readonly property string wallpaper: glyph(0xF02E9)
     readonly property string clipboard: glyph(0xF0147)

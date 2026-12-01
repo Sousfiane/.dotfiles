@@ -198,6 +198,7 @@ ColumnLayout {
     // ---------- the file list ----------
     ScrollList {
         id: fileList
+        fill: true
         visible: !menu.diffOpen && Dotfiles.count > 0
         maxHeight: 360
         // keyed by path, so a refresh only touches the rows that changed
@@ -220,6 +221,7 @@ ColumnLayout {
     }
 
     EmptyState {
+        fill: true
         visible: !menu.diffOpen && Dotfiles.count === 0
         text: Dotfiles.failed ? "Check the repository path in Config.qml" : Dotfiles.ahead > 0 ? "Nothing to commit, " + Fmt.plural(Dotfiles.ahead, "commit") + " to push" : "Nothing to commit"
     }
@@ -229,6 +231,7 @@ ColumnLayout {
         id: diff
         visible: menu.diffOpen
         Layout.fillWidth: true
+        Layout.fillHeight: true
         file: menu.selFile
         onBack: menu.closeDiff()
     }

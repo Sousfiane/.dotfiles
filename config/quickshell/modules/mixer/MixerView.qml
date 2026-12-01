@@ -158,6 +158,7 @@ ColumnLayout {
     // tabs 1-4: applications and devices
     ScrollList {
         id: list
+        fill: true
         maxHeight: 440
         visible: Mixer.tab < 4 && Mixer.current.length > 0
         spacing: 4
@@ -191,6 +192,7 @@ ColumnLayout {
     // Config tab: sound cards and their profiles
     ScrollList {
         id: configList
+        fill: true
         maxHeight: 440
         visible: Mixer.tab === 4 && Mixer.cards.length > 0
         spacing: 4
@@ -218,6 +220,7 @@ ColumnLayout {
     }
 
     EmptyState {
+        fill: true
         visible: Mixer.current.length === 0
         text: ["No application is playing audio", "No application is recording", "No output devices", "No input devices", "No sound cards found"][Mixer.tab]
     }

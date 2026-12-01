@@ -7,17 +7,15 @@ import qs.services.notifications
 import qs.services.session
 import qs.services.shell
 import qs.components.ui
-import qs.modules.pickers
 import qs.modules.weather
 
-// The hub's Home, one column: the day, what's playing, the toggles, the calendar and its events, then the tools
-// and the settings. HubPanel keeps it while something else shows (hidden, not removed), so the calendar keeps its
-// month and day.
+// The hub's Home: the day, what's playing, the toggles, then the calendar and the selected day's events side by
+// side, taking the height that's left. HubView keeps it while another page shows (hidden, not removed), so the calendar keeps its month and day.
 ColumnLayout {
     id: root
     spacing: 12
 
-    // a tool, or a page of the settings
+    // a toggle's page
     signal picked(string id)
 
     // Home's own keys: the calendar and the media. False for a key it doesn't use
@@ -76,6 +74,11 @@ ColumnLayout {
         }
 
         WeatherBlock {
+            iconSize: Theme.fontSize + 22
+            tempSize: Theme.fontSize + 18
+            descSize: Theme.fontSize
+            smallSize: Theme.fontSize - 1
+            descWidth: 240
             Layout.fillWidth: false             // nested layouts fill by default: stay against the right edge
             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
         }
@@ -142,52 +145,37 @@ ColumnLayout {
 
     Divider {}
 
-    // ---------- calendar ----------
-    HubCalendar {
-        id: calendar
-        Layout.fillWidth: true
-    }
-
-    Divider {}
-
-    // ---------- events of the selected day ----------
-    HubEvents {
-        Layout.fillWidth: true
-        day: calendar.selected
-        today: calendar.today
-    }
-
-    Divider {}
-
-    // ---------- the tools, and the settings ----------
+    // ---------- calendar, and the events of the selected day ----------
     RowLayout {
         Layout.fillWidth: true
-        spacing: 6
+        Layout.fillHeight: true
+        spacing: 16
 
-        Repeater {
-            model: Pickers.all.filter(p => Hub.tools.includes(p.id))
-
-            delegate: IconPill {
-                required property var modelData
-
-                icon: modelData.icon
-                onClicked: root.picked(modelData.id)
-            }
-        }
-
-        Item {
+        HubCalendar {
+            id: calendar
             Layout.fillWidth: true
+            Layout.fillHeight: true
         }
 
-        Pill {
-            text: "Settings…"
-            implicitHeight: 28
-            fontSize: Theme.fontSize - 1
-            onClicked: root.picked(Hub.lastPage)
+        Rectangle {
+            Layout.fillHeight: true
+            implicitWidth: 1
+            color: Theme.border
+        }
+
+        HubEvents {
+            // nested layouts fill by default: as wide as this, as tall as its events
+            Layout.fillWidth: false
+            Layout.fillHeight: false
+            Layout.preferredWidth: 220
+            Layout.alignment: Qt.AlignTop
+            Layout.topMargin: 4
+            day: calendar.selected
+            today: calendar.today
         }
     }
 
     Hint {
-        text: "h l month • j k day • t today" + (Media.active ? " • p b n media" : "") + " • a c s tools • , settings • right-click a toggle for its page • Esc"
+        text: "h l month • j k day • t today" + (Media.active ? " • p b n media" : "") + " • Tab pages • right-click a toggle for its page • Esc"
     }
 }

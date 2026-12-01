@@ -17,7 +17,7 @@ Rectangle {
 
     Layout.fillWidth: true
     Layout.preferredWidth: 1
-    implicitHeight: 58
+    implicitHeight: 68
     radius: Theme.radius
     opacity: available ? 1 : 0.4
     color: active ? Theme.accent : mouse.containsMouse && available ? Theme.surface : Theme.surfaceClear
@@ -38,7 +38,7 @@ Rectangle {
             anchors.horizontalCenter: parent.horizontalCenter
             text: root.icon
             color: root.active ? Theme.bgSolid : Theme.fg
-            font.pixelSize: Theme.fontSize + 4
+            font.pixelSize: Theme.fontSize + 8
         }
 
         Txt {

@@ -73,6 +73,7 @@ ColumnLayout {
 
     ScrollList {
         id: list
+        fill: true
         visible: Dotfiles.diffLines.length > 0
         maxHeight: 480
         spacing: 0
@@ -107,6 +108,7 @@ ColumnLayout {
     }
 
     EmptyState {
+        fill: true
         visible: Dotfiles.diffLines.length === 0
         text: Dotfiles.diffLoading ? "Loading…" : "No changes against HEAD"
     }

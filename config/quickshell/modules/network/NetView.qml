@@ -205,6 +205,7 @@ ColumnLayout {
     // ---------- devices and networks ----------
     ScrollList {
         id: list
+        fill: true
         visible: Net.rows.length > 0
         model: Net.rows
 
@@ -224,6 +225,7 @@ ColumnLayout {
     }
 
     EmptyState {
+        fill: true
         visible: Net.rows.length === 0
         text: Net.devices.length === 0 ? "No network devices found (is NetworkManager running?)" : !Net.wifiOn && Net.wifiDevice ? "Wi-Fi is off  (w to turn it on)" : Net.scanning ? "Searching for networks…" : "Nothing to show"
     }

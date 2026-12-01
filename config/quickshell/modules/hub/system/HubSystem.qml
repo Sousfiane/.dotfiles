@@ -7,7 +7,7 @@ import qs.components.ui
 // (SystemGpu.qml), there only with an NVIDIA GPU. Each has its process list. Created only while the page shows,
 // and SysMon reads only while it exists: for both, so the graphs carry on from one tab to the other.
 //
-// Keys (SettingsView passes them on): h l / left right the tabs, the rest to the process list (ProcessList.qml).
+// Keys (HubView passes them on): h l / left right the tabs, the rest to the process list (ProcessList.qml).
 ColumnLayout {
     id: root
     spacing: 10

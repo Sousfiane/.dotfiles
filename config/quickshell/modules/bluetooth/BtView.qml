@@ -68,6 +68,7 @@ ColumnLayout {
     // ---------- devices ----------
     ScrollList {
         id: list
+        fill: true
         visible: Bt.list.length > 0
         model: ScriptModel {
             values: Bt.list
@@ -90,6 +91,7 @@ ColumnLayout {
     }
 
     EmptyState {
+        fill: true
         visible: Bt.list.length === 0
         text: !Bt.adapter ? "No Bluetooth adapter found" : !Bt.powered ? "Bluetooth is off  (p to turn it on)" : Bt.scanning ? "Searching for devices…" : "No devices  (s to scan)"
     }
