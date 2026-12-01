@@ -93,12 +93,18 @@ Singleton {
     // ---------- the active connection's details ----------
 
     readonly property alias ip: info.ip
+    readonly property alias gateway: info.gateway
+    readonly property alias speed: info.speed
     readonly property alias details: info.list
     property bool detailsShown: false
 
     NetDetails {
         id: info
         device: root.activeDevice
+    }
+
+    function refreshDetails() {
+        info.refresh();
     }
 
     // NetworkManager's own editor, for what the panel doesn't do (static IP, DNS, MTU, VPN...)

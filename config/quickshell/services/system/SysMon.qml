@@ -100,6 +100,8 @@ Singleton {
     property var lastNet: null           // [rx, tx, ms]
     property real down: 0                // bytes/s
     property real up: 0
+    property real received: 0            // bytes since the boot
+    property real sent: 0
     property var downHistory: []         // bytes/s
     property var upHistory: []
 
@@ -121,6 +123,8 @@ Singleton {
             upHistory = pushed(upHistory, up);
         }
         lastNet = [rx, tx, ms];
+        received = rx;
+        sent = tx;
     }
 
     // ---------- disks ----------
@@ -211,6 +215,14 @@ done; echo none`]
         active: root.active
     }
 
+    readonly property alias ping: netStats.ping
+    readonly property alias connections: netStats.connections
+
+    NetStats {
+        id: netStats
+        active: root.active
+    }
+
     // the first two readings close together, so the figures (a difference between two) show at once
     property int ticks: 0
     Timer {
@@ -228,6 +240,7 @@ done; echo none`]
             netdev.reload();
             diskstats.reload();
             smu.refresh();
+            netStats.refresh();
             for (let i = 0; i < freqFiles.count; i++)
                 freqFiles.objectAt(i)?.reload();
         }

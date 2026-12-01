@@ -1,13 +1,14 @@
 import QtQuick
 import QtQuick.Layouts
 import qs.config
+import qs.services.hardware
 import qs.services.system
 import qs.components.ui
 
 // The System tab's overview (HubSystem.qml): an even grid of CPU (graph, load, temperature, power, clock, each thread
 // and its temperature),
 // memory (graph, used, cache, swap), disks (read and write graph, how full each is) and network (down and up
-// graph), then every process, busiest first.
+// graph, the connection), then every process, busiest first.
 ColumnLayout {
     spacing: 10
 
@@ -161,6 +162,36 @@ ColumnLayout {
                 max: 0
                 color: Theme.iris
                 color2: Theme.rose
+
+                Txt {
+                    variant: "small"
+                    text: "peak " + SysMon.bytes(Math.max(0, ...SysMon.downHistory, ...SysMon.upHistory), true)
+                }
+            }
+
+            SystemLine {
+                name: Net.online ? Net.title : "Link"
+                text: Net.online ? [Net.activeDevice.name, Net.kind === "wifi" ? SysMon.pct(Net.strength) : "", Net.speed].filter(s => s).join("  ·  ") : "offline"
+            }
+
+            SystemLine {
+                name: "Address"
+                text: Net.ip.split("/")[0]
+            }
+
+            SystemLine {
+                name: "Gateway"
+                text: Net.gateway ? Net.gateway + (SysMon.ping >= 0 ? "  ·  " + SysMon.ping.toFixed(1) + " ms" : "") : ""
+            }
+
+            SystemLine {
+                name: "Since boot"
+                text: "↓ " + SysMon.bytes(SysMon.received) + "   ↑ " + SysMon.bytes(SysMon.sent)
+            }
+
+            SystemLine {
+                name: "Connections"
+                text: SysMon.connections >= 0 ? SysMon.connections + " TCP" : ""
             }
         }
     }

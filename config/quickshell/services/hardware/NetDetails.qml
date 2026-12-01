@@ -8,6 +8,8 @@ Scope {
 
     property var device: null             // Quickshell's network device, or null
     property string ip: ""                // in the header
+    property string gateway: ""
+    property string speed: ""             // the link's, "2500 Mb/s"; "" when unknown
     property var list: []                 // [{ label, value }], the panel's details section
 
     onDeviceChanged: refresh()
@@ -20,6 +22,8 @@ Scope {
             infoProc.running = true;
         } else {
             ip = "";
+            gateway = "";
+            speed = "";
             list = [];
         }
     }
@@ -40,13 +44,15 @@ Scope {
         const all = k => kv[k] ?? [];
 
         ip = one("IP4.ADDRESS");
+        gateway = one("IP4.GATEWAY");
 
         const method = {
             auto: "DHCP",
             manual: "static",
             "link-local": "link-local"
         }[one("ipv4.method")];
-        const speed = one("CAPABILITIES.SPEED");
+        const link = one("CAPABILITIES.SPEED");
+        speed = /^\d/.test(link) && !link.startsWith("0 ") ? link : "";
 
         list = [
             {
@@ -76,7 +82,7 @@ Scope {
             },
             {
                 label: "Speed",
-                value: /^\d/.test(speed) && !speed.startsWith("0 ") ? speed : ""
+                value: speed
             },
             {
                 label: "MAC",
