@@ -132,14 +132,6 @@ ColumnLayout {
             onClicked: Idle.keepAwake = !Idle.keepAwake
             onDetail: root.picked("idle")
         }
-
-        QuickToggle {
-            icon: Tv.on ? Icons.tv : Icons.tvOff
-            label: "TV"
-            active: Tv.on
-            onClicked: Tv.toggle()
-            onDetail: root.picked("displays")
-        }
     }
 
     Divider {}

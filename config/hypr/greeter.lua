@@ -1,7 +1,8 @@
 -- The login screen's compositor: greetd runs this Hyprland as the `greeter` user (/etc/greetd/config.toml,
--- written by install/steps/greeter.sh), with the desktop's own monitors and keyboard (config/monitors.lua and
--- config/input.lua) and the Quickshell greeter (~/.config/quickshell/greeter.qml). Once the greeter has handed
--- the session to greetd it quits, and this Hyprland exits with it, so greetd can start the session.
+-- written by install/steps/greeter.sh), with the desktop's own screens, as set up in the displays panel and read
+-- from the user's home (config/monitors.lua), its keyboard (config/input.lua) and the Quickshell greeter
+-- (~/.config/quickshell/greeter.qml). Once the greeter has handed the session to greetd it quits, and this Hyprland
+-- exits with it, so greetd can start the session.
 --
 -- $HOME here is the greeter's: the user's home is QS_GREETER_HOME, which greetd's config sets.
 

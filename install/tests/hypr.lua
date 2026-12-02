@@ -46,9 +46,10 @@ end
 
 ---------- the screens ----------
 
-local ASUS = "desc:ASUSTek COMPUTER INC VG259QR M5LMQS094202"
-local IIYAMA = "desc:iiyama Corporation PL2488H 0"
-local TV = "desc:Technical Concepts Ltd Beyond TV 0x00010000"
+-- made up: the config names none, these only stand for what Hyprland reports
+local ASUS = "desc:Acme Fast 165"
+local IIYAMA = "desc:Acme Office 60"
+local TV = "desc:Acme Big TV"
 local STATE = HOME .. "/.local/state/hypr/"
 
 local monitors, rules, timers, events, commands
@@ -64,7 +65,7 @@ end
 local function plug()
 	monitors = {
 		screen("HDMI-A-1", TV, false, { { 3840, 2160, 60 }, { 1920, 1080, 119.88 } }),
-		screen("DP-1", ASUS, true, { { 1920, 1080, 165.004 }, { 1280, 720, 60 } }),
+		screen("DP-1", ASUS, true, { { 1920, 1080, 60 }, { 1920, 1080, 165.004 }, { 1280, 720, 60 } }),
 		screen("DP-2", IIYAMA, true, { { 1920, 1080, 60 } }),
 	}
 end
@@ -77,12 +78,11 @@ local function load()
 		monitor = function(rule)
 			rules[rule.output] = rule
 			for _, m in ipairs(monitors) do
-				if rule.output == "desc:" .. m.description then
+				if rule.output == "desc:" .. m.description or rule.output == m.name then
 					m.enabled = not rule.disabled
 				end
 			end
 		end,
-		workspace_rule = function() end,
 		get_monitors = function(options)
 			if options ~= nil and options.all then
 				return monitors
@@ -151,34 +151,59 @@ local function rule(output)
 	)
 end
 
-local function fresh()
-	os.remove(STATE .. "displays")
-	os.remove(STATE .. "tv")
+-- as set up in the panel: the TV left, off, then the 165 Hz one (the main one), then the other
+local SETUP = TV
+	.. "\tdisabled=true\tscale=2\n"
+	.. ASUS
+	.. "\tmode=1920x1080@165.00\tscale=1\n"
+	.. IIYAMA
+	.. "\tscale=1\n"
+
+local function fresh(setup)
 	os.remove(STATE .. "main")
+	os.remove(STATE .. "displays")
+	if setup ~= false then
+		write(STATE .. "displays", SETUP)
+		write(STATE .. "main", ASUS .. "\n")
+	end
 	plug()
 	return load()
 end
 
-local ASUS_DEFAULT, IIYAMA_DEFAULT = "1920x1080@165 1920x0 s1 t0 v0 on", "1920x1080@60 3840x0 s1 t0 v0 on"
+local ASUS_DEFAULT, IIYAMA_DEFAULT = "1920x1080@165.00 1920x0 s1 t0 v0 on", "preferred 3840x0 s1 t0 v0 on"
 
-case("screens, as monitors.lua has them")
-local d = fresh()
-same(rule(ASUS), ASUS_DEFAULT, "the ASUS")
-same(rule(IIYAMA), IIYAMA_DEFAULT, "the iiyama")
-same(rule(TV), "preferred 0x0 s2 t0 v0 off", "the TV")
+case("nothing set up")
+local d = fresh(false)
+same(rule(ASUS), "preferred 0x0 sauto t0 v0 on", "by port: first")
+same(rule(IIYAMA), "preferred 1920x0 sauto t0 v0 on", "then")
+same(rule(TV), "preferred 3840x0 sauto t0 v0 on", "the TV, on like the others")
+same(hl.configured.cursor.default_monitor, "", "no main one")
+same(read(STATE .. "displays"), "", "nothing written")
+
+case("two of a screen without a serial")
+fresh(false)
+monitors[3].description = ASUS:sub(6)
+d = load()
+same(rules["DP-1"] ~= nil and rules["DP-2"] ~= nil, true, "named by their port")
+
+case("screens, as set up")
+d = fresh()
+same(rule(TV), "preferred 0x0 s2 t0 v0 off", "the TV, off, keeps its room")
+same(rule(ASUS), ASUS_DEFAULT, "the 165 Hz one")
+same(rule(IIYAMA), IIYAMA_DEFAULT, "the other")
 same(hl.configured.cursor.default_monitor, ASUS, "the main one")
 
 case("a change without an answer")
 d.set(ASUS, { mode = "1280x720@60.00" })
 same(rule(ASUS), "1280x720@60.00 1920x0 s1 t0 v0 on", "tried")
-same(rule(IIYAMA), "1920x1080@60 3200x0 s1 t0 v0 on", "its neighbour follows")
+same(rule(IIYAMA), "preferred 3200x0 s1 t0 v0 on", "its neighbour follows")
 same(#events, 0, "not counted before it's made")
 pass(200)
 same(events[1], "displays,trial,15", "told")
 pass(15000)
 same(rule(ASUS), ASUS_DEFAULT, "back")
 same(rule(IIYAMA), IIYAMA_DEFAULT, "its neighbour too")
-same(read(STATE .. "displays"), "", "nothing kept")
+same(read(STATE .. "displays"), SETUP, "nothing kept")
 
 case("a change kept")
 d.set(ASUS, { mode = "1280x720@60.00", vrr = 2 })
@@ -191,21 +216,23 @@ same(rule(ASUS), "1280x720@60.00 1920x0 s1 t0 v2 on", "after a reload")
 
 case("back to the default")
 d.reset(ASUS)
-same(rule(ASUS), ASUS_DEFAULT, "tried")
+same(rule(ASUS), "preferred 1920x0 sauto t0 v0 on", "tried")
 d.revert()
 same(rule(ASUS), "1280x720@60.00 1920x0 s1 t0 v2 on", "given up")
 d.reset(ASUS)
 d.keep()
-same(read(STATE .. "displays"), "", "kept: nothing left in the file")
+same(read(STATE .. "displays"):match("\n([^\n]+)"), ASUS, "kept: only its place")
 
-case("the default, picked by hand")
-d.set(ASUS, { mode = "1920x1080@165.00", scale = 1, transform = 0, vrr = 0 })
+case("the preferred mode, picked by hand")
+d = fresh()
+d.set(ASUS, { mode = "1920x1080@60.00" })
 d.keep()
-same(read(STATE .. "displays"), "", "isn't a change")
+same(read(STATE .. "displays"):match("\n([^\n]+)"), ASUS .. "\tscale=1", "isn't a change")
 
 case("a mode the screen doesn't list")
+d = fresh()
 d.set(ASUS, { mode = "1920x1080@240.00" })
-same(rule(ASUS), ASUS_DEFAULT, "isn't forced")
+same(rule(ASUS), "preferred 1920x0 s1 t0 v0 on", "isn't forced")
 d.revert()
 
 case("a reload during a trial")
@@ -217,12 +244,12 @@ case("another screen off")
 d = fresh()
 d.power(IIYAMA, false, true)
 same(rule(IIYAMA):match("%a+$"), "off", "at once")
-same(read(STATE .. "displays"), IIYAMA .. "\tdisabled=true\n", "kept")
+same(read(STATE .. "displays"):match("[^\n]+\n$"), IIYAMA .. "\tdisabled=true\tscale=1\n", "kept")
 d.power(ASUS, false, true)
 same(rule(ASUS), ASUS_DEFAULT, "never the last one")
 d.power(IIYAMA, true, true)
 same(rule(IIYAMA), IIYAMA_DEFAULT, "on again")
-same(read(STATE .. "displays"), "", "nothing left in the file")
+same(read(STATE .. "displays"), SETUP, "as it was")
 
 case("the panel's own screen off")
 d.power(ASUS, false, false)
@@ -231,28 +258,50 @@ pass(200)
 pass(15000)
 same(rule(ASUS), ASUS_DEFAULT, "back")
 
-case("only the TV on, then off")
+case("only the TV on")
 d = fresh()
 d.power(TV, true, true)
-same(read(STATE .. "tv"), "on\n", "the TV's own file")
+same(read(STATE .. "displays"):match("^[^\n]+"), TV .. "\tscale=2", "on: kept")
 d.power(ASUS, false, true)
 d.power(IIYAMA, false, true)
 same(rule(ASUS):match("%a+$") .. rule(IIYAMA):match("%a+$"), "offoff", "the others off")
-require("actions.tv").toggle()
-same(rule(ASUS):match("%a+$") .. rule(IIYAMA):match("%a+$"), "onon", "they come back: a screen is left to see")
+d.power(TV, false, true)
+same(rule(TV):match("%a+$"), "on", "never the last one")
+table.remove(monitors, 1)
+d.apply()
+same(rule(ASUS):match("%a+$") .. rule(IIYAMA):match("%a+$"), "onon", "unplugged: the others come back")
 
 case("an off screen between two")
 d = fresh()
 d.power(TV, true, true)
 d.power(ASUS, false, true)
-same(rule(IIYAMA), "1920x1080@60 1920x0 s1 t0 v0 on", "leaves no gap")
+same(rule(IIYAMA), "preferred 1920x0 s1 t0 v0 on", "leaves no gap")
 
-case("a screen not in monitors.lua")
-monitors[#monitors + 1] = screen("DP-9", "desc:Acme 1", true, { { 1920, 1080, 60 } })
-d.set("desc:Acme 1", { scale = 1.5 })
+case("moving a screen")
+d = fresh()
+d.move(IIYAMA, 1)
+same(rule(IIYAMA), "preferred 0x0 s1 t0 v0 on", "first")
+same(rule(TV), "preferred 1920x0 s2 t0 v0 off", "the TV, off between two: no room")
+same(rule(ASUS), "1920x1080@165.00 1920x0 s1 t0 v0 on", "next to it")
+same(read(STATE .. "displays"):match("^[^\t]+"), IIYAMA, "kept")
+d = load()
+same(rule(IIYAMA), "preferred 0x0 s1 t0 v0 on", "after a reload")
+
+case("a screen not set up")
+d = fresh()
+monitors[#monitors + 1] = screen("DP-9", "desc:Acme New 1", true, { { 2560, 1440, 60 } })
+d.apply()
+same(rule("desc:Acme New 1"), "preferred 5760x0 sauto t0 v0 on", "right of the others")
+d.set("desc:Acme New 1", { scale = 1.5 })
 d.keep()
 d = load()
-same(rule("desc:Acme 1"), "preferred auto s1.5 t0 v0 on", "kept, placed by Hyprland")
+same(rule("desc:Acme New 1"), "preferred 5760x0 s1.5 t0 v0 on", "kept")
+d.move("desc:Acme New 1", 2)
+same(rule(ASUS), "1920x1080@165.00 3627x0 s1 t0 v0 on", "moved in")
+monitors[#monitors] = nil
+d = load()
+same(rule("desc:Acme New 1"), "preferred auto s1.5 t0 v0 on", "unplugged: placed as it comes")
+same(rule(ASUS), ASUS_DEFAULT, "the others close up")
 
 case("the main screen")
 d = fresh()
@@ -264,8 +313,32 @@ d.power(IIYAMA, false, true)
 d = load()
 pass(1000)
 same(commands[#commands]:match("%-%-output '(.-)'"), "DP-1", "off: the first that's on")
-d.main(ASUS)
-same(read(STATE .. "main"), "", "the default isn't kept")
+
+case("the login screen")
+d = fresh()
+local user_home = HOME
+os.getenv = (function(get)
+	return function(name)
+		if name == "QS_GREETER_HOME" then
+			return user_home
+		end
+		return get(name)
+	end
+end)(os.getenv)
+d = load()
+same(rule(TV):match("%a+$"), "off", "the TV off, as set up")
+same(rule(ASUS), ASUS_DEFAULT, "the user's setup")
+same(hl.configured.cursor.default_monitor, ASUS, "and main screen")
+d.power(IIYAMA, false, true)
+same(read(STATE .. "displays"), SETUP, "never written")
+os.getenv = (function(get)
+	return function(name)
+		if name == "QS_GREETER_HOME" then
+			return nil
+		end
+		return get(name)
+	end
+end)(os.getenv)
 
 ---------- the mouse and keyboard ----------
 

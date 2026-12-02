@@ -4,9 +4,10 @@ import qs.config
 import qs.services.hardware
 import qs.components.ui
 
-// The screens, each on or off, and the selected one's resolution, refresh rate, scale, rotation and VRR. The
-// choices make a draft, applied in one go (a screen blinks at each mode set), then on trial: without an answer
-// Hyprland puts the previous settings back.
+// The screens, left to right, each on or off, and the selected one's resolution, refresh rate, scale, rotation and VRR.
+// The choices make a draft, applied in one go (a screen blinks at each mode set), then on trial: without an answer
+// Hyprland puts the previous settings back. Its place is changed at once (a row with `pick`): it can't leave the
+// screens unreadable. This is where screens are set up: the config names none.
 // Shown in its own panel and as a page of the hub's settings.
 ColumnLayout {
     id: view
@@ -91,9 +92,43 @@ ColumnLayout {
 
     // ---------- the rows ----------
 
+    // what a row shows as chosen
+    function valueOf(row) {
+        return row.pick ? row.value : wanted[row.key];
+    }
+
+    function choose(row, value) {
+        if (trial)
+            return;
+        if (row.pick)
+            row.pick(value);
+        else
+            change(row.key, value);
+    }
+
+    // set at once, on or off: { key, label, options, value, pick }. Its place, when there's more than one screen.
+    readonly property var setupRows: {
+        const s = display;
+        if (!s)
+            return [];
+        const out = [];
+        if (Displays.list.length > 1)
+            out.push({
+                key: "place",
+                label: "Place",
+                options: Displays.list.map((o, i) => ({
+                            label: i === 0 ? "1 (left)" : i === Displays.list.length - 1 ? `${i + 1} (right)` : `${i + 1}`,
+                            value: i
+                        })),
+                value: index,
+                pick: v => Displays.move(s, v)
+            });
+        return out;
+    }
+
     readonly property var rows: {
         if (!current)
-            return [];
+            return setupRows;
         const out = [
             {
                 key: "size",
@@ -137,7 +172,7 @@ ColumnLayout {
                             value: o[1]
                         }))
             });
-        return out;
+        return out.concat(setupRows);
     }
 
     Selection {
@@ -150,10 +185,10 @@ ColumnLayout {
         const row = rows[nav.index];
         if (!row)
             return;
-        const i = row.options.findIndex(o => o.value === wanted[row.key]);
+        const i = row.options.findIndex(o => o.value === valueOf(row));
         const next = row.options[Math.max(0, Math.min(row.options.length - 1, i + d))];
-        if (next)
-            change(row.key, next.value);
+        if (next && next.value !== valueOf(row))
+            choose(row, next.value);
     }
 
     Keys.onPressed: event => {
@@ -308,15 +343,15 @@ ColumnLayout {
 
                 label: row?.label ?? ""
                 options: row?.options ?? []
-                value: row ? view.wanted[row.key] : undefined
+                value: row ? view.valueOf(row) : undefined
                 selected: nav.index === index
                 onSelectRequested: nav.select(index)
-                onPicked: value => view.change(row.key, value)
+                onPicked: value => view.choose(row, value)
             }
         }
     }
 
     Hint {
-        text: view.trial ? "Enter keep • Esc go back" : view.rows.length === 0 ? "Tab screen • o turn it on • Esc close" : view.dirty ? "j k setting • h l choice • Enter apply • Esc discard" : "Tab screen • o on/off • m main • j k setting • h l choice" + (view.display?.changed ? " • d default" : "") + " • Esc close"
+        text: view.trial ? "Enter keep • Esc go back" : !view.current ? "Tab screen • o turn it on • j k setting • h l choice • Esc close" : view.dirty ? "j k setting • h l choice • Enter apply • Esc discard" : "Tab screen • o on/off • m main • j k setting • h l choice" + (view.display?.changed ? " • d default" : "") + " • Esc close"
     }
 }

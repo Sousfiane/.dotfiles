@@ -3,9 +3,9 @@ local M = {}
 
 M.DIR = os.getenv("HOME") .. "/.local/state/hypr/"
 
--- what the file `name` holds, nil when it isn't there
-function M.read(name)
-	local file = io.open(M.DIR .. name, "r")
+-- what the file `name` holds, nil when it isn't there; in `dir` instead of DIR when given
+function M.read(name, dir)
+	local file = io.open((dir or M.DIR) .. name, "r")
 	if file == nil then
 		return nil
 	end
@@ -15,8 +15,8 @@ function M.read(name)
 end
 
 -- its first line, nil when it has none
-function M.line(name)
-	return (M.read(name) or ""):match("^[^\n]+")
+function M.line(name, dir)
+	return (M.read(name, dir) or ""):match("^[^\n]+")
 end
 
 -- writes the file `name`, its folder made when it's missing; false when it can't be

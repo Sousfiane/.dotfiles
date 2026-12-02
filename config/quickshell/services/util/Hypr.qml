@@ -6,7 +6,7 @@ import QtQuick
 // What the shell asks of Hyprland: its dispatchers, and the Lua of hypr/actions. All over its socket (a `hyprctl` is a
 // process each time, and its errors go unseen: Quickshell logs these).
 Singleton {
-    // `lua` is called on hypr/actions/<module>.lua: call("tv", "toggle()")
+    // `lua` is called on hypr/actions/<module>.lua: call("displays", "keep()")
     function call(module, lua) {
         Hyprland.dispatch(`function() require("actions.${module}").${lua} end`);
     }
@@ -21,7 +21,7 @@ Singleton {
     function focusWorkspace(id) {
         Hyprland.dispatch(`hl.dsp.focus({ workspace = ${id} })`);
     }
-    // the first one without a window, skipping those kept for another screen (hypr/config/monitors.lua)
+    // the first one without a window
     function focusEmptyWorkspace() {
         Hyprland.dispatch('hl.dsp.focus({ workspace = "emptym" })');
     }

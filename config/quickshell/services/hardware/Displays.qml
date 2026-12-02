@@ -6,9 +6,10 @@ import QtQuick
 import qs.services.shell
 import qs.services.util
 
-// The displays panel's data: every connected screen as Hyprland has it, on or off, and the changes made to
-// them. Hyprland's side (config/hypr/actions/displays.lua) applies and keeps those, and puts a change on trial
-// back by itself. Read when the panel opens and when a screen changes while it is open: nothing runs otherwise.
+// The displays panel's data: every connected screen as Hyprland has it, on or off, left to right, and how they're
+// set up. No screen is named in the config: this is where each is set up. Hyprland's side
+// (config/hypr/actions/displays.lua) applies and keeps it, and puts a change on trial back by itself. Read when the
+// panel opens and when a screen changes while it is open: nothing runs otherwise.
 Singleton {
     id: root
 
@@ -17,7 +18,8 @@ Singleton {
     // [{ output, name, title, port, on, width, height, rate, scale, transform, vrr, vrrCapable, modes, changed }]
     //   output   what Hyprland's rules name it by
     //   modes    [{ size: "1920x1080", rates: ["165.00", ...] }], the largest first
-    //   changed  it isn't as config/hypr/config/monitors.lua has it
+    //   changed  its mode, scale, rotation, VRR or power aren't the screen's own
+    // In their order left to right: as the file has them, then the others by port (as displays.lua places them).
     property var list: []
     // the main one's output (the cursor starts there, X11 apps have it as their primary screen)
     property string main: ""
@@ -82,14 +84,21 @@ Singleton {
         } catch (e) {
             return;             // killed for a newer read
         }
-        const kept = {};
+        const kept = {}, order = [];
         for (const line of saved.text().split("\n")) {
             const [output, ...fields] = line.split("\t");
-            if (output)
+            if (output && !(output in kept)) {
+                order.push(output);
                 kept[output] = Object.assign({}, ...fields.map(f => f.split("=")).map(([k, v]) => ({
                             [k]: v
                         })));
+            }
         }
+        const place = s => {
+            const i = order.indexOf(s.output);
+            return i < 0 ? order.length : i;
+        };
+        const settings = ["mode", "scale", "transform", "vrr", "disabled"];
         list = raw.filter(m => m.name !== "FALLBACK").map(m => {
             // two of the same without a serial: told apart by their port
             const alone = m.description !== "" && raw.filter(o => o.description.startsWith(m.description)).length === 1;
@@ -107,9 +116,9 @@ Singleton {
                 vrr: Number(kept[output]?.vrr ?? 0),
                 vrrCapable: m.hardwareDetails?.vrrCapable ?? false,
                 modes: modesOf(m),
-                changed: output in kept
+                changed: settings.some(k => k in (kept[output] ?? {}))
             };
-        }).sort((a, b) => a.name < b.name ? -1 : 1);
+        }).sort((a, b) => place(a) - place(b) || (a.name < b.name ? -1 : 1));
     }
 
     // the modes by size, without those too small for a desktop (but with the one in use)
@@ -169,6 +178,17 @@ Singleton {
             return;
         main = s.output;
         run(`main(${JSON.stringify(s.output)})`);
+    }
+    // to `index` (from 0) among the screens, left to right
+    function move(s, index) {
+        const i = list.indexOf(s);
+        if (i < 0 || i === index)
+            return;
+        const next = list.slice();
+        next.splice(i, 1);
+        next.splice(index, 0, s);
+        list = next;            // shown at once, read again as it's done
+        run(`move(${JSON.stringify(s.output)}, ${index + 1})`);
     }
     function keep() {
         run("keep()");
