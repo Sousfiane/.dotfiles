@@ -1,2 +1,2 @@
 # ruff's settings for the Python scripts (install/lint.sh runs it): the default rules, on the ones without .py too
-extend-include = ["local/bin/bt-agent", "local/bin/session-guard", "local/bin/theme"]
+extend-include = ["local/bin/bt-agent", "local/bin/session-guard", "local/bin/theme", "local/bin/spotify-themed", "local/bin/discord-converter"]

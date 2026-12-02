@@ -1,115 +1,78 @@
-#!/usr/bin/env bash
+#!/usr/bin/env python3
 # Re-encodes a video to fit Discord's upload limit (under 20 MB): discord-converter video.mp4 writes
 # video_discord.mp4 next to it, and tries again 15% smaller if the first pass is still too big.
 
-set -uo pipefail
+import os
+import subprocess
+import sys
+import tempfile
 
-INPUT="${1:-}"
-NAME=${INPUT##*/}
-OUTPUT="${INPUT%"$NAME"}${NAME%.*}_discord.mp4"     # the name's own extension: ./a.b/clip has none
+TARGET_MB = 18.5
+AUDIO_BITRATE = 96000
+LIMIT = 20 * 1024 * 1024
 
-TARGET_MB=18.5
-AUDIO_BITRATE=96000
 
-if [ -z "$INPUT" ]; then
-    echo "usage: discord-converter video.mp4" >&2
-    exit 1
-fi
+def fail(message):
+    sys.exit(f"discord-converter: {message}")
 
-if [ ! -f "$INPUT" ]; then
-    echo "discord-converter: no file $INPUT" >&2
-    exit 1
-fi
 
-# the two passes' log, in a folder of its own: not in the current folder, and two runs at once don't share it
-PASSDIR=$(mktemp -d)
-trap 'rm -rf "$PASSDIR"' EXIT
+def encode(source, output, bitrate, passdir):
+    """Two-pass x264 at `bitrate`, so the size lands close to the target."""
+    common = ["ffmpeg", "-y", "-i", source, "-c:v", "libx264", "-preset", "medium", "-b:v", str(bitrate),
+              "-passlogfile", f"{passdir}/pass"]
+    first = subprocess.run([*common, "-pass", "1", "-an", "-f", "mp4", "/dev/null"], check=False)
+    if first.returncode != 0 or subprocess.run(
+            [*common, "-pass", "2", "-c:a", "aac", "-b:a", str(AUDIO_BITRATE), "-movflags", "+faststart", output],
+            check=False).returncode != 0:
+        fail(f"ffmpeg couldn't convert {source}")
+    size = os.path.getsize(output)
+    return size, f"{size / 1024 / 1024:.2f}"
 
-# two-pass x264 at $VIDEO_BITRATE, so the size lands close to the target
-encode() {
-    ffmpeg -y -i "$INPUT" \
-        -c:v libx264 \
-        -preset medium \
-        -b:v "$VIDEO_BITRATE" \
-        -pass 1 \
-        -passlogfile "$PASSDIR/pass" \
-        -an \
-        -f mp4 /dev/null &&
-    ffmpeg -y -i "$INPUT" \
-        -c:v libx264 \
-        -preset medium \
-        -b:v "$VIDEO_BITRATE" \
-        -pass 2 \
-        -passlogfile "$PASSDIR/pass" \
-        -c:a aac \
-        -b:a "$AUDIO_BITRATE" \
-        -movflags +faststart \
-        "$OUTPUT"
-}
 
-fail() {
-    echo "discord-converter: ffmpeg couldn't convert $INPUT" >&2
-    exit 1
-}
+def main():
+    if len(sys.argv) < 2 or not sys.argv[1]:
+        sys.exit("usage: discord-converter video.mp4")
+    source = sys.argv[1]
+    if not os.path.isfile(source):
+        fail(f"no file {source}")
+    folder, name = os.path.split(source)
+    # the name's own extension: ./a.b/clip has none
+    output = os.path.join(folder, f"{name.rsplit('.', 1)[0] if '.' in name else name}_discord.mp4")
 
-# Get duration
-DURATION=$(ffprobe -v error \
-    -show_entries format=duration \
-    -of default=noprint_wrappers=1:nokey=1 \
-    "$INPUT")
+    probe = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration",
+                            "-of", "default=noprint_wrappers=1:nokey=1", source],
+                           capture_output=True, text=True, check=False).stdout.strip()
+    try:
+        duration = float(probe)
+    except ValueError:
+        duration = 0
+    if duration <= 0:
+        fail(f"couldn't read the duration of {source} (is it a video?)")
 
-if ! awk -v d="$DURATION" 'BEGIN { exit !(d + 0 > 0) }'; then
-    echo "discord-converter: couldn't read the duration of $INPUT (is it a video?)" >&2
-    exit 1
-fi
+    print(f"Video: {source}\nDuration: {probe}s\n")
 
-echo "Video: $INPUT"
-echo "Duration: ${DURATION}s"
-echo
+    bitrate = int(TARGET_MB * 1024 * 1024 * 8 / duration) - AUDIO_BITRATE
+    # a clip so short the size limit is no limit: a high bitrate is plenty, and stays far under it
+    bitrate = min(bitrate, 8000000)
+    # so long that next to nothing is left for the picture (about 17 minutes)
+    if bitrate < 50000:
+        fail(f"{source} is too long to fit in 20 MB: cut it first")
 
-# Calculate target bitrate
-TARGET_BITS=$(awk "BEGIN {print $TARGET_MB * 1024 * 1024 * 8}")
-TOTAL_BITRATE=$(awk "BEGIN {printf \"%d\", $TARGET_BITS / $DURATION}")
-VIDEO_BITRATE=$((TOTAL_BITRATE - AUDIO_BITRATE))
-# a clip so short the size limit is no limit: a high bitrate is plenty, and stays far under it
-(( VIDEO_BITRATE > 8000000 )) && VIDEO_BITRATE=8000000
-# so long that next to nothing is left for the picture (about 17 minutes)
-if (( VIDEO_BITRATE < 50000 )); then
-    echo "discord-converter: $INPUT is too long to fit in 20 MB: cut it first" >&2
-    exit 1
-fi
+    print(f"Target size: {TARGET_MB} MB\nVideo bitrate: {bitrate} bps\n", flush=True)
 
-echo "Target size: ${TARGET_MB} MB"
-echo "Video bitrate: ${VIDEO_BITRATE} bps"
-echo
+    # the two passes' log, in a folder of its own: not in the current folder, and two runs at once don't share it
+    with tempfile.TemporaryDirectory() as passdir:
+        size, mb = encode(source, output, bitrate, passdir)
+        print(f"\nResult: {mb} MB")
+        if size > LIMIT:
+            print("Still over 20 MB!\nRe-encoding at lower bitrate...", flush=True)
+            size, mb = encode(source, output, bitrate * 85 // 100, passdir)
+            print(f"Final size: {mb} MB")
+            if size > LIMIT:
+                fail(f"still over 20 MB: {output}")
 
-# Encode
-encode || fail
+    print(f"\n================================\nDone: {output}\n================================")
 
-# Check actual size
-SIZE=$(stat -c%s "$OUTPUT")
-SIZE_MB=$(awk "BEGIN {printf \"%.2f\", $SIZE / 1024 / 1024}")
 
-echo
-echo "Result: ${SIZE_MB} MB"
-
-if [ "$SIZE" -gt $((20 * 1024 * 1024)) ]; then
-    echo "Still over 20 MB!"
-    echo "Re-encoding at lower bitrate..."
-
-    # Reduce video bitrate by 15%
-    VIDEO_BITRATE=$((VIDEO_BITRATE * 85 / 100))
-
-    encode || fail
-
-    SIZE=$(stat -c%s "$OUTPUT")
-    SIZE_MB=$(awk "BEGIN {printf \"%.2f\", $SIZE / 1024 / 1024}")
-
-    echo "Final size: ${SIZE_MB} MB"
-    [ "$SIZE" -le $((20 * 1024 * 1024)) ] || { echo "discord-converter: still over 20 MB: $OUTPUT" >&2; exit 1; }
-fi
-
-echo
-echo "================================"
-echo "Done: $OUTPUT"
-echo "================================"
+if __name__ == "__main__":
+    main()
