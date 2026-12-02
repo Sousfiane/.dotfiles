@@ -89,12 +89,6 @@ hl.window_rule({
 	render_unfocused = true,
 })
 
-hl.window_rule({
-	name = "cs2-tearing",
-	match = { class = "^(cs2)$" },
-	immediate = true,
-})
-
 hl.layer_rule({
 	name = "quickshell-rules",
 	match = {
