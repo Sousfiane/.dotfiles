@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # Dark Reader in Zen, in the current palette: its page background and text from the palette's base and
-# text, dark or light as the palette is. zen.sh runs it only while Zen is closed (when Zen is open without
-# our script, once it closes), since Dark Reader reads its settings once as it starts and saves over them.
+# text, dark or light as the palette is. apps/zen.py runs it only while Zen is closed (when Zen is open without
+# our script, once it closes: --after), since Dark Reader reads its settings once as it starts and saves over them.
 #
 # They're in the profile's storage-sync-v2.sqlite (extension storage.sync), where Dark Reader loads them
 # from while "Synchronize settings" is on, its default. Only the theme's colours and mode change; the rest
@@ -10,24 +10,58 @@
 # colours: `theme check` looks), or the palette's name. live-theme.js (install/zen) does the same while Zen is open.
 #
 #   darkreader.py <theme.json> <profile>...     the merged theme (~/.local/state/theme/current.json) or a
-#                                               palette, and Zen's profile folders (zen.sh finds them)
+#                                               palette, and Zen's profile folders (apps/zen.py finds them)
+#   darkreader.py --after <pid> <time> <theme.json> <profile>...
+#                                               the same once Zen (its main process) has closed, unless our script in
+#                                               it says it has applied a user.js written since <time> (apps/zen.py
+#                                               runs it detached, while Zen is open)
 
 import json
 import os
+import select
 import sqlite3
+import subprocess
 import sys
+import time
 
 EXT = "addon@darkreader.org"
 
 
-def main():
-    with open(sys.argv[1]) as f:
+def after(pid, since):
+    """Whether Zen took the theme itself: our script in it leaves its pid, and the time of the user.js it last
+    applied. If it doesn't say so soon, told in a notification, then waits for Zen to close."""
+    for _ in range(32):
+        try:
+            with open(f"{os.environ.get('XDG_RUNTIME_DIR') or '/tmp'}/theme-live-zen") as f:
+                fields = f.readline().split()
+        except OSError:
+            break
+        if not fields or fields[0] != pid:
+            break
+        if len(fields) > 1 and fields[1].isdigit() and int(fields[1]) >= int(since):
+            return True
+        time.sleep(0.25)
+    subprocess.run(["notify-send", "-a", "Theme", "Zen", "It takes the new theme the next time it opens"],
+                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=False)
+    try:
+        fd = os.pidfd_open(int(pid))
+    except (OSError, ValueError):
+        return False  # already gone
+    try:
+        select.select([fd], [], [])
+    finally:
+        os.close(fd)
+    return False
+
+
+def apply(theme_path, profiles):
+    with open(theme_path) as f:
         palette = json.load(f)
     dark = palette.get("dark", True)
     bg, fg = palette["colors"]["base"], palette["colors"]["text"]
     which, prefix = ("DARK", "darkScheme") if dark else ("LIGHT", "lightScheme")
 
-    for profile in sys.argv[2:]:
+    for profile in profiles:
         db_path = f"{profile}/storage-sync-v2.sqlite"
         if not os.path.isfile(db_path):
             continue
@@ -61,5 +95,13 @@ def main():
             db.close()
 
 
+def main(args):
+    if args[:1] == ["--after"]:
+        if after(args[1], args[2]):
+            return
+        args = args[3:]
+    apply(args[0], args[1:])
+
+
 if __name__ == "__main__":
-    main()
+    main(sys.argv[1:])

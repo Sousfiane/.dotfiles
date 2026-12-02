@@ -26,7 +26,7 @@ pacman-contrib               # checkupdates: the updates panel
 nm-connection-editor         # the network panel's "Edit"
 upower                       # device batteries the Bluetooth panel can't get from BlueZ
 libsecret                    # secret-tool: the calendar's password, from the keyring
-python                       # scripts/calendar.py
+python                       # the theme (config/theme, the theme command), scripts/calendar.py
 python-dbus                  # bt-agent, session-guard (user services: steps/services.sh)
 python-gobject               # both too
 curl                         # weather
@@ -55,7 +55,7 @@ ttf-jetbrains-mono-nerd      # the shell's font
 noto-fonts
 noto-fonts-cjk
 noto-fonts-emoji
-rose-pine-gtk-theme-full     # GTK themes and icons, all three variants (set by config/theme/apply.sh)
+rose-pine-gtk-theme-full     # GTK themes and icons, all three variants (set by config/theme/apply.py)
 libnotify                    # notify-send: Hyprland's notifications, the theme
-qt6ct-kde                    # Qt apps' theme, which open apps follow (config/theme/apps/qt.sh; AUR)
+qt6ct-kde                    # Qt apps' theme, which open apps follow (config/theme/apps/qt.py; AUR)
 unicode-emoji                # the emoji list the launcher searches (":")

@@ -1,5 +1,5 @@
 # The shell's colours, from the merged theme (~/.local/state/theme/current.json: theme.json in config/theme,
-# the fonts picked and the current palette, put together by merge.sh):
+# the fonts picked and the current palette, put together by merge.py):
 #
 #   fzf          FZF_DEFAULT_OPTS
 #   ls           LS_COLORS, from vivid's theme of the same name (the palette's "vivid")
@@ -15,7 +15,7 @@ zmodload -F zsh/stat b:zstat
 shell_theme() {
     local value palette=$HOME/.local/state/theme/current.json
     # written first if it isn't there yet: zprofile runs this at login, before any app that reads it
-    [[ -f $palette ]] || $HOME/.config/theme/merge.sh 2>/dev/null
+    [[ -f $palette ]] || $HOME/.config/theme/merge.py 2>/dev/null
 
     value=$(jq -r '.colors | [
         "--color=fg:\(.subtle),bg:\(.base),hl:\(.rose)",
@@ -35,7 +35,7 @@ shell_theme() {
 }
 
 # shell_theme again, but only when the merged theme changed since they were set, here or in the shell they're inherited
-# from (the stamp is, with them): merge.sh writes a new file
+# from (the stamp is, with them): merge.py writes a new file
 # for each change, so its inode tells, even two changes within the same second (no process started, so it's
 # cheap enough for every command)
 shell_theme_refresh() {

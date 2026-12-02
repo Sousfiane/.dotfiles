@@ -1,5 +1,5 @@
 -- The rose-pine plugin with the current palette, from the merged theme (~/.local/state/theme/current.json:
--- theme.json in config/theme, the fonts picked and the palette, put together by merge.sh), which quickshell,
+-- theme.json in config/theme, the fonts picked and the palette, put together by merge.py), which quickshell,
 -- Hyprland, kitty and tmux read too. Without it, the plugin's own Rosé Pine.
 local state = vim.fn.expand("~/.local/state/theme")
 local current = state .. "/current.json"
@@ -65,7 +65,7 @@ local function apply(opts)
 	vim.cmd("colorscheme rose-pine")
 end
 
--- Follows theme changes live: watches the merged theme's folder (merge.sh writes it whenever theme.json,
+-- Follows theme changes live: watches the merged theme's folder (merge.py writes it whenever theme.json,
 -- a palette, the current palette or the fonts change, as a new file renamed over the old), and applies
 -- again shortly after current.json changes.
 local function follow_theme()

@@ -7,8 +7,8 @@
 //   - from ~/.local/state/theme/current.json: dark or light, three colours (#rrggbb, nothing else) and a name
 // It opens no port, runs no command, and loads no code from anywhere else. In Dark Reader it runs tellDarkReader().
 //
-// config/theme/apps/zen.sh writes user.js last: once that's another file, everything is applied. Then it leaves in
-// $XDG_RUNTIME_DIR/theme-live-zen "<pid> <user.js's time, in seconds>", which tells zen.sh it's done.
+// config/theme/apps/zen.py writes user.js last: once that's another file, everything is applied. Then it leaves in
+// $XDG_RUNTIME_DIR/theme-live-zen "<pid> <user.js's time, in seconds>", which tells zen.py it's done.
 
 (() => {
     "use strict";
@@ -40,7 +40,7 @@
         sheet = next;
     }
 
-    // the same as zen.sh's user.js
+    // the same as zen.py's user.js
     function setPrefs({ dark, base, iris }) {
         const { prefs } = Services;
         prefs.setIntPref("zen.view.window.scheme", dark ? 0 : 1);
@@ -116,7 +116,7 @@
                 await IOUtils.writeUTF8(env("XDG_RUNTIME_DIR", "theme-live-zen"), `${Services.appinfo.processID} ${Math.floor(applied / 1000)}\n`);
             }
         } catch (e) {
-            // without the mark, zen.sh says Zen takes it the next time it opens
+            // without the mark, zen.py says Zen takes it the next time it opens
             Cu.reportError("live-theme: " + e);
             if (++tries >= 5) {
                 failed = lastModified;

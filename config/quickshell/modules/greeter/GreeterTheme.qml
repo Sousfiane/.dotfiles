@@ -5,7 +5,7 @@ import qs.config
 
 // The greeter's theme, as config/Theme.qml reads it but from `home` (the user's, the greeter runs as another
 // user) and once: nothing is watched, created or applied. The merged theme (~/.local/state/theme/current.json:
-// theme.json, the fonts picked and the current palette, written by merge.sh), and the shell's current
+// theme.json, the fonts picked and the current palette, written by merge.py), and the shell's current
 // wallpaper.
 Scope {
     id: root

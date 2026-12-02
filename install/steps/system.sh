@@ -5,9 +5,9 @@ source "$(dirname "${BASH_SOURCE[0]}")/../lib.sh"
 
 # ---------- the theme ----------
 
-# the merged theme every app reads, then each app's own files (config/theme/apply.sh, also run whenever the
+# the merged theme every app reads, then each app's own files (config/theme/apply.py, also run whenever the
 # theme changes). First, since nothing may come up without it
-"$DOTFILES/config/theme/apply.sh" --force || warn "An app couldn't be themed (above): theme apply tries again"
+"$DOTFILES/config/theme/apply.py" --force || warn "An app couldn't be themed (above): theme apply tries again"
 [[ -f $HOME/.local/state/theme/current.json ]] || fail "The theme couldn't be made"
 success "Theme set"
 

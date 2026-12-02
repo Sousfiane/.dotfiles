@@ -65,7 +65,7 @@ neural-amp-modeler-ui-lv2
 # ---------- games ----------
 steam                        # from multilib (enabled by steps/pacman.sh)
 prismlauncher
-heroic-games-launcher-bin    # themed by config/theme/apps/heroic.sh (AUR)
+heroic-games-launcher-bin    # themed by config/theme/apps/heroic.py (AUR)
 gamemode
 gamescope
 mangohud

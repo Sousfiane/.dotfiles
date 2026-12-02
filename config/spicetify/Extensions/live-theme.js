@@ -1,4 +1,4 @@
-// Spotify follows the theme as it changes: `spicetify refresh` (config/theme/apps/spotify.sh) writes colors.css again
+// Spotify follows the theme as it changes: `spicetify refresh` (config/theme/apps/spotify.py) writes colors.css again
 // in Spotify's own folder, and this reads it every other second, over the one it started with.
 (function liveTheme() {
     const link = document.querySelector('link.userCSS[href*="colors.css"]');

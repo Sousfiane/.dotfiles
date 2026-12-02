@@ -1,5 +1,5 @@
 # Nautilus follows the theme as it changes. GTK reads ~/.config/gtk-4.0/gtk.css once, as an app starts; this reads it
-# too, over that, and again each time it's another file (config/theme/apps/gtk.sh links it to the palette's). Loaded
+# too, over that, and again each time it's another file (config/theme/apps/gtk.py links it to the palette's). Loaded
 # by nautilus-python.
 
 import os

@@ -1,5 +1,5 @@
 -- The system theme, from the merged theme (~/.local/state/theme/current.lua: theme.json in config/theme,
--- the fonts picked and the current palette, put together by merge.sh, which writes current.json
+-- the fonts picked and the current palette, put together by merge.py, which writes current.json
 -- for quickshell, kitty, Neovim and tmux). Hyprland reads it on start and on `hyprctl reload`.
 --
 --   local theme = require("lib.theme")
