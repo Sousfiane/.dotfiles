@@ -84,8 +84,8 @@ Singleton {
     // ---------- apps with nothing to activate ----------
 
     // AppIndicator apps (nm-applet, Electron apps like Vesktop...) don't implement Activate at all, and don't
-    // say they're menu-only either, so a left click would do nothing. Quickshell can't tell, so ask D-Bus:
-    // the ids of the registered items whose interface has no Activate method.
+    // say they're menu-only either, so a left click would do nothing. Quickshell can't tell, so D-Bus is asked
+    // (scripts/tray-menu-only.py): the ids of the registered items whose interface has no Activate method.
     property var menuOnly: []
 
     onItemsChanged: {
@@ -105,13 +105,7 @@ Singleton {
 
     Process {
         id: prober
-        command: ["sh", "-c", `busctl --user get-property org.kde.StatusNotifierWatcher /StatusNotifierWatcher \
-org.kde.StatusNotifierWatcher RegisteredStatusNotifierItems | tr ' ' '\\n' | sed -n 's/^"\\(.*\\)"$/\\1/p' |
-while read -r e; do
-    svc=\${e%%/*}; obj=/\${e#*/}; [ "$svc" = "$e" ] && obj=/StatusNotifierItem
-    busctl --user introspect "$svc" "$obj" org.kde.StatusNotifierItem 2>/dev/null | grep -q '^\\.Activate ' ||
-        busctl --user get-property "$svc" "$obj" org.kde.StatusNotifierItem Id | cut -d'"' -f2
-done`]
+        command: ["python3", "-I", Quickshell.shellDir + "/scripts/tray-menu-only.py"]
         stdout: StdioCollector {
             onStreamFinished: root.menuOnly = text.split("\n").filter(l => l !== "")
         }

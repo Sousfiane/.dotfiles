@@ -1,3 +1,4 @@
+import Quickshell
 import Quickshell.Io
 import QtQuick
 import QtQuick.Layouts
@@ -14,27 +15,7 @@ Item {
 
     Process {
         running: true
-        command: ["bash", "-c", `
-os=$(. /etc/os-release; echo "$PRETTY_NAME")
-gpu=$(nvidia-smi --query-gpu=name --format=csv,noheader 2>/dev/null | head -1)
-[ -n "$gpu" ] || gpu=$(lspci 2>/dev/null | grep -m1 -E 'VGA|3D' | cut -d: -f3- | sed 's/^ //')
-flat=$(command -v flatpak >/dev/null && flatpak list --app 2>/dev/null | wc -l)
-printf 'Title\\t%s@%s\\n' "$USER" "$(cat /etc/hostname 2>/dev/null || uname -n)"
-printf 'OS\\t%s %s\\n' "$os" "$(uname -m)"
-printf 'Host\\t%s\\n' "$(cat /sys/devices/virtual/dmi/id/board_name 2>/dev/null)"
-printf 'Kernel\\t%s\\n' "$(uname -r)"
-printf 'Uptime\\t%s\\n' "$(uptime -p | sed 's/^up //')"
-printf 'Packages\\t%s (pacman)%s\\n' "$(pacman -Qq | wc -l)" "\${flat:+, $flat (flatpak)}"
-printf 'Shell\\t%s %s\\n' "$(basename "$SHELL")" "$("$SHELL" --version 2>/dev/null | grep -oE '[0-9]+(\\.[0-9]+)+' | head -1)"
-printf 'WM\\t%s\\n' "$(hyprctl version 2>/dev/null | head -1 | awk '{print $1" "$2}')"
-printf 'Shell UI\\tQuickshell %s\\n' "$(qs --version 2>/dev/null | head -1 | awk '{print $2}')"
-printf 'Terminal\\t%s\\n' "$(kitty --version 2>/dev/null | awk '{print $1" "$2}')"
-printf 'CPU\\t%s (%s)\\n' "$(grep -m1 'model name' /proc/cpuinfo | cut -d: -f2- | sed 's/^ //; s/ [0-9]*-Core Processor//; s/(R)\\|(TM)//g')" "$(nproc)"
-printf 'GPU\\t%s\\n' "$gpu"
-printf 'Memory\\t%s\\n' "$(free -b | awk '/^Mem:/{printf "%.1f / %.1f GB", ($2-$7)/1073741824, $2/1073741824}')"
-printf 'Disk (/)\\t%s\\n' "$(df -h --output=used,size / | tail -1 | awk '{print $1" / "$2}')"
-printf 'Monitors\\t%s\\n' "$(hyprctl monitors -j 2>/dev/null | jq -r '[.[] | "\\(.width)x\\(.height) @ \\(.refreshRate | round) Hz"] | join(", ")')"
-`]
+        command: ["python3", "-I", Quickshell.shellDir + "/scripts/sysinfo.py"]
         stdout: StdioCollector {
             onStreamFinished: {
                 const rows = [];

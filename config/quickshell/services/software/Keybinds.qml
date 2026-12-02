@@ -22,7 +22,7 @@ Singleton {
     // [{ section, description, keys: [[ "SUPER", "SHIFT", "F" ], ...] }], in the file's order
     property var binds: []
     property string error: ""
-    readonly property bool loading: proc.running
+    readonly property bool loading: proc.running || keymapProc.running
 
     function refresh() {
         file.reload();
@@ -208,36 +208,52 @@ Singleton {
         blockLoading: true
     }
 
+    // the binds, kept until the keymap they're named with is read
+    property string bindsText: ""
+
     Process {
         id: proc
-        // the binds, then the main keyboard's layout as a keymap
-        command: ["sh", "-c", `
-            hyprctl binds -j || exit 1
-            echo @@keymap
-            hyprctl devices -j | jq -r '.keyboards | (map(select(.main))[0] // .[0])
-                | .active_layout_index as $i | [.layout, .variant] | map(split(",")[$i] // "") | .[]' | {
-                read -r layout
-                read -r variant
-                xkbcli compile-keymap --layout "$layout" --variant "$variant" 2>/dev/null
-            }
-            exit 0`]
+        // the binds, then the keyboards
+        command: ["sh", "-c", "hyprctl binds -j || exit 1; echo @@devices; hyprctl devices -j; exit 0"]
 
         stdout: StdioCollector {
             onStreamFinished: {
+                const [binds, devices] = text.split("@@devices\n");
+                if (devices === undefined)
+                    return;                  // hyprctl binds failed: onExited says so
+                root.bindsText = binds;
+                // the main keyboard's layout, the one in use when it has a few ("fr,us")
+                let layout = "", variant = "";
                 try {
-                    const [binds, keymap] = text.split("@@keymap\n");
-                    root.keymap = root.readKeymap(keymap ?? "");
-                    root.binds = root.parse(binds);
-                    root.error = "";
-                } catch (e) {
-                    root.error = "couldn't read hyprctl's answer: " + e;
-                }
+                    const keyboards = JSON.parse(devices).keyboards;
+                    const main = keyboards.find(k => k.main) ?? keyboards[0];
+                    layout = main.layout.split(",")[main.active_layout_index] ?? "";
+                    variant = main.variant.split(",")[main.active_layout_index] ?? "";
+                } catch (e) {}
+                keymapProc.command = ["sh", "-c", 'xkbcli compile-keymap --layout "$1" --variant "$2" 2>/dev/null; exit 0', "sh", layout, variant];
+                keymapProc.running = true;
             }
         }
 
         onExited: code => {
             if (code !== 0)
                 root.error = "hyprctl binds failed (" + code + ")";
+        }
+    }
+
+    Process {
+        id: keymapProc
+        // that layout as a keymap (none without xkbcli: keys bound by keycode are then named by their code)
+        stdout: StdioCollector {
+            onStreamFinished: {
+                try {
+                    root.keymap = root.readKeymap(text);
+                    root.binds = root.parse(root.bindsText);
+                    root.error = "";
+                } catch (e) {
+                    root.error = "couldn't read hyprctl's answer: " + e;
+                }
+            }
         }
     }
 }
