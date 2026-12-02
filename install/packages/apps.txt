@@ -9,7 +9,6 @@ vivid                        # LS_COLORS, from the palette's vivid theme (config
 neovim
 tree-sitter-cli              # nvim-treesitter builds every parser with it (lua/plugins/treesitter.lua)
 ripgrep                      # telescope's grep (<leader>ps, <leader>pWs in lua/plugins/telescope.lua)
-btop
 fastfetch
 fzf
 tree                         # tmux-sessionizer's preview
@@ -32,7 +31,6 @@ go
 zen-browser-bin
 nautilus
 nautilus-python              # its extension that follows the theme (local/share/nautilus-python)
-sushi                        # Quick Look in Nautilus: Space previews the selected file
 libreoffice-fresh
 vesktop-bin                  # Discord (SUPER+C)
 localsend                    # floated by rules.lua
@@ -75,7 +73,6 @@ nvibrant-bin
 protonhax                    # the er-* aliases (aliases.zsh)
 
 # ---------- system ----------
-nvtop
 lact                         # GPU clocks and fans (lactd.service: steps/services.sh)
 smartmontools
 dosfstools
