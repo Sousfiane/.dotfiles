@@ -53,7 +53,7 @@ def title(name):
         value = lib.read_json(f"{lib.DIR}/palettes/{name}.json").get("name")
     except (OSError, ValueError, AttributeError):
         return None
-    return lib.tostring(value) if lib.truthy(value) else None
+    return str(value) if value else None
 
 
 def font(args):
@@ -70,8 +70,8 @@ def font(args):
             default = own.get(key) or own.get("ui")
             mine = picked.get(key)
             size = picked.get(SIZE_KEY[key])
-            size = lib.tostring(size) if lib.truthy(size) else f"{lib.tostring(own.get(SIZE_KEY[key]))} (default)"
-            mine = lib.tostring(mine) if lib.truthy(mine) else f"{lib.tostring(default)} (default)"
+            size = size or f"{own.get(SIZE_KEY[key])} (default)"
+            mine = mine or f"{default} (default)"
             print(f"{key:<5} {mine:<40} {UNIT[key]} {size}")
         return
 

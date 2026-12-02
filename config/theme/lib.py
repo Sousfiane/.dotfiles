@@ -34,7 +34,7 @@ COLORS = ("base", "surface", "overlay", "muted", "subtle", "text", "love", "gold
 TERMINAL = ("black", "red", "green", "yellow", "blue", "magenta", "cyan", "white")
 
 
-# ---------- JSON, as jq has it ----------
+# ---------- JSON ----------
 
 def read_json(path):
     with open(path, encoding="utf-8") as f:
@@ -46,57 +46,34 @@ def dump(value, indent=2):
     return json.dumps(value, indent=indent, ensure_ascii=False)
 
 
-def tojson(value):
-    return json.dumps(value, ensure_ascii=False, separators=(",", ":"))
-
-
 def tostring(value):
-    """A value in a string, as jq's tostring and "\\(...)" put it."""
-    return value if isinstance(value, str) else tojson(value)
+    """A value in a template: a string as it is, anything else as JSON."""
+    return value if isinstance(value, str) else json.dumps(value, ensure_ascii=False)
 
 
-def kind(value):
-    """jq's type."""
-    if value is None:
-        return "null"
-    if isinstance(value, bool):
-        return "boolean"
-    if isinstance(value, (int, float)):
-        return "number"
-    if isinstance(value, str):
-        return "string"
-    return "array" if isinstance(value, list) else "object"
+def number(value):
+    return isinstance(value, (int, float)) and not isinstance(value, bool)
 
 
-def truthy(value):
-    """jq's truth: only null and false are false."""
-    return value is not None and value is not False
+def same_kind(a, b):
+    """Both numbers, or of the same type: a font picked must be what theme.json has there."""
+    return number(a) and number(b) or type(a) is type(b)
 
 
 def get(value, path):
-    """jq's getpath: null through what's missing; a TypeError through what isn't an object."""
+    """The value at a path of keys ("font", "mono"), None when it isn't there."""
     for key in path:
-        if value is None:
-            return None
         if not isinstance(value, dict):
-            raise TypeError(f"can't index {kind(value)} with {key}")
+            return None
         value = value.get(key)
     return value
 
 
 def write_text(path, text):
     """In one step (a new file renamed over the old), so nothing reads half a file."""
-    tmp = f"{path}.tmp"
-    try:
-        with open(tmp, "w", encoding="utf-8") as f:
-            f.write(text)
-        os.replace(tmp, path)  # a link there (into the dotfiles, from before) is replaced too, not followed
-    except BaseException:
-        try:
-            os.remove(tmp)
-        except OSError:
-            pass
-        raise
+    with open(f"{path}.tmp", "w", encoding="utf-8") as f:
+        f.write(text)
+    os.replace(f"{path}.tmp", path)  # a link there (into the dotfiles, from before) is replaced too, not followed
 
 
 # ---------- the palette and the merge ----------
@@ -111,76 +88,47 @@ def palette_name(state=None):
         name = ""
     if not name or not os.path.isfile(f"{DIR}/palettes/{name}.json"):
         try:
-            name = read_json(f"{DIR}/theme.json").get("palette")
+            name = str(read_json(f"{DIR}/theme.json").get("palette") or "")
         except (OSError, ValueError, AttributeError):
-            name = None
-        name = tostring(name) if truthy(name) else ""
+            name = ""
     return name
 
 
 def _missing(t):
     """What the merged theme lacks, or has wrong, of what the apps can't do without: as "colors.iris"."""
-    missing = []
-
-    def want(path, ok):
-        try:
-            good = ok(get(t, path))
-        except (TypeError, KeyError, AttributeError):
-            good = False
-        if not good:
-            missing.append(".".join(path))
-
-    def is_color(name):
-        colors = t["colors"]
-        if not isinstance(colors, dict) or not isinstance(name, str):
-            raise TypeError
-        return name in colors
+    colors = t.get("colors") if isinstance(t.get("colors"), dict) else {}
 
     def text(v):
         return isinstance(v, str) and v != ""
 
-    def number(v):
-        return kind(v) == "number"
+    def color_name(v):
+        return isinstance(v, str) and v in colors
 
     def buttons(v):
-        items = v.values() if isinstance(v, dict) else v
-        if not isinstance(items, (list, type({}.values()))):
-            raise TypeError
-        return all(isinstance(b, dict) and is_color(b.get("color")) and isinstance(b.get("action"), str)
-                   for b in items)
+        return isinstance(v, list) and all(
+            isinstance(b, dict) and color_name(b.get("color")) and isinstance(b.get("action"), str) for b in v)
 
-    for c in COLORS:
-        want(["colors", c], lambda v: isinstance(v, str) and re.search(r"^#[0-9a-fA-F]{6}$", v))
-    for k in ("name", "gtk", "icons"):
-        want([k], text)
-    want(["dark"], lambda v: isinstance(v, bool))
-    # these can be left out
-    for k in ("spicetify", "vivid", "darkreader"):
-        want([k], lambda v: v is None or text(v))
-    want(["gtkColorScheme"], lambda v: v in (None, "default", "prefer-dark", "prefer-light"))
-    for f in ("ui", "mono"):
-        want(["font", f], text)
-    for f in ("uiPixelSize", "monoPointSize", "appPointSize"):
-        want(["font", f], number)
-    for r in ("small", "medium", "large"):
-        want(["radius", r], number)
-    for o in ("panel", "control", "terminal"):
-        want(["opacity", o], number)
-    for b in ("height", "textSize", "textWeight", "padding", "dotSize", "dotGap", "inactiveDotAlpha"):
-        want(["titleBar", b], number)
-    want(["titleBar", "buttons"], buttons)
-    for c in TERMINAL:
-        for n in (c, "bright" + c[:1].upper() + c[1:]):
-            want(["terminal", n], is_color)
-    return missing
+    rules = [(f"colors.{c}", lambda v: isinstance(v, str) and re.fullmatch(r"#[0-9a-fA-F]{6}", v)) for c in COLORS]
+    rules += [(k, text) for k in ("name", "gtk", "icons", "font.ui", "font.mono")]
+    rules.append(("dark", lambda v: isinstance(v, bool)))
+    rules += [(k, lambda v: v is None or text(v)) for k in ("spicetify", "vivid", "darkreader")]  # can be left out
+    rules.append(("gtkColorScheme", lambda v: v in (None, "default", "prefer-dark", "prefer-light")))
+    rules += [(k, number) for k in ("font.uiPixelSize", "font.monoPointSize", "font.appPointSize",
+                                    "radius.small", "radius.medium", "radius.large",
+                                    "opacity.panel", "opacity.control", "opacity.terminal",
+                                    "titleBar.height", "titleBar.textSize", "titleBar.textWeight", "titleBar.padding",
+                                    "titleBar.dotSize", "titleBar.dotGap", "titleBar.inactiveDotAlpha")]
+    rules.append(("titleBar.buttons", buttons))
+    rules += [(f"terminal.{n}", color_name) for c in TERMINAL for n in (c, f"bright{c.capitalize()}")]
+    return [path for path, ok in rules if not ok(get(t, path.split(".")))]
 
 
 def to_lua(value):
     if isinstance(value, dict):
-        return "{" + ",".join(f"[{tojson(k)}]={to_lua(v)}" for k, v in value.items()) + "}"
+        return "{" + ",".join(f"[{json.dumps(k, ensure_ascii=False)}]={to_lua(v)}" for k, v in value.items()) + "}"
     if isinstance(value, list):
         return "{" + ",".join(to_lua(v) for v in value) + "}"
-    return "nil" if value is None else tojson(value)
+    return "nil" if value is None else json.dumps(value, ensure_ascii=False)
 
 
 def merge(state=None):
@@ -198,14 +146,11 @@ def merge(state=None):
 
     if empty(f"{state}/palette"):
         try:
-            default = read_json(f"{DIR}/theme.json").get("palette")
-            with open(f"{state}/palette", "w", encoding="utf-8") as f:
-                f.write(f"{tostring(default) if truthy(default) else 'rose-pine'}\n")
+            write_text(f"{state}/palette", f"{read_json(f'{DIR}/theme.json').get('palette') or 'rose-pine'}\n")
         except (OSError, ValueError, AttributeError):
             pass  # theme.json doesn't parse: said below
     if empty(f"{state}/fonts.json"):
-        with open(f"{state}/fonts.json", "w", encoding="utf-8") as f:
-            f.write("{}\n")
+        write_text(f"{state}/fonts.json", "{}\n")
 
     # the fonts picked; a file that doesn't parse is ignored, as is (below) a value that isn't of theme.json's type
     try:
@@ -224,15 +169,10 @@ def merge(state=None):
         return 1, f"merge.py: theme.json or palettes/{name}.json doesn't parse: current.json left as it was"
 
     # (the app font is the shell's when theme.json has none)
-    own = dict(t["font"]) if isinstance(t.get("font"), dict) else {}
-    if not truthy(own.get("app")):
-        own["app"] = own.get("ui")
-    font = dict(own)
-    font.update((k, v) for k, v in fonts.items() if kind(v) == kind(own.get(k)))
-    merged = dict(t)
-    merged["font"] = font
-    merged.update(p)
-    merged["palette"] = name
+    font = dict(t["font"]) if isinstance(t.get("font"), dict) else {}
+    font["app"] = font.get("app") or font.get("ui")
+    font |= {k: v for k, v in fonts.items() if same_kind(v, font.get(k))}
+    merged = t | {"font": font} | p | {"palette": name}
 
     missing = _missing(merged)
     if missing:
@@ -313,34 +253,22 @@ def render(name, theme, extra=None):
       {{other}}                  what `extra` says: render(name, theme, {"other": ...})"""
     with open(f"{DIR}/apps/templates/{name}", encoding="utf-8") as f:
         template = f.read()
-    values = {**theme, **theme["colors"], "scheme": "dark" if truthy(theme.get("dark")) else "light", **(extra or {})}
+    values = theme | theme["colors"] | {"scheme": "dark" if theme.get("dark") else "light"} | (extra or {})
 
     def filled(match):
         name, flt = match.group("name"), match.group("filter")
-        try:
-            value = get(values, name.split("."))
-        except TypeError:
-            value = None
-        if not truthy(value):
+        value = get(values, name.split("."))
+        if value is None:
             raise ValueError(f"nothing named {name} in the theme")
-        if flt is None:
-            pass
-        elif flt == "hex":
-            value = value.removeprefix("#") if isinstance(value, str) else value
-        elif re.search(r"^[+-][0-9]+$", flt):
-            if kind(value) != "number":
-                raise ValueError(f"{name} isn't a number, to add to")
+        if flt == "hex" and isinstance(value, str):
+            value = value.removeprefix("#")
+        elif flt and re.fullmatch(r"[+-][0-9]+", flt) and number(value):
             value += int(flt)
-            if isinstance(value, float) and value.is_integer():
-                value = int(value)  # as jq prints what it worked out
-        else:
-            raise ValueError(f"no filter named {flt}")
+        elif flt:
+            raise ValueError(f"{{{{{name}|{flt}}}}}: no such filter, or not for that value")
         return tostring(value)
 
     return re.sub(r"\{\{(?P<name>[^{}|]+)(\|(?P<filter>[^{}]+))?\}\}", filled, template.removesuffix("\n")) + "\n"
-
-
-QUIET = {"stdin": subprocess.DEVNULL, "stdout": subprocess.DEVNULL, "stderr": subprocess.DEVNULL}
 
 
 def run(*cmd, **kwargs):
@@ -364,6 +292,7 @@ def detach(*cmd):
     if run("systemd-run", "--user", "--quiet", "--collect", "--", *cmd, errors=False) == 0:
         return
     try:
-        subprocess.Popen(cmd, start_new_session=True, **QUIET)
+        subprocess.Popen(cmd, start_new_session=True, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                         stderr=subprocess.DEVNULL)
     except OSError:
         pass

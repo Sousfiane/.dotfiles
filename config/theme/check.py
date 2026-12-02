@@ -5,7 +5,6 @@
 #
 # Exit 1 when something is gone, 0 otherwise.
 
-import filecmp
 import glob
 import os
 import re
@@ -41,18 +40,29 @@ def gone(what):
     status = 1
 
 
+def check(good, what, why):
+    ok(what) if good else gone(why)
+
+
 def exists(what, *paths):
     """One of the paths is there."""
-    if any(os.path.exists(p) for p in paths):
-        ok(what)
-    else:
-        gone(f"{what}: not in {os.path.dirname(paths[0])}")
+    check(any(os.path.exists(p) for p in paths), what, f"{what}: not in {os.path.dirname(paths[0])}")
 
 
-def variables(template):
-    """The CSS variables a template sets."""
+def variables_missing(template, found, why):
+    """The CSS variables a template sets that the app no longer has (`found`: a set, or the bytes they're in)."""
     with open(f"{lib.DIR}/apps/templates/{template}", encoding="utf-8") as f:
-        return sorted(set(re.findall(r"^[ \t]+(--[A-Za-z0-9-]+)", f.read(), re.MULTILINE)))
+        names = sorted(set(re.findall(r"^[ \t]+(--[A-Za-z0-9-]+)", f.read(), re.MULTILINE)))
+    missing = [v for v in names if (v.encode() if isinstance(found, bytes) else v) not in found]
+    check(not missing, "CSS variables", f"{why}: {' '.join(missing)}")
+
+
+def read(path, mode="r"):
+    try:
+        with open(path, mode, **({} if "b" in mode else {"encoding": "utf-8", "errors": "replace"})) as f:
+            return f.read()
+    except OSError:
+        return b"" if "b" in mode else ""
 
 
 def output(*cmd):
@@ -80,45 +90,32 @@ def files(root, suffixes, exclude=("devtools", "newtab")):
 
 
 def main():
-    palettes = sorted(glob.glob(f"{lib.DIR}/palettes/*.json"))
-    data = {}
-    for path in palettes:
+    palettes = {}
+    for path in sorted(glob.glob(f"{lib.DIR}/palettes/*.json")):
         try:
-            data[path] = lib.read_json(path)
+            palettes[os.path.basename(path).removesuffix(".json")] = lib.read_json(path)
         except (OSError, ValueError):
-            data[path] = {}
+            palettes[os.path.basename(path).removesuffix(".json")] = {}
     theme = lib.read_json(lib.current())
     work = tempfile.TemporaryDirectory()
 
     part("Palettes")
-    for path in palettes:
-        name = os.path.basename(path).removesuffix(".json")
+    for name in palettes:
         # merged apart, as switching to it would
-        state = f"{work.name}/state"
-        os.makedirs(state, exist_ok=True)
-        for old in glob.glob(f"{state}/current.*"):
-            os.remove(old)
-        with open(f"{state}/palette", "w") as f:
-            f.write(f"{name}\n")
+        state = tempfile.mkdtemp(dir=work.name)
+        lib.write_text(f"{state}/palette", f"{name}\n")
         code, problem = lib.merge(state)
-        if code in (0, 3):
-            ok(name)
-        else:
-            gone(f"{name}: {problem}")
+        check(code in (0, 3), name, f"{name}: {problem}")
 
     part("Fonts")
     families = set((output("fc-list", ":", "family") or "").replace(",", "\n").split("\n"))
     for key in ("ui", "mono", "app"):
         font = theme["font"].get(key)
-        if font in families:
-            ok(f"{key}: {font}")
-        else:
-            gone(f"{key}: {font} isn't installed")
+        check(font in families, f"{key}: {font}", f"{key}: {font} isn't installed")
 
     part("GTK")
-    for path in palettes:
-        gtk = data[path].get("gtk")
-        exists(str(gtk), f"/usr/share/themes/{gtk}/gtk-4.0/gtk.css")
+    for palette in palettes.values():
+        exists(str(palette.get("gtk")), f"/usr/share/themes/{palette.get('gtk')}/gtk-4.0/gtk.css")
     icons = theme["icons"]
     exists(icons, f"/usr/share/icons/{icons}", f"{HOME}/.local/share/icons/{icons}")
     exists("Nautilus's extension", f"{HOME}/.local/share/nautilus-python/extensions/live_theme.py")
@@ -129,24 +126,16 @@ def main():
     part("Shell")
     if lib.has("vivid"):
         known = set((output("vivid", "themes") or "").split("\n"))
-        for path in palettes:
-            name = data[path].get("vivid")
-            if name:
-                ok(f"vivid: {name}") if name in known else gone(f"vivid: no theme {name}")
+        for name in filter(None, (p.get("vivid") for p in palettes.values())):
+            check(name in known, f"vivid: {name}", f"vivid: no theme {name}")
     else:
         skip("vivid isn't installed")
 
     part("Spotify")
     if lib.has("spicetify"):
-        try:
-            with open(f"{HOME}/.config/spicetify/Themes/Ziro/color.ini", encoding="utf-8") as f:
-                ini = f.read()
-        except OSError:
-            ini = ""
-        for path in palettes:
-            name = data[path].get("spicetify")
-            if name:
-                ok(f"scheme {name}") if f"[{name}]" in ini else gone(f"Ziro has no scheme {name}")
+        ini = read(f"{HOME}/.config/spicetify/Themes/Ziro/color.ini")
+        for name in filter(None, (p.get("spicetify") for p in palettes.values())):
+            check(f"[{name}]" in ini, f"scheme {name}", f"Ziro has no scheme {name}")
         exists("its extension", f"{HOME}/.config/spicetify/Extensions/live-theme.js")
     else:
         skip("spicetify isn't installed")
@@ -173,17 +162,13 @@ def main():
                 skip("Discord's style sheets couldn't all be fetched (offline?)")
             else:
                 # set, not read: some are only read from its scripts
-                found = set(re.findall(r"(--[A-Za-z0-9-]+):", css))
-                missing = [v for v in variables("discord.css.tmpl") if v not in found]
-                ok("CSS variables") if not missing else gone(f"Discord no longer has: {' '.join(missing)}")
+                variables_missing("discord.css.tmpl", set(re.findall(r"(--[A-Za-z0-9-]+):", css)),
+                                  "Discord no longer has")
 
     part("Heroic")
     asar = "/opt/Heroic/resources/app.asar"
     if os.path.isfile(asar):
-        with open(asar, "rb") as f:
-            blob = f.read()
-        missing = [v for v in variables("heroic.css.tmpl") if v.encode() not in blob]
-        ok("CSS variables") if not missing else gone(f"Heroic no longer has: {' '.join(missing)}")
+        variables_missing("heroic.css.tmpl", read(asar, "rb"), "Heroic no longer has")
     else:
         skip("Heroic isn't in /opt/Heroic")
 
@@ -206,46 +191,32 @@ def main():
         else:
             # every variable read in its style sheets (not the developer tools', nor the new tab page's) or named in
             # its scripts
-            read = set()
+            used = set()
             for text in files(unpacked, (".css",)):
-                read.update(re.findall(r"var\(\s*(--[A-Za-z0-9-]+)", text))
-            scripts = list(files(unpacked, (".mjs", ".js")))
-            for text in scripts:
-                read.update(re.findall(r"--[A-Za-z0-9-]+", text))
-            missing = [v for v in variables("zen-chrome.css.tmpl") if v not in read]
-            ok("CSS variables") if not missing else gone(f"Zen no longer reads: {' '.join(missing)}")
+                used.update(re.findall(r"var\(\s*(--[A-Za-z0-9-]+)", text))
+            for text in files(unpacked, (".mjs", ".js")):
+                used.update(re.findall(r"--[A-Za-z0-9-]+", text))
+            variables_missing("zen-chrome.css.tmpl", used, "Zen no longer reads")
 
             # named in any of its scripts (the developer tools' too) or in its library
             scripts = list(files(unpacked, (".mjs", ".js"), exclude=()))
-            with open(f"{zen}/libxul.so", "rb") as f:
-                libxul = f.read()
+            libxul = read(f"{zen}/libxul.so", "rb")
             for name in ("zen.view.window.scheme", "zen.theme.accent-color",
                          "layout.css.prefers-color-scheme.content-override", "browser.display.background_color.dark",
                          "ExtensionStorageSync.sys.mjs", "browser-delayed-startup-finished"):
-                if any(name in text for text in scripts) or name.encode() in libxul:
-                    ok(name)
-                else:
-                    gone(f"{name}: nothing in Zen names it")
+                check(any(name in text for text in scripts) or name.encode() in libxul, name,
+                      f"{name}: nothing in Zen names it")
         if not os.path.exists(f"{zen}/live-theme.js"):
             skip("our script isn't in it (install.sh zen)")
         else:
             source = f"{os.environ.get('DOTFILES') or HOME + '/.dotfiles'}/install/zen"
-
-            def same(a, b):
-                try:
-                    return filecmp.cmp(a, b, shallow=False)
-                except OSError:
-                    return False
-
-            if same(f"{source}/live-theme.js", f"{zen}/live-theme.js") and \
-                    same(f"{source}/live-theme-prefs.js", f"{zen}/defaults/pref/live-theme.js"):
-                ok("our script")
-            else:
-                gone("our script isn't the repo's: run install.sh zen")
+            same = (read(f"{source}/live-theme.js", "rb") == read(f"{zen}/live-theme.js", "rb")
+                    and read(f"{source}/live-theme-prefs.js", "rb") == read(f"{zen}/defaults/pref/live-theme.js", "rb"))
+            check(same, "our script", "our script isn't the repo's: run install.sh zen")
 
     part("Dark Reader")
-    xpi = next(iter(glob.glob(f"{HOME}/.config/zen/**/addon@darkreader.org.xpi", recursive=True, include_hidden=True)
-                    + glob.glob(f"{HOME}/.zen/**/addon@darkreader.org.xpi", recursive=True, include_hidden=True)), None)
+    xpi = next((x for root in (f"{HOME}/.config/zen", f"{HOME}/.zen")
+                for x in glob.glob(f"{root}/**/addon@darkreader.org.xpi", recursive=True, include_hidden=True)), None)
     if not xpi:
         skip("not in Zen")
     else:
@@ -256,19 +227,14 @@ def main():
             schemes = ""
         # the schemes' blocks, between lines of "=": the name alone on a line, "DARK" or "LIGHT", then the two colours
         blocks = re.split(r"=+\n", schemes)
-        for path in palettes:
-            palette = data[path]
-            scheme = palette.get("darkreader")
+        for name, palette in palettes.items():
+            scheme, colors = palette.get("darkreader"), palette.get("colors", {})
             if not scheme:
                 continue
-            colors = palette.get("colors", {})
-            wanted = (f"{'dark' if lib.truthy(palette.get('dark')) else 'light'}"
+            wanted = (f"{'dark' if palette.get('dark') else 'light'}"
                       f"background: {colors.get('base')}text: {colors.get('text')}").lower()
-            name = os.path.basename(path).removesuffix(".json")
-            if any(f"\n{scheme}\n" in f"\n{block}" and wanted in block.replace("\n", "").lower() for block in blocks):
-                ok(f"{name}: {scheme}")
-            else:
-                gone(f"{name}: Dark Reader's {scheme} hasn't these colours, or isn't there")
+            check(any(f"\n{scheme}\n" in f"\n{block}" and wanted in block.replace("\n", "").lower() for block in blocks),
+                  f"{name}: {scheme}", f"{name}: Dark Reader's {scheme} hasn't these colours, or isn't there")
 
     return status
 

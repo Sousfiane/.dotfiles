@@ -38,7 +38,7 @@ def zen_content():
 
 def zen_prefs():
     return lib.header("//") + lib.render("zen-user.js.tmpl", theme,
-                                         {"schemePref": 0 if lib.truthy(theme.get("dark")) else 1})
+                                         {"schemePref": 0 if theme["dark"] else 1})
 
 
 def zen_profiles():

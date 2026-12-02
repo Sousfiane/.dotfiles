@@ -41,10 +41,9 @@ def running():
 def setting(path, keys):
     """A setting of one of Heroic's JSON files, None when it isn't there (or is empty)."""
     try:
-        value = lib.get(lib.read_json(path), keys)
-    except (OSError, ValueError, TypeError):
+        return lib.get(lib.read_json(path), keys) or None
+    except (OSError, ValueError):
         return None
-    return lib.tostring(value) if lib.truthy(value) else None
 
 
 def edit(path, keys, value):

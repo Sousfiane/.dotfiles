@@ -20,7 +20,7 @@ if lib.has("gsettings"):
         # each palette says which: the rose-pine GTK themes look wrong with prefer-dark, since libadwaita apps
         # then add their own dark style on top of the theme's colours
         ("color-scheme", theme.get("gtkColorScheme") or "default"),
-        ("font-name", f"{lib.tostring(font.get('app') or font.get('ui'))} {lib.tostring(font.get('appPointSize'))}"),
+        ("font-name", f"{font['app']} {font['appPointSize']}"),
         ("icon-theme", theme["icons"]),
     ):
         if subprocess.run(["gsettings", "set", "org.gnome.desktop.interface", key, value], check=False).returncode != 0:

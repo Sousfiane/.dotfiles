@@ -61,7 +61,7 @@ def groups():
     return (group("Window", "base", "surface", "text", "subtle")
             + group("View", "overlay", "surface", "text", "subtle")
             # rose is too faint on a light palette
-            + group("Button", "overlay", "surface", "rose" if lib.truthy(theme.get("dark")) else "text", "subtle")
+            + group("Button", "overlay", "surface", "rose" if theme["dark"] else "text", "subtle")
             # like the highlighted rows of the shell
             + group("Selection", "iris", "iris", "base", "overlay")
             + group("Tooltip", "highlightLow", "surface", "subtle", "muted")
