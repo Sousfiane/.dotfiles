@@ -9,11 +9,13 @@ require("noice").setup({
 	cmdline = {
 		view = "cmdline",
 	},
+	-- the completion menu stays Neovim's own: drawn by noice, Neovim no longer knows where it is and puts
+	-- the docs beside it at the left edge, under it
+	popupmenu = { enabled = false },
 	lsp = {
 		override = {
 			["vim.lsp.util.convert_input_to_markdown_lines"] = true,
 			["vim.lsp.util.stylize_markdown"] = true,
-			["cmp.entry.get_documentation"] = true,
 		},
 	},
 	presets = {

@@ -45,3 +45,44 @@ end, { desc = "Next diagnostic" })
 map("n", "<leader>ep", function()
 	vim.diagnostic.jump({ count = -1 })
 end, { desc = "Previous diagnostic" })
+
+-- ---------- completion: like nvim-cmp's keys (<C-e> closes the menu, as it does by default) ----------
+
+-- the first item when none is selected, like nvim-cmp's confirm({ select = true }). <C-y> and not <CR>:
+-- only it makes the language server's side effects happen (snippet, imports)
+map("i", "<CR>", function()
+	if vim.fn.pumvisible() == 1 then
+		return vim.keycode(vim.fn.complete_info({ "selected" }).selected == -1 and "<C-n><C-y>" or "<C-y>")
+	end
+	-- autopairs' own <CR>: between brackets, the closing one goes on a line of its own. It returns keys
+	-- already translated, hence replace_keycodes = false and vim.keycode above
+	local ok, autopairs = pcall(require, "nvim-autopairs")
+	return ok and autopairs.autopairs_cr() or vim.keycode("<CR>")
+end, { expr = true, replace_keycodes = false, desc = "Accept completion" })
+
+map("i", "<C-Space>", function()
+	if #vim.lsp.get_clients({ bufnr = 0, method = "textDocument/completion" }) > 0 then
+		vim.lsp.completion.get()
+	else
+		vim.api.nvim_feedkeys(vim.keycode("<C-n>"), "n", false)
+	end
+end, { desc = "Open completion" })
+
+-- scrolls the docs beside the menu; without them, the key does what it does in insert mode
+local function scroll_docs(lines)
+	return function()
+		-- the docs window only comes back with "selected", not when asked for by name
+		local win = vim.fn.complete_info({ "selected" }).preview_winid
+		if not win or not vim.api.nvim_win_is_valid(win) then
+			return lines > 0 and "<C-f>" or "<C-b>"
+		end
+		vim.schedule(function()
+			vim.api.nvim_win_call(win, function()
+				vim.cmd.normal({ math.abs(lines) .. vim.keycode(lines > 0 and "<C-e>" or "<C-y>"), bang = true })
+			end)
+		end)
+		return ""
+	end
+end
+map("i", "<C-f>", scroll_docs(4), { expr = true, desc = "Scroll docs down" })
+map("i", "<C-b>", scroll_docs(-4), { expr = true, desc = "Scroll docs up" })

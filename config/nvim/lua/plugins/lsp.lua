@@ -8,13 +8,19 @@ vim.pack.add({
 	"https://github.com/neovim/nvim-lspconfig",
 })
 
--- every server gets the capabilities nvim-cmp adds (snippets, more completion details)
-vim.lsp.config("*", { capabilities = require("cmp_nvim_lsp").default_capabilities() })
+-- a completed function comes with its brackets and arguments, as a snippet to fill in
 vim.lsp.config("lua_ls", {
 	settings = {
 		Lua = {
 			diagnostics = { globals = { "vim" } },
+			completion = { callSnippet = "Replace" },
 		},
+	},
+})
+vim.lsp.config("ts_ls", {
+	settings = {
+		typescript = { suggest = { completeFunctionCalls = true } },
+		javascript = { suggest = { completeFunctionCalls = true } },
 	},
 })
 
@@ -44,6 +50,49 @@ vim.diagnostic.config({
 	},
 })
 
+-- The docs beside the completion menu: vim.lsp.completion puts them in a window through nvim__complete_set,
+-- which Neovim makes without a border (no option sets one, no event sees it open) and places as if the
+-- menu had none ('pumborder'), its edge under the menu's. Given a border here, and moved out from under the
+-- menu. If a Neovim update renames that function, the docs are just as Neovim draws them
+local function frame_docs(win)
+	local pum = vim.fn.pum_getpos()
+	if not pum.col then
+		return
+	end
+	local config = vim.api.nvim_win_get_config(win)
+	-- the menu's outer columns, its border included
+	local left = pum.col - 1
+	local right = pum.col + pum.width + (pum.scrollbar and 1 or 0)
+	local col, width
+	if config.col >= pum.col then
+		col = right + 1
+		width = math.min(config.width, vim.o.columns - col - 2)
+	else
+		width = math.min(config.width, left - 2)
+		col = left - width - 2
+	end
+	if width < 10 then
+		return
+	end
+	config.col, config.width, config.border = col, width, "rounded"
+	vim.api.nvim_win_set_config(win, config)
+	-- long lines wrap between words
+	vim.wo[win].linebreak = true
+end
+
+local complete_set = vim.api.nvim__complete_set
+if complete_set then
+	---@diagnostic disable-next-line: duplicate-set-field
+	vim.api.nvim__complete_set = function(...)
+		local windata = complete_set(...)
+		local win = windata and windata.winid
+		if win and vim.api.nvim_win_is_valid(win) then
+			frame_docs(win)
+		end
+		return windata
+	end
+end
+
 -- <leader>g, only in buffers with a server. The lists are Telescope's, looked up when the key is pressed,
 -- so the rest still works if Telescope doesn't load
 local function telescope(picker)
@@ -55,6 +104,10 @@ end
 vim.api.nvim_create_autocmd("LspAttach", {
 	group = vim.api.nvim_create_augroup("lsp-keymaps", { clear = true }),
 	callback = function(event)
+		-- the server's items in the completion menu (config/options.lua), and what accepting one does: its
+		-- snippet, its imports
+		vim.lsp.completion.enable(true, event.data.client_id, event.buf, { autotrigger = true })
+
 		local function map(lhs, rhs, desc)
 			vim.keymap.set("n", lhs, rhs, { buffer = event.buf, desc = desc })
 		end

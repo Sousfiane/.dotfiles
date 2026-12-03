@@ -35,6 +35,16 @@ vim.o.updatetime = 250
 
 vim.o.fillchars = "eob: "
 
+-- completion: Neovim's own menu, opening as you type. The language server's items (enabled in
+-- plugins/lsp.lua) come first, then words from this buffer, other windows and other buffers, then file
+-- paths (config/complete_path.lua). Its keys are in keymaps.lua
+vim.o.autocomplete = true
+vim.o.complete = "o,.,w,b,Fv:lua.require'config.complete_path'.complete"
+-- popup: the selected item's docs beside the menu (its border is set in plugins/lsp.lua)
+vim.o.completeopt = "menuone,noselect,popup,fuzzy"
+vim.o.pumborder = "rounded"
+vim.o.pumheight = 15
+
 -- the dotfiles keep home files without their dot (home/zprofile is linked as ~/.zprofile): Neovim knows
 -- `zshrc` with or without it, but not `zprofile`
 vim.filetype.add({ filename = { zprofile = "zsh" } })

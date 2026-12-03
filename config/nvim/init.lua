@@ -8,7 +8,7 @@ require("config.keymaps")
 require("config.autocmds")
 require("config.pack")
 
--- in this order: the colour scheme first, completion before the LSP (which asks it for capabilities)
+-- in this order: the colour scheme first
 for _, name in ipairs({
 	"colorscheme",
 	"treesitter",
@@ -19,7 +19,7 @@ for _, name in ipairs({
 	"undotree",
 	"telescope",
 	"gitsigns",
-	"completion",
+	"autopairs",
 	"lsp",
 	"format",
 	"sidekick",
