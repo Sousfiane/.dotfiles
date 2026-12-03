@@ -6,6 +6,7 @@
 require("config.options")
 require("config.keymaps")
 require("config.autocmds")
+require("config.lsp")
 require("config.pack")
 
 -- in this order: the colour scheme first

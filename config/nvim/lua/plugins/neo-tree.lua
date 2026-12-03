@@ -1,5 +1,9 @@
 -- The file tree, on the left, toggled with <leader>pv.
 
+-- it replaces netrw (still there if neo-tree fails to load: netrw only loads once init.lua is done)
+vim.g.loaded_netrw = 1
+vim.g.loaded_netrwPlugin = 1
+
 vim.pack.add({
 	"https://github.com/nvim-lua/plenary.nvim",
 	"https://github.com/nvim-tree/nvim-web-devicons",

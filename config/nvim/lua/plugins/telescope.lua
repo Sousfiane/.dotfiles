@@ -1,6 +1,6 @@
 -- Fuzzy finding: files, grep, LSP lists, and every vim.ui.select (code actions...) as a dropdown.
--- Finding is under <leader>p. On master: the 0.1.x tags look for nvim-treesitter's old API, which the
--- main branch doesn't have.
+-- Finding is under <leader>p, the LSP lists under <leader>g. On master: the 0.1.x tags look for
+-- nvim-treesitter's old API, which the main branch doesn't have.
 
 vim.pack.add({
 	"https://github.com/nvim-lua/plenary.nvim",
@@ -29,3 +29,18 @@ end, { desc = "Grep" })
 map("n", "<leader>el", function()
 	builtin.diagnostics({ bufnr = 0 })
 end, { desc = "List buffer diagnostics" })
+
+-- the LSP lists, only in buffers with a server
+vim.api.nvim_create_autocmd("LspAttach", {
+	group = vim.api.nvim_create_augroup("telescope-lsp", { clear = true }),
+	callback = function(event)
+		local function lsp_map(lhs, picker, desc)
+			map("n", lhs, builtin[picker], { buffer = event.buf, desc = desc })
+		end
+		lsp_map("<leader>gd", "lsp_definitions", "Go to definition")
+		lsp_map("<leader>gr", "lsp_references", "References")
+		lsp_map("<leader>gi", "lsp_implementations", "Implementations")
+		lsp_map("<leader>gs", "lsp_document_symbols", "Document symbols")
+		lsp_map("<leader>ws", "lsp_dynamic_workspace_symbols", "Workspace symbols")
+	end,
+})

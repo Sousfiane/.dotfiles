@@ -2,10 +2,6 @@
 
 vim.g.mapleader = " "
 
--- neo-tree is the file browser
-vim.g.loaded_netrw = 1
-vim.g.loaded_netrwPlugin = 1
-
 vim.o.number = true
 vim.o.relativenumber = true
 
@@ -29,18 +25,18 @@ vim.o.scrolloff = 8
 vim.o.signcolumn = "yes"
 vim.o.winborder = "rounded"
 
--- how long the cursor rests before CursorHold: the diagnostic float and LSP word highlights (autocmds.lua).
+-- how long the cursor rests before CursorHold: the diagnostic float and LSP word highlights (lsp.lua).
 -- 50 made the float flash up on every pause
 vim.o.updatetime = 250
 
 vim.o.fillchars = "eob: "
 
 -- completion: Neovim's own menu, opening as you type. The language server's items (enabled in
--- plugins/lsp.lua) come first, then words from this buffer, other windows and other buffers, then file
+-- config/lsp.lua) come first, then words from this buffer, other windows and other buffers, then file
 -- paths (config/complete_path.lua). Its keys are in keymaps.lua
 vim.o.autocomplete = true
 vim.o.complete = "o,.,w,b,Fv:lua.require'config.complete_path'.complete"
--- popup: the selected item's docs beside the menu (its border is set in plugins/lsp.lua)
+-- popup: the selected item's docs beside the menu (its border is set in config/lsp.lua)
 vim.o.completeopt = "menuone,noselect,popup,fuzzy"
 vim.o.pumborder = "rounded"
 vim.o.pumheight = 15
