@@ -1,7 +1,7 @@
 -- Neovim's own LSP and diagnostics: how diagnostics show, and what a buffer gets once a server attaches
 -- (completion items, word highlights). Its keys are Neovim's: K, grn, gra, grr, gri, grt, gO, ]d and [d.
 -- The servers themselves are in lua/plugins/mason.lua and lsp.lua, the <leader>g lists in
--- lua/plugins/telescope.lua.
+-- lua/plugins/fzf.lua.
 
 vim.diagnostic.config({
 	signs = {

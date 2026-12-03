@@ -16,7 +16,7 @@ for _, name in ipairs({
 	"lualine",
 	"which-key",
 	"neo-tree",
-	"telescope",
+	"fzf",
 	"gitsigns",
 	"autopairs",
 	"mason",
