@@ -1,4 +1,4 @@
--- Autocommands that need no plugin. The LSP keymaps are in keymaps.lua.
+-- Autocommands that need no plugin. The LSP keymaps are in lua/plugins/lsp.lua.
 
 local group = vim.api.nvim_create_augroup("config", { clear = true })
 

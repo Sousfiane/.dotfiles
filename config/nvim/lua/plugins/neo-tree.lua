@@ -1,4 +1,4 @@
--- The file tree, on the left. Its keymap (<leader>pv) is in lua/config/keymaps.lua.
+-- The file tree, on the left, toggled with <leader>pv.
 
 vim.pack.add({
 	"https://github.com/nvim-lua/plenary.nvim",
@@ -27,3 +27,9 @@ vim.api.nvim_create_autocmd("User", {
 		events.fire_event(events.GIT_EVENT)
 	end,
 })
+
+-- it takes undotree's place: opening it closes undotree (if undotree is there at all)
+vim.keymap.set("n", "<leader>pv", function()
+	pcall(vim.cmd.UndotreeHide)
+	vim.cmd("Neotree filesystem reveal left toggle")
+end, { desc = "Toggle file tree" })

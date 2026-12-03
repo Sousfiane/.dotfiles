@@ -1,6 +1,6 @@
 -- Language servers: Mason installs them, mason-lspconfig enables the installed ones, nvim-lspconfig has
--- their settings, and diagnostics. What a buffer gets once a server attaches is elsewhere: the word
--- highlights in lua/config/autocmds.lua, the keymaps in lua/config/keymaps.lua.
+-- their settings, and diagnostics, and the keymaps a buffer gets once a server attaches. The word
+-- highlights are in lua/config/autocmds.lua.
 
 vim.pack.add({
 	"https://github.com/mason-org/mason.nvim",
@@ -42,4 +42,29 @@ vim.diagnostic.config({
 			vim.diagnostic.open_float({ bufnr = bufnr, scope = "cursor", focus = false })
 		end,
 	},
+})
+
+-- <leader>g, only in buffers with a server. The lists are Telescope's, looked up when the key is pressed,
+-- so the rest still works if Telescope doesn't load
+local function telescope(picker)
+	return function()
+		require("telescope.builtin")[picker]()
+	end
+end
+
+vim.api.nvim_create_autocmd("LspAttach", {
+	group = vim.api.nvim_create_augroup("lsp-keymaps", { clear = true }),
+	callback = function(event)
+		local function map(lhs, rhs, desc)
+			vim.keymap.set("n", lhs, rhs, { buffer = event.buf, desc = desc })
+		end
+		map("K", vim.lsp.buf.hover, "Hover documentation")
+		map("<leader>ca", vim.lsp.buf.code_action, "Code action")
+		map("<leader>rn", vim.lsp.buf.rename, "Rename symbol")
+		map("<leader>gd", telescope("lsp_definitions"), "Go to definition")
+		map("<leader>gr", telescope("lsp_references"), "References")
+		map("<leader>gi", telescope("lsp_implementations"), "Implementations")
+		map("<leader>gs", telescope("lsp_document_symbols"), "Document symbols")
+		map("<leader>ws", telescope("lsp_dynamic_workspace_symbols"), "Workspace symbols")
+	end,
 })

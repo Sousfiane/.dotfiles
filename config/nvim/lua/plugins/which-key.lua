@@ -2,7 +2,7 @@
 
 vim.pack.add({ "https://github.com/folke/which-key.nvim" })
 
--- the group names below label the prefixes set in lua/config/keymaps.lua
+-- the group names of the prefixes, all here so the other files don't need which-key
 require("which-key").setup({
 	win = { border = "rounded" },
 	icons = { mappings = false },
@@ -14,3 +14,7 @@ require("which-key").setup({
 		{ "<leader>p", group = "Project", mode = "n" },
 	},
 })
+
+vim.keymap.set("n", "<leader>?", function()
+	require("which-key").show({ global = false })
+end, { desc = "Buffer local keymaps (which-key)" })
