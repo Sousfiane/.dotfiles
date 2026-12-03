@@ -73,7 +73,7 @@ vim.api.nvim_create_autocmd("FileType", {
 	group = vim.api.nvim_create_augroup("treesitter_install", { clear = true }),
 	callback = function(args)
 		local lang = vim.treesitter.language.get_lang(args.match)
-		-- filetypes with no parser (noice, lazy, neo-tree...) aren't in `available`: nothing happens
+		-- filetypes with no parser (neo-tree, mason, the undo tree...) aren't in `available`: nothing happens
 		if lang and not vim.treesitter.language.add(lang) then
 			ensure(lang, args.buf)
 		end

@@ -10,21 +10,6 @@ vim.api.nvim_create_autocmd("TextYankPost", {
 	end,
 })
 
--- the diagnostics under the cursor, when it rests. Not over another float (a hover, a signature), which it
--- would cover
-vim.api.nvim_create_autocmd("CursorHold", {
-	group = group,
-	desc = "Show the diagnostics under the cursor",
-	callback = function()
-		for _, win in ipairs(vim.api.nvim_tabpage_list_wins(0)) do
-			if vim.api.nvim_win_get_config(win).relative ~= "" then
-				return
-			end
-		end
-		vim.diagnostic.open_float({ scope = "cursor", focusable = false })
-	end,
-})
-
 -- Treesitter highlighting, wherever a parser is there (Neovim ships a few, plugins/treesitter.lua installs
 -- the rest)
 vim.api.nvim_create_autocmd("FileType", {

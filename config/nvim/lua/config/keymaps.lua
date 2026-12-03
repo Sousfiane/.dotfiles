@@ -36,15 +36,22 @@ map(
 )
 map("n", "<leader>x", "<cmd>!chmod +x %:S<CR>", { silent = true, desc = "Make current file executable" })
 
--- ---------- diagnostics: <leader>e, as <leader>d is the delete above (]d and [d do the same as en/ep) ----------
--- (<leader>el, the list, is in telescope.lua)
-
-map("n", "<leader>en", function()
-	vim.diagnostic.jump({ count = 1 })
-end, { desc = "Next diagnostic" })
-map("n", "<leader>ep", function()
-	vim.diagnostic.jump({ count = -1 })
-end, { desc = "Previous diagnostic" })
+-- the undo history as a tree (Neovim's own, an optional package), on the left like the file tree
+map("n", "<leader>u", function()
+	vim.cmd.packadd("nvim.undotree")
+	-- from a side panel (the file tree...), the tree of a file's window: a panel's buffer has no undo
+	-- history, and can be wiped while the tree still points at it
+	if vim.bo.buftype ~= "" and not vim.b.nvim_is_undotree then
+		for _, win in ipairs(vim.api.nvim_tabpage_list_wins(0)) do
+			if vim.bo[vim.api.nvim_win_get_buf(win)].buftype == "" then
+				vim.api.nvim_set_current_win(win)
+				break
+			end
+		end
+	end
+	-- winfixwidth: it keeps its width when a window next to it closes
+	require("undotree").open({ command = "topleft 40vnew | setlocal winfixwidth" })
+end, { desc = "Toggle undo tree" })
 
 -- ---------- completion: like nvim-cmp's keys (<C-e> closes the menu, as it does by default) ----------
 

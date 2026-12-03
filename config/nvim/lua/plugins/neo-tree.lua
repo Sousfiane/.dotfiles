@@ -32,8 +32,19 @@ vim.api.nvim_create_autocmd("User", {
 	end,
 })
 
--- it takes undotree's place: opening it closes undotree (if undotree is there at all)
+-- it shares the left side with the undo tree (<leader>u, config/keymaps.lua): opening one closes the other
 vim.keymap.set("n", "<leader>pv", function()
-	pcall(vim.cmd.UndotreeHide)
+	for _, win in ipairs(vim.api.nvim_tabpage_list_wins(0)) do
+		if vim.bo[vim.api.nvim_win_get_buf(win)].filetype == "nvim-undotree" then
+			vim.api.nvim_win_close(win, true)
+		end
+	end
 	vim.cmd("Neotree filesystem reveal left toggle")
 end, { desc = "Toggle file tree" })
+vim.api.nvim_create_autocmd("FileType", {
+	group = vim.api.nvim_create_augroup("neo-tree-undotree", { clear = true }),
+	pattern = "nvim-undotree",
+	callback = function()
+		vim.cmd("Neotree filesystem close")
+	end,
+})
