@@ -1,5 +1,6 @@
--- Neovim's own LSP and diagnostics: how diagnostics show, and what a buffer gets once a server attaches
--- (completion items, word highlights). Its keys are Neovim's: K, grn, gra, grr, gri, grt, gO, ]d and [d.
+-- Neovim's own LSP and diagnostics: how diagnostics show, the docs beside the completion menu, and what a
+-- buffer gets once a server attaches (completion items, word highlights). Its keys are Neovim's: K, grn,
+-- gra, grr, gri, grt, gO, ]d and [d.
 -- The servers themselves are in lua/plugins/mason.lua and lsp.lua, the <leader>g lists in
 -- lua/plugins/fzf.lua.
 
@@ -17,6 +18,49 @@ vim.diagnostic.config({
 	float = { header = "", prefix = "", suffix = "" },
 	update_in_insert = true,
 })
+
+-- The docs beside the completion menu: vim.lsp.completion puts them in a window through nvim__complete_set,
+-- which Neovim makes without a border (no option sets one, no event sees it open) and places as if the
+-- menu had none ('pumborder'), its edge under the menu's. Given a border here, and moved out from under the
+-- menu. If a Neovim update renames that function, the docs are just as Neovim draws them
+local function frame_docs(win)
+	local pum = vim.fn.pum_getpos()
+	if not pum.col then
+		return
+	end
+	local config = vim.api.nvim_win_get_config(win)
+	-- the menu's border columns: pum_getpos() gives the inside only (its scrollbar is in the border)
+	local left = pum.col - 1
+	local right = pum.col + pum.width + 1
+	local col, width
+	if config.col >= pum.col then
+		col = right + 1
+		width = math.min(config.width, vim.o.columns - col - 2)
+	else
+		width = math.min(config.width, left - 2)
+		col = left - width - 2
+	end
+	if width < 10 then
+		return
+	end
+	config.col, config.width, config.border = col, width, "rounded"
+	vim.api.nvim_win_set_config(win, config)
+	-- long lines wrap between words
+	vim.wo[win].linebreak = true
+end
+
+local complete_set = vim.api.nvim__complete_set
+if complete_set then
+	---@diagnostic disable-next-line: duplicate-set-field
+	vim.api.nvim__complete_set = function(...)
+		local windata = complete_set(...)
+		local win = windata and windata.winid
+		if win and vim.api.nvim_win_is_valid(win) then
+			frame_docs(win)
+		end
+		return windata
+	end
+end
 
 -- the other uses of the word under the cursor, while it rests there
 local function highlight_references(buf, client)
