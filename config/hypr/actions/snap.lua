@@ -7,6 +7,8 @@
 --   the top edge, its middle half         tiled where a new window goes: the bottom of the stack
 --   anywhere else                         floating where it's let go (a tiled window comes out of the layout)
 -- The top edge's ends are the bar's: a window let go there goes to a workspace (windrag.lua), and is left as it was.
+-- On a floating workspace (actions/wsmode.lua) the edges leave it floating instead, laid out as tiles would be: the
+-- left half for the left edge, the right half for the right edge (either half of it), the whole room for the top.
 -- A tiled window dragged with SUPER held is moved within the layout by Hyprland itself, none of this.
 --
 -- The strip of an edge is EDGE px wide, INNER where the screen touches another one: the cursor doesn't stop at that
@@ -106,33 +108,43 @@ function M.zone_at(pos, all)
 	return nil
 end
 
--- where a window put in `slot` on screen `s` would be: master's place for it among `windows` (the tiled ones, in
--- order, without it), its border and title bar in, gaps_in taken off its inner sides. `c`: { mfact, gin, gout,
--- border }. With no stack yet to show the split, the main window's own share tells it (SUPER + R changes it, and the
--- next main window keeps it); mfact when it can't be read
-function M.place(s, slot, windows, c)
-	local gin, gout = c.gin, c.gout
-	local a = {
+-- the part of screen `s` windows are laid out in: its room, gaps_out taken off. `c` as M.place takes it
+local function area(s, c)
+	local gout = c.gout
+	return {
 		x = s.room.x + gout.left,
 		y = s.room.y + gout.top,
 		w = s.room.w - gout.left - gout.right,
 		h = s.room.h - gout.top - gout.bottom,
 	}
+end
+
+-- `box`, a part of area `a`, as a window shows in it: gaps_in `gin` taken off its sides inside `a`, rounded
+local function inset(a, box, gin)
+	local x, y, w, h = box.x, box.y, box.w, box.h
+	if x > a.x then
+		x, w = x + gin.left, w - gin.left
+	end
+	if x + w < a.x + a.w - 0.5 then
+		w = w - gin.right
+	end
+	if y > a.y then
+		y, h = y + gin.top, h - gin.top
+	end
+	if y + h < a.y + a.h - 0.5 then
+		h = h - gin.bottom
+	end
+	return { x = math.floor(x + 0.5), y = math.floor(y + 0.5), w = math.floor(w + 0.5), h = math.floor(h + 0.5) }
+end
+
+-- where a window put in `slot` on screen `s` would be: master's place for it among `windows` (the tiled ones, in
+-- order, without it), its border and title bar in, gaps_in taken off its inner sides. `c`: { mfact, gin, gout,
+-- border }. With no stack yet to show the split, the main window's own share tells it (SUPER + R changes it, and the
+-- next main window keeps it); mfact when it can't be read
+function M.place(s, slot, windows, c)
+	local a = area(s, c)
 	local function shown(box)
-		local x, y, w, h = box.x, box.y, box.w, box.h
-		if x > a.x then
-			x, w = x + gin.left, w - gin.left
-		end
-		if x + w < a.x + a.w - 0.5 then
-			w = w - gin.right
-		end
-		if y > a.y then
-			y, h = y + gin.top, h - gin.top
-		end
-		if y + h < a.y + a.h - 0.5 then
-			h = h - gin.bottom
-		end
-		return { x = math.floor(x + 0.5), y = math.floor(y + 0.5), w = math.floor(w + 0.5), h = math.floor(h + 0.5) }
+		return inset(a, box, c.gin)
 	end
 	local n = #windows
 	if n == 0 then
@@ -142,7 +154,7 @@ function M.place(s, slot, windows, c)
 	local split
 	if n >= 2 then
 		local m = windows[1]
-		split = m.at.x + m.size.x + c.border + gin.right
+		split = m.at.x + m.size.x + c.border + c.gin.right
 	else
 		local node = windows[1].layout
 		split = a.x + a.w * (type(node) == "table" and node.perc_master or c.mfact)
@@ -154,6 +166,19 @@ function M.place(s, slot, windows, c)
 	local row = slot == "first" and 1 or rows
 	local h = a.h / rows
 	return shown({ x = split, y = a.y + h * (row - 1), w = a.x + a.w - split, h = h })
+end
+
+-- where a window let go in `slot` on screen `s` of a floating workspace floats, as M.place gives it: the left half
+-- for the left edge, the right half for the right one, the whole of the room for the top
+function M.half(s, slot, c)
+	local a = area(s, c)
+	local half = a.w / 2
+	if slot == "main" then
+		return inset(a, { x = a.x, y = a.y, w = half, h = a.h }, c.gin)
+	elseif slot == "tile" then
+		return inset(a, a, c.gin)
+	end
+	return inset(a, { x = a.x + half, y = a.y, w = a.w - half, h = a.h }, c.gin)
 end
 
 -- whether the drag `d` of `w` is this module's: all but the pinned popout and a tiled window dragged with SUPER
@@ -175,6 +200,7 @@ local function prepare(w, d)
 	d.screens = screen.all()
 	d.zones = M.strips(d.screens)
 	local tiled = {} -- workspace id -> its tiled windows, but `w`
+	local floats = {} -- workspace id -> whether it floats (the window lifted for the drag counted tiled)
 	for _, z in ipairs(d.zones) do
 		local ws = z.screen.monitor.active_workspace
 		if ws ~= nil and ws.id ~= nil then
@@ -183,7 +209,11 @@ local function prepare(w, d)
 				tiled[ws.id] = t
 			end
 			z.workspace = ws.id
-			z.place = M.place(z.screen, z.slot, tiled[ws.id], c)
+			if floats[ws.id] == nil then
+				floats[ws.id] = wsmode.floats(ws.id)
+			end
+			z.float = floats[ws.id]
+			z.place = z.float and M.half(z.screen, z.slot, c) or M.place(z.screen, z.slot, tiled[ws.id], c)
 		end
 	end
 end
@@ -266,6 +296,18 @@ function M.drop(w, pos, d)
 	local z = target(w, pos, d)
 	tell(nil)
 	if pos == nil or not ours(w, d) then
+		return
+	end
+	if z ~= nil and z.float then
+		-- on a floating workspace: floating in the half, or the whole room, the preview showed (its frame in it)
+		local side, top = screen.frame()
+		local b = z.place
+		cursor.still(function()
+			if w.workspace == nil or w.workspace.id ~= z.workspace then
+				hl.dispatch(hl.dsp.window.move({ workspace = z.workspace, window = w }))
+			end
+		end)
+		wsmode.float(w, { x = b.x + side, y = b.y + top }, { x = b.w - 2 * side, y = b.h - top - side })
 		return
 	end
 	if z ~= nil then

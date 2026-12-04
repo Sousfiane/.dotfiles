@@ -882,7 +882,10 @@ local edge = {
 	size = { x = 700, y = 500 },
 	box = { at = { x = 5, y = 500 }, size = { x = 700, y = 500 } },
 }
+local anchor = tiledwin("0x4f", 965, 69, 946, 929) -- a tiled window: the workspace tiled, the edge tiles
+windows = { placed, other2, anchor }
 snap.drop(placed, { x = 5, y = 500 }, edge)
+windows = { placed, other2 }
 tiles(placed, 9)
 require("actions.floating").toggle(placed)
 same(box(placed), "300 200 700 500", "snapped in from an edge, floated again: where it was before the drag")
@@ -900,6 +903,48 @@ newest.monitor = monitor(0, 1)
 windows[#windows + 1] = newest
 handlers["window.open"](newest)
 same(box(newest), "352 192 1280 720", "a new window: past the last one, at the floating size")
+
+-- an app's window closed while floating: its next window floats there, a second one not on top of it
+local term = tiledwin("0x45", 400, 300, 900, 500)
+term.class, term.floating, term.tags, term.monitor = "kitty", true, { "floated" }, monitor(0, 1)
+windows[#windows + 1] = term
+handlers["window.close"](term)
+table.remove(windows)
+local term2 = tiledwin("0x46", 0, 0, 100, 100)
+term2.class, term2.monitor = "kitty", monitor(0, 1)
+windows[#windows + 1] = term2
+handlers["window.open"](term2)
+same(box(term2), "400 300 900 500", "its app's next window: where the last one floated, at its size")
+local term3 = tiledwin("0x47", 0, 0, 100, 100)
+term3.class, term3.monitor = "kitty", monitor(0, 1)
+windows[#windows + 1] = term3
+handlers["window.open"](term3)
+same(box(term3) ~= "400 300 900 500", true, "a second one: not on top of the first, the cascade")
+
+-- let go on an edge of a floating workspace: floating in a half, or the whole room, its frame in (the room from y 32
+-- to 1007, gaps_out 8, gaps_in 4, border 1, title bar 26)
+local function edge_drag(at)
+	return {
+		tiled = false,
+		super = false,
+		at = at,
+		size = { x = 700, y = 500 },
+		box = { at = at, size = { x = 700, y = 500 } },
+	}
+end
+term3.tags = { "floated" }
+term3.floating = true
+local d = edge_drag({ x = 300, y = 200 })
+snap.move(term3, { x = 5, y = 500 }, d)
+same(told[#told], "snap,8,40,948,959", "the left edge of a floating workspace: its left half shown")
+snap.drop(term3, { x = 5, y = 500 }, d)
+same(box(term3), "9 67 946 931", "let go there: floating in the left half")
+same(term3.floating, true, "still floating")
+same(wsmode.floats(1), true, "the workspace still floating")
+snap.drop(term3, { x = 1915, y = 900 }, edge_drag({ x = 9, y = 67 }))
+same(box(term3), "965 67 946 931", "the right edge, its lower half: the right half")
+snap.drop(term3, { x = 960, y = 10 }, edge_drag({ x = 965, y = 67 }))
+same(box(term3), "9 67 1902 931", "the top: the whole room")
 
 case("tiled again at its sizes")
 -- workspace 6: a main window made wider (⅔), a stack of two, the top one made taller

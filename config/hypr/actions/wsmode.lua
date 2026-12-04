@@ -13,12 +13,15 @@
 -- until it's gone (left empty).
 -- A window tiled again (by the switch, SUPER + SHIFT + F or the float dot, or let go on an edge) is remembered where
 -- it floated: floated again, it goes back there, at its size, the same place from the top left corner of the screen
--- it's shown on, moved in so it's all on it; the cascade is for the others, and one bigger than the screen. Kept
--- through a reload in Hyprland's folder for this session ($XDG_RUNTIME_DIR/hypr/<instance>/floats), gone with it.
+-- it's shown on, moved in so it's all on it; the cascade is for the others, and one bigger than the screen. Its app
+-- keeps that place too, and the place of its window closed while floating: a window of the app with none of its own
+-- floats there, unless another window floats there already. Kept through a reload in Hyprland's folder for this
+-- session ($XDG_RUNTIME_DIR/hypr/<instance>/floats), gone with it.
 -- The same for a workspace floated whole: its tiles (master's order, the main window's share of the width, the stack's
 -- heights), kept as it floats (tiles), put back as the switch tiles it again, for the windows still there.
--- A new window joins its workspace: it floats on a floating one, at the floating size, OFFSET past the floating
--- window furthest down the cascade (centred when there's none, or no room past it); it tiles otherwise.
+-- A new window joins its workspace: it floats on a floating one, where its app's window last floated, or else at the
+-- floating size, OFFSET past the floating window furthest down the cascade (centred when there's none, or no room
+-- past it); it tiles otherwise.
 -- The bar is told at each change as a custom event, "wsmode,<id>,<id>...": the floating workspaces.
 local cursor = require("lib.cursor")
 local options = require("lib.options")
@@ -198,9 +201,17 @@ end, function(id, list)
 	return table.concat(parts, " ")
 end)
 
--- `w`, floating, about to tile: where it is, or `box` ({ at, size }) when given, for when it floats again. Kept from
--- the top left corner of the screen it's on. Not while it's fullscreen or maximized, which isn't where it floats: the
--- place kept before stays. Not saved: M.remember saves
+-- the key of `w`'s app among the places kept: "@" and its class (nil without one)
+local function app(w)
+	if type(w.class) ~= "string" or w.class == "" then
+		return nil
+	end
+	return "@" .. (w.class:gsub("%s", "_"))
+end
+
+-- `w`, floating, about to tile or closing: where it is, or `box` ({ at, size }) when given, for when it floats again,
+-- and for its app's next window. Kept from the top left corner of the screen it's on. Not while it's fullscreen or
+-- maximized, which isn't where it floats: the place kept before stays. Not saved: M.remember saves
 local function keep(w, box)
 	if box == nil and (w.fullscreen or 0) ~= 0 then
 		return
@@ -208,10 +219,15 @@ local function keep(w, box)
 	box = box or { at = w.at, size = w.size }
 	local s = screen.under({ x = box.at.x + box.size.x / 2, y = box.at.y + box.size.y / 2 }) or screen.around(w)
 	if s ~= nil then
-		boxes.get()[w.address] = {
+		local b = {
 			at = { x = box.at.x - s.box.x, y = box.at.y - s.box.y },
 			size = { x = box.size.x, y = box.size.y },
 		}
+		boxes.get()[w.address] = b
+		local key = app(w)
+		if key ~= nil then
+			boxes.get()[key] = b
+		end
 	end
 end
 
@@ -220,21 +236,37 @@ function M.remember(w, box)
 	boxes.save()
 end
 
+-- whether another window floats with its top left corner at `at` on `w`'s workspace
+local function taken(w, at)
+	local ws = w.workspace
+	if ws == nil or ws.id == nil then
+		return false
+	end
+	for _, o in ipairs(hl.get_windows({ workspace = tostring(ws.id), mapped = true })) do
+		if o.address ~= w.address and o.floating and math.abs(o.at.x - at.x) <= 2 and math.abs(o.at.y - at.y) <= 2 then
+			return true
+		end
+	end
+	return false
+end
+
 -- where `w` last floated, put on screen `s`: the same place from its top left corner, moved in so it's all in its
--- room, title bar and border too (screen.fit). Nil when there's none, or it doesn't fit there
+-- room, title bar and border too (screen.fit). Without one, where its app's window last floated, unless another
+-- window floats there already. Nil when there's none, or it doesn't fit there
 function M.recall(w, s)
-	local b = boxes.get()[w.address]
+	local b, own = boxes.get()[w.address], true
+	if b == nil then
+		local key = app(w)
+		b, own = key and boxes.get()[key], false
+	end
 	if b == nil or not screen.fits(s, b.size) then
 		return nil
 	end
-	return { at = screen.fit(s, { x = s.box.x + b.at.x, y = s.box.y + b.at.y }, b.size), size = b.size }
-end
-
-local function forget(address)
-	if boxes.get()[address] ~= nil then
-		boxes.get()[address] = nil
-		boxes.save()
+	local at = screen.fit(s, { x = s.box.x + b.at.x, y = s.box.y + b.at.y }, b.size)
+	if not own and taken(w, at) then
+		return nil
 	end
+	return { at = at, size = b.size }
 end
 
 -- runs `f`, the bar told once, after
@@ -471,17 +503,23 @@ hl.on("window.update_state", function(w, changes)
 	end
 end)
 
--- a new window floats on a floating workspace (one the rules float stays as they made it), past the cascade's last
+-- a new window floats on a floating workspace (one the rules float stays as they made it): where its app's window
+-- last floated, or past the cascade's last
 hl.on("window.open", function(w)
 	local ws = w and w.workspace
-	local floated, tiled = {}, {}
-	if ws ~= nil and ws.id ~= nil and not w.floating and not w.pinned then
-		floated, tiled = M.windows(ws.id, w.address)
+	if ws == nil or ws.id == nil or w.floating or w.pinned then
+		announce()
+		return
 	end
-	if #tiled == 0 and (#floated > 0 or pending[ws and ws.id]) then
+	local floated, tiled = M.windows(ws.id, w.address)
+	if #tiled == 0 and (#floated > 0 or pending[ws.id]) then
 		pending[ws.id] = nil
 		local s = screen.showing(ws.id, w)
-		if s ~= nil then
+		local b = s and M.recall(w, s)
+		if b ~= nil then
+			M.float(w, b.at, b.size)
+			return
+		elseif s ~= nil then
 			local size, at = M.centre(s)
 			local last = nil
 			for _, o in ipairs(floated) do
@@ -504,9 +542,16 @@ end)
 hl.on("window.move_to_workspace", function()
 	announce()
 end)
+-- a window closing: its place forgotten, kept for its app when it was one you floated
 hl.on("window.close", function(w)
 	if w ~= nil then
-		forget(w.address)
+		if w.floating and tagged(w) then
+			keep(w)
+		end
+		if boxes.get()[w.address] ~= nil or (w.floating and tagged(w)) then
+			boxes.get()[w.address] = nil
+			boxes.save()
+		end
 	end
 	announce(w and w.address)
 end)
