@@ -20,8 +20,8 @@
 -- the bottom of the stack): another orientation would show them wrong, though the window would still go there.
 --
 -- A tiled window dragged by its title bar is floated by Hyprland for the drag and tiled again where it's let go:
--- floated again here when it's let go in the middle, at the floating size (SUPER + SHIFT + F's), the size it takes
--- as the drag starts. A window floated here is one you floated: its workspace is floating (actions/wsmode.lua).
+-- floated again here when it's let go in the middle, at the size it takes as the drag starts: the one it last floated
+-- at, or the floating size (SUPER + SHIFT + F's). A window floated here is one you floated: its workspace is floating (actions/wsmode.lua).
 local cursor = require("lib.cursor")
 local floating = require("actions.floating")
 local screen = require("lib.screen")
@@ -208,9 +208,9 @@ local function tell(box)
 	end
 end
 
--- the drag `d` of `w` is at `pos`. At its first step, a window out of the layout takes the floating
--- size from its top left corner: the drag keeps that corner where it is from the cursor, so no smaller than where
--- it's held
+-- the drag `d` of `w` is at `pos`. At its first step, a window out of the layout takes the size it last floated at
+-- (the floating size when it has none) from its top left corner: the drag keeps that corner where it is from the
+-- cursor, so no smaller than where it's held
 function M.move(w, pos, d)
 	if not ours(w, d) then
 		return
@@ -218,7 +218,12 @@ function M.move(w, pos, d)
 	if not d.started then
 		d.started = true
 		prepare(w, d)
-		local size = d.tiled and w.floating and screen.fraction(w, floating.fraction)
+		local size = nil
+		if d.tiled and w.floating then
+			local s = screen.around(w)
+			local last = s and wsmode.recall(w, s)
+			size = last and last.size or screen.fraction(w, floating.fraction)
+		end
 		if size then
 			local at = w.at
 			screen.place(w, at, {
@@ -265,8 +270,12 @@ function M.drop(w, pos, d)
 		return
 	end
 	if z ~= nil then
-		-- into the layout: Hyprland put back one it took out, a floating one goes to the bottom of the stack
+		-- into the layout: Hyprland put back one it took out, a floating one goes to the bottom of the stack, remembered
+		-- where it was before the drag (wsmode.lua: floated again, it goes back there)
 		if w.floating and not d.tiled then
+			if d.at ~= nil then
+				wsmode.remember(w, { at = d.at, size = d.size })
+			end
 			hl.dispatch(hl.dsp.window.float({ window = w, action = "disable" }))
 		end
 		if w.floating then

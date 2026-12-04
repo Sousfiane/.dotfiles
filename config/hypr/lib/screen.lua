@@ -31,6 +31,17 @@ function M.around(w)
 	return m and M.of(m)
 end
 
+-- the screen point `p` is on, nil when it's on none
+function M.under(p)
+	for _, s in ipairs(M.all()) do
+		local b = s.box
+		if p.x >= b.x and p.x < b.x + b.w and p.y >= b.y and p.y < b.y + b.h then
+			return s
+		end
+	end
+	return nil
+end
+
 -- the screen showing workspace `id`; `w`'s, or the focused one, when none does. Nil when there's no screen
 function M.showing(id, w)
 	for _, s in ipairs(M.all()) do

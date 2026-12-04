@@ -8,12 +8,18 @@
 -- The switch, SUPER + T and the glyph after the bar's workspace dots (quickshell/services/windows/WsMode.qml):
 -- a tiled or mixed workspace (the bar shows both tiled) floats whole, its tiled windows at the floating size
 -- (SUPER + SHIFT + F's) in a cascade centred on the screen, each OFFSET px right of and below the one before, the main
--- window at the back; a floating one tiles whole. Switched while empty, it's floating until a window opens there, or until it's gone (left empty).
+-- window at the back; a floating one tiles whole. Switched while empty, it's floating until a window opens there, or
+-- until it's gone (left empty).
+-- A window tiled again (by the switch, SUPER + SHIFT + F or the float dot, or let go on an edge) is remembered where
+-- it floated: floated again, it goes back there, at its size, the same place from the top left corner of the screen
+-- it's shown on, moved in so it's all on it; the cascade is for the others, and one bigger than the screen. Kept
+-- through a reload in Hyprland's folder for this session ($XDG_RUNTIME_DIR/hypr/<instance>/floats), gone with it.
 -- A new window joins its workspace: it floats on a floating one, at the floating size, OFFSET past the floating
 -- window furthest down the cascade (centred when there's none, or no room past it); it tiles otherwise.
 -- The bar is told at each change as a custom event, "wsmode,<id>,<id>...": the floating workspaces (it shows a mixed
 -- one tiled, as the switch treats it).
 local screen = require("lib.screen")
+local state = require("lib.state")
 
 local M = {}
 
@@ -124,6 +130,86 @@ local function announce(gone, force)
 	end
 end
 
+-- where windows last floated: address -> { at, size }
+local RUN, INSTANCE = os.getenv("XDG_RUNTIME_DIR"), os.getenv("HYPRLAND_INSTANCE_SIGNATURE")
+local DIR = RUN and INSTANCE and (RUN .. "/hypr/" .. INSTANCE .. "/") -- nil: kept in memory only
+local FILE = "floats"
+local boxes = nil -- read on first use
+
+local function remembered()
+	if boxes == nil then
+		boxes = {}
+		for line in (DIR and state.read(FILE, DIR) or ""):gmatch("[^\n]+") do
+			local a, x, y, w, h = line:match("^(%S+) (%-?%d+) (%-?%d+) (%d+) (%d+)$")
+			if a then
+				boxes[a] = { at = { x = tonumber(x), y = tonumber(y) }, size = { x = tonumber(w), y = tonumber(h) } }
+			end
+		end
+	end
+	return boxes
+end
+
+local function keep()
+	if DIR then
+		local out = {}
+		for a, b in pairs(boxes) do
+			local n = { b.at.x, b.at.y, b.size.x, b.size.y }
+			for i, v in ipairs(n) do
+				n[i] = math.floor(v + 0.5)
+			end
+			out[#out + 1] = ("%s %d %d %d %d\n"):format(a, table.unpack(n))
+		end
+		table.sort(out)
+		state.write(FILE, table.concat(out), DIR)
+	end
+end
+
+-- `w`, floating, about to tile: where it is, or `box` ({ at, size }) when given, for when it floats again. Kept from
+-- the top left corner of the screen it's on. Not while it's fullscreen or maximized, which isn't where it floats: the
+-- place kept before stays
+function M.remember(w, box)
+	if box == nil and (w.fullscreen or 0) ~= 0 then
+		return
+	end
+	box = box or { at = w.at, size = w.size }
+	local s = screen.under({ x = box.at.x + box.size.x / 2, y = box.at.y + box.size.y / 2 }) or screen.around(w)
+	if s == nil then
+		return
+	end
+	remembered()[w.address] = {
+		at = { x = box.at.x - s.box.x, y = box.at.y - s.box.y },
+		size = { x = box.size.x, y = box.size.y },
+	}
+	keep()
+end
+
+local function clamp(v, low, high)
+	return math.max(low, math.min(v, high))
+end
+
+-- where `w` last floated, put on screen `s`: the same place from its top left corner, moved in so it's all on it.
+-- Nil when there's none, or it's bigger than the screen
+function M.recall(w, s)
+	local b, box = remembered()[w.address], s.box
+	if b == nil or b.size.x > box.w or b.size.y > box.h then
+		return nil
+	end
+	return {
+		at = {
+			x = clamp(box.x + b.at.x, box.x, box.x + box.w - b.size.x),
+			y = clamp(box.y + b.at.y, box.y, box.y + box.h - b.size.y),
+		},
+		size = b.size,
+	}
+end
+
+local function forget(address)
+	if remembered()[address] ~= nil then
+		boxes[address] = nil
+		keep()
+	end
+end
+
 -- runs `f`, the bar told once, after
 local function hushed(f)
 	local was = quiet
@@ -178,7 +264,7 @@ local function workspace(id)
 end
 
 -- every window you floated on workspace `id` (the active one without it) tiled again, back to front: a cascade the
--- switch made tiles again as it was, the window at its back the main one
+-- switch made tiles again as it was, the window at its back the main one. Each remembered where it was
 function M.tile_all(id)
 	id = workspace(id)
 	if id == nil then
@@ -191,13 +277,15 @@ function M.tile_all(id)
 	end)
 	hushed(function()
 		for _, w in ipairs(floated) do
+			M.remember(w)
 			hl.dispatch(hl.dsp.window.float({ window = w, action = "disable" }))
 		end
 	end)
 end
 
--- every tiled window of workspace `id` floating, in a cascade centred on the screen: in master's order, read before
--- any floats (each one floated moves the others), the main window at the back
+-- every tiled window of workspace `id` floating: back where it last floated, the others in a cascade centred on the
+-- screen, on top. In master's order, read before any floats (each one floated moves the others), the main window at
+-- the back
 function M.float_all(id)
 	id = workspace(id)
 	if id == nil then
@@ -210,9 +298,18 @@ function M.float_all(id)
 		announce()
 	elseif s ~= nil then
 		local size, at = M.centre(s)
-		local shift = (#tiled - 1) / 2
+		local fresh = {}
 		hushed(function()
-			for i, w in ipairs(tiled) do
+			for _, w in ipairs(tiled) do
+				local b = M.recall(w, s)
+				if b then
+					M.float(w, b.at, b.size)
+				else
+					fresh[#fresh + 1] = w
+				end
+			end
+			local shift = (#fresh - 1) / 2
+			for i, w in ipairs(fresh) do
 				local k = (i - 1 - shift) * M.OFFSET
 				M.float(w, { x = at.x + k, y = at.y + k }, size)
 			end
@@ -275,6 +372,9 @@ hl.on("window.move_to_workspace", function()
 	announce()
 end)
 hl.on("window.close", function(w)
+	if w ~= nil then
+		forget(w.address)
+	end
 	announce(w and w.address)
 end)
 -- an empty workspace switched to floating and left: gone, and forgotten

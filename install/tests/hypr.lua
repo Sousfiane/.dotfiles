@@ -470,6 +470,8 @@ hl = {
 				laid[#laid + 1] = action.msg
 			elseif action.what == "at" and action.window ~= nil then
 				action.window.at = { x = action.x, y = action.y }
+			elseif action.what == "size" and action.window ~= nil then
+				action.window.size = { x = action.x, y = action.y }
 			end
 		else
 			told[#told + 1] = action
@@ -484,7 +486,7 @@ hl = {
 		end,
 		window = {
 			resize = function(r)
-				return { what = "size", x = r.x, y = r.y }
+				return { what = "size", x = r.x, y = r.y, window = r.window }
 			end,
 			move = function(m)
 				if m.workspace ~= nil then
@@ -643,10 +645,10 @@ wsmode.toggle(1)
 same(counting(windows, true), 4, "toggled: every window floats")
 same(
 	("%d %d %d %d"):format(main.at.x, main.at.y, done.size.x, done.size.y),
-	"272 112 1280 720",
-	"the main window at the back, top left"
+	"288 128 1280 720",
+	"the main window at the back, top left of a cascade of three"
 )
-same(("%d %d"):format(win.at.x, win.at.y), "368 208", "the last of the stack in front, 3 × 32 px on")
+same(("%d %d"):format(win.at.x, win.at.y), "600 300", "the one floated before: back where it was, not in the cascade")
 same(wsmode.mode(1), "float", "all floating: floating")
 same(told[#told], "wsmode,1", "the bar told")
 
@@ -658,7 +660,7 @@ windows[#windows + 1] = new
 handlers["window.open"](new)
 same(new.floating, true, "opened on a floating workspace: floats")
 same(("%d %d"):format(done.size.x, done.size.y), "1280 720", "at the floating size")
-same(("%d %d"):format(new.at.x, new.at.y), "400 240", "past the last one")
+same(("%d %d"):format(new.at.x, new.at.y), "320 160", "no room past the last one (the one back where it was): centred")
 
 -- one snapped back in: mixed; the switch then tiles them all
 new.floating = false
@@ -751,6 +753,98 @@ same(
 same(told[#told], "wsmode,1", "one you floated: the workspace floating")
 require("actions.floating").toggle(lone)
 same(lone.floating, false, "toggled again: tiled")
+
+case("floating back where it was")
+local function box(w)
+	return ("%d %d %d %d"):format(w.at.x, w.at.y, w.size.x, w.size.y)
+end
+-- as Hyprland tiles a window: into the layout's place
+local function tiles(w, x)
+	w.floating, w.at, w.size = false, { x = x, y = 69 }, { x = 946, y = 929 }
+	handlers["window.update_state"](w, { float = false })
+end
+local placed = tiledwin("0x41", 100, 100, 800, 600)
+placed.floating, placed.tags, placed.fullscreen, placed.monitor = true, { "floated" }, 0, monitor(0, 1)
+local other2 = tiledwin("0x42", 965, 69, 946, 929)
+windows = { placed, other2 }
+wsmode.toggle(1) -- mixed: floats the tiled one too
+same(box(other2), "320 160 1280 720", "never floated: centred, at the floating size")
+wsmode.toggle(1) -- all floating: tiles them, each remembered where it was
+tiles(placed, 9)
+tiles(other2, 965)
+wsmode.toggle(1)
+same(box(placed), "100 100 800 600", "the switch floats it back where it was, at its size")
+same(box(other2), "320 160 1280 720", "and the other where it was too")
+
+-- SUPER + SHIFT + F: tiled, then floated again, back where it was
+placed.at = { x = 200, y = 150 }
+require("actions.floating").toggle(placed)
+tiles(placed, 9)
+require("actions.floating").toggle(placed)
+same(box(placed), "200 150 800 600", "SUPER + SHIFT + F floats it back where it was")
+
+-- partly past the screen's edge: moved in, all on it, at its size
+require("actions.floating").toggle(placed)
+tiles(placed, 9)
+wsmode.remember(placed, { at = { x = 1500, y = 100 }, size = { x = 800, y = 600 } })
+require("actions.floating").toggle(placed)
+same(box(placed), "1120 100 800 600", "partly past the screen's edge: moved in, at its size")
+
+-- bigger than the screen: the floating size, centred
+require("actions.floating").toggle(placed)
+tiles(placed, 9)
+wsmode.remember(placed, { at = { x = 0, y = 0 }, size = { x = 2000, y = 600 } })
+require("actions.floating").toggle(placed)
+same(box(placed), "320 160 1280 720", "bigger than the screen: centred, at the floating size")
+
+-- on the other screen: the same place from that screen's corner
+wsmode.remember(placed, { at = { x = 2020, y = 120 }, size = { x = 800, y = 600 } })
+local there = wsmode.recall(placed, all[1])
+same(box(there), "100 120 800 600", "floated on the right screen, shown on the left one: the same place on it")
+
+-- fullscreen or maximized: not where it floats, the place before kept
+placed.fullscreen, placed.at, placed.size = 1, { x = 0, y = 32 }, { x = 1920, y = 975 }
+wsmode.remember(placed)
+placed.fullscreen = 0
+same(box(wsmode.recall(placed, all[1])), "100 120 800 600", "maximized as it tiled: the place before kept")
+
+-- a tiled window pulled out by its title bar: the size it last floated at, not the floating size
+done = {}
+local pulled = tiledwin("0x44", 965, 69, 946, 929)
+pulled.monitor = monitor(0, 1)
+wsmode.remember(pulled, { at = { x = 200, y = 200 }, size = { x = 700, y = 450 } })
+pulled.floating = true -- as Hyprland floats it for the drag
+snap.move(pulled, { x = 1000, y = 80 }, { tiled = true, super = false })
+same(box(pulled), "965 69 700 450", "pulled out: its last floating size, from where it was")
+snap.cancel()
+
+-- let go on an edge: remembered where it was before the drag
+placed.at, placed.size = { x = 300, y = 200 }, { x = 700, y = 500 }
+local edge = {
+	tiled = false,
+	super = false,
+	at = { x = 300, y = 200 },
+	size = { x = 700, y = 500 },
+	box = { at = { x = 5, y = 500 }, size = { x = 700, y = 500 } },
+}
+snap.drop(placed, { x = 5, y = 500 }, edge)
+tiles(placed, 9)
+require("actions.floating").toggle(placed)
+same(box(placed), "300 200 700 500", "snapped in from an edge, floated again: where it was before the drag")
+
+-- closed: forgotten (a new window may get its address)
+require("actions.floating").toggle(placed)
+tiles(placed, 9)
+handlers["window.close"](placed)
+require("actions.floating").toggle(placed)
+same(box(placed), "320 160 1280 720", "closed and opened again: centred")
+
+-- a new window on this floating workspace: 32 px past the furthest down
+local newest = tiledwin("0x43", 0, 0, 100, 100)
+newest.monitor = monitor(0, 1)
+windows[#windows + 1] = newest
+handlers["window.open"](newest)
+same(box(newest), "352 192 1280 720", "a new window: past the last one, at the floating size")
 
 if failed > 0 then
 	print(("  %d of %d checks failed"):format(failed, count))
