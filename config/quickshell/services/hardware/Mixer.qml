@@ -121,14 +121,14 @@ Singleton {
         try {
             list = JSON.parse(text);
         } catch (e) {
-            console.log("mixer: could not parse pactl output", e);
+            console.warn("mixer: could not parse pactl output", e);
             return;
         }
 
         const hit = list.find(x => String(x.properties?.["object.serial"]) === p.serial) ?? list.find(x => String(x.index) === p.id);
 
         if (!hit) {
-            console.log("mixer: stream not found in pactl output, serial", p.serial);
+            console.warn("mixer: stream not found in pactl output, serial", p.serial);
             return;
         }
 
@@ -157,7 +157,7 @@ Singleton {
         try {
             raw = JSON.parse(text);
         } catch (e) {
-            console.log("mixer: could not parse pactl cards", e);
+            console.warn("mixer: could not parse pactl cards", e);
             return;
         }
 
