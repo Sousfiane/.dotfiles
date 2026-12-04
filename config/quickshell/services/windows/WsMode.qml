@@ -8,7 +8,7 @@ import qs.services.util
 // all floating (dragged out by the title bar, SUPER + SHIFT + F, the title bar's float dot) or some of each.
 // Hyprland tells it the floating ones at each change, as a custom event: "wsmode,<id>,<id>...". A mixed one is shown
 // tiled, as the switch treats it. Shown by the glyph after the workspace dots (bar/items/WsModeSwitch.qml), whose
-// click switches it, as SUPER + CTRL + F does: a tiled or mixed workspace floats whole, a floating one tiles whole.
+// click switches it, as SUPER + T does: a tiled or mixed workspace floats whole, a floating one tiles whole.
 Singleton {
     id: root
 

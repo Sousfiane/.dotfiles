@@ -5,7 +5,7 @@
 -- The windows floating on their own aren't counted: the pinned popout, and the dialogs and apps the rules float
 -- (config/rules.lua), so a file picker doesn't change a workspace. A tiled window Hyprland floats for a drag
 -- (actions/windrag.lua tells which) counts as tiled until it's let go.
--- The switch, SUPER + CTRL + F and the glyph after the bar's workspace dots (quickshell/services/windows/WsMode.qml):
+-- The switch, SUPER + T and the glyph after the bar's workspace dots (quickshell/services/windows/WsMode.qml):
 -- a tiled or mixed workspace (the bar shows both tiled) floats whole, its tiled windows at the floating size
 -- (SUPER + SHIFT + F's) in a cascade centred on the screen, each OFFSET px right of and below the one before, the main
 -- window at the back; a floating one tiles whole. Switched while empty, it's floating until a window opens there, or until it's gone (left empty).
@@ -220,7 +220,7 @@ function M.float_all(id)
 	end
 end
 
--- SUPER + CTRL + F and the bar's glyph: a floating workspace tiles, a tiled or mixed one floats
+-- SUPER + T and the bar's glyph: a floating workspace tiles, a tiled or mixed one floats
 function M.toggle(id)
 	id = workspace(id)
 	if id ~= nil then
