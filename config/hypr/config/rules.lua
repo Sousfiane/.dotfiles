@@ -52,6 +52,17 @@ hl.window_rule({
 	workspace = "2",
 })
 
+-- the browser's picture-in-picture: as SUPER + P makes a window (actions/popout.lua), from the moment it opens
+hl.window_rule({
+	name = "browser-pip",
+	match = { class = "^(zen)$", title = "^(Picture-in-Picture)$" },
+	float = true,
+	pin = true,
+	center = true,
+	size = { 640, 360 },
+	keep_aspect_ratio = true,
+})
+
 hl.window_rule({
 	name = "chat-on-ws3",
 	match = { class = "^(vesktop)$" },

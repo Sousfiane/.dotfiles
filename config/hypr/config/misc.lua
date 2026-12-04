@@ -1,8 +1,4 @@
 hl.config({
-	general = {
-		allow_tearing = true, -- for the windows whose rule asks for it (rules.lua)
-	},
-
 	misc = {
 		-- the lock screen is Quickshell's: if it crashes while locked, the one started again (by itself,
 		-- or by its user service) takes the lock back, instead of Hyprland's "lock screen crashed" screen
