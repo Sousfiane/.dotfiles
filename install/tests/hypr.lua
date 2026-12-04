@@ -543,6 +543,9 @@ same(place("first", {}), "8 40 1904 959", "nothing tiled: the whole room")
 local main = tiledwin("0xa", 9, 69, 1902, 929)
 same(place("main", { main }), "8 40 948 959", "one tiled: the main window's half, by mfact")
 same(place("last", { main }), "964 40 948 959", "one tiled: the stack's half")
+main.layout = { perc_master = 2 / 3 }
+same(place("last", { main }), "1281 40 631 959", "one tiled, made wider (SUPER + R): its own share, not mfact")
+main.layout = nil
 main.size.x = 1262 -- the main window made wider: ⅔
 local stacked = tiledwin("0xb", 1281, 69, 630, 929)
 same(place("main", { main, stacked }), "8 40 1264 959", "the main window's width, as it is")
@@ -683,6 +686,69 @@ first.workspace = { id = 3 }
 windows = { first }
 handlers["window.open"](first)
 same(first.floating, true, "its first window floats")
+
+case("a drag on a mixed workspace")
+-- Hyprland floats a tiled window for the drag: counted tiled till it's let go, the bar not told floating meanwhile
+local kept = tiledwin("0x21", 600, 300, 960, 540)
+kept.floating, kept.tags = true, { "floated" }
+local dragged = tiledwin("0x22", 9, 69, 1902, 929)
+windows = { kept, dragged }
+local lifting = true
+wsmode.lifted = function()
+	return lifting
+end
+wsmode.announce()
+same(told[#told], "wsmode,1=mixed", "one floated, one tiled: mixed")
+dragged.floating = true
+handlers["window.update_state"](dragged, { float = true })
+same(told[#told], "wsmode,1=mixed", "floated for the drag: still tiled to the bar")
+dragged.floating = false
+handlers["window.update_state"](dragged, { float = false })
+same(told[#told], "wsmode,1=mixed", "tiled back at the drop")
+lifting = false
+dragged.floating = true
+handlers["window.update_state"](dragged, { float = true })
+same(told[#told], "wsmode,1=float", "floated by something else, untagged: not counted, all floating")
+dragged.floating = false
+handlers["window.update_state"](dragged, { float = false })
+lifting = true
+dragged.floating = true
+handlers["window.update_state"](dragged, { float = true })
+wsmode.release()
+same(told[#told], "wsmode,1=float", "the drag over another way: counted as it is")
+wsmode.lifted = function()
+	return false
+end
+
+case("an empty floating workspace gone")
+windows = {}
+wsmode.toggle(5)
+same(told[#told], "wsmode,5=float", "empty, switched: floating")
+handlers["workspace.removed"]({ id = 5 })
+same(told[#told], "wsmode,", "left and removed: forgotten")
+
+case("the cursor kept still")
+done.warps = nil
+local ok = pcall(require("lib.cursor").still, function()
+	error("boom")
+end)
+same(ok, false, "the error passed on")
+same(done.warps, false, "warps back on all the same")
+
+case("SUPER + SHIFT + F")
+local lone = tiledwin("0x31", 9, 69, 1902, 929)
+lone.fullscreen, lone.monitor = 0, monitor(0, 1)
+windows = { lone }
+require("actions.floating").toggle(lone)
+same(lone.floating, true, "floats")
+same(
+	("%d %d %d %d"):format(done.at.x, done.at.y, done.size.x, done.size.y),
+	"480 250 960 540",
+	"half the screen each way, centred between the bar and the dock"
+)
+same(told[#told], "wsmode,1=float", "one you floated: the workspace floating")
+require("actions.floating").toggle(lone)
+same(lone.floating, false, "toggled again: tiled")
 
 if failed > 0 then
 	print(("  %d of %d checks failed"):format(failed, count))

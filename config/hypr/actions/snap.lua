@@ -22,6 +22,7 @@
 -- A tiled window dragged by its title bar is floated by Hyprland for the drag and tiled again where it's let go:
 -- floated again here when it's let go in the middle, at the floating size (SUPER + SHIFT + F's), the size it takes
 -- as the drag starts. A window floated here is one you floated: its workspace is floating (actions/wsmode.lua).
+local cursor = require("lib.cursor")
 local floating = require("actions.floating")
 local screen = require("lib.screen")
 local wsmode = require("actions.wsmode")
@@ -107,7 +108,8 @@ end
 
 -- where a window put in `slot` on screen `s` would be: master's place for it among `windows` (the tiled ones, in
 -- order, without it), its border and title bar in, gaps_in taken off its inner sides. `c`: { mfact, gin, gout,
--- border }; mfact for the main window's share when there's no stack yet to tell it
+-- border }. With no stack yet to show the split, the main window's own share tells it (SUPER + R changes it, and the
+-- next main window keeps it); mfact when it can't be read
 function M.place(s, slot, windows, c)
 	local gin, gout = c.gin, c.gout
 	local a = {
@@ -142,7 +144,8 @@ function M.place(s, slot, windows, c)
 		local m = windows[1]
 		split = m.at.x + m.size.x + c.border + gin.right
 	else
-		split = a.x + a.w * c.mfact
+		local node = windows[1].layout
+		split = a.x + a.w * (type(node) == "table" and node.perc_master or c.mfact)
 	end
 	if slot == "main" then
 		return shown({ x = a.x, y = a.y, w = split - a.x, h = a.h })
@@ -272,13 +275,12 @@ function M.drop(w, pos, d)
 		-- the strip's workspace: Hyprland gives a window let go to the screen most of it is on, the other one when
 		-- it's held near the edge two screens share. Moved, it's focused there, at the bottom of the stack.
 		-- Hyprland puts the cursor on a window it moves or swaps: not while the cursor is what let it go
-		local warps = hl.get_config("cursor.no_warps")
-		hl.config({ cursor = { no_warps = true } })
-		if w.workspace == nil or w.workspace.id ~= z.workspace then
-			hl.dispatch(hl.dsp.window.move({ workspace = z.workspace, window = w }))
-		end
-		walk(w, z.workspace, z.slot)
-		hl.config({ cursor = { no_warps = warps == true } })
+		cursor.still(function()
+			if w.workspace == nil or w.workspace.id ~= z.workspace then
+				hl.dispatch(hl.dsp.window.move({ workspace = z.workspace, window = w }))
+			end
+			walk(w, z.workspace, z.slot)
+		end)
 		return
 	end
 	if d.tiled and not w.floating then
@@ -287,9 +289,7 @@ function M.drop(w, pos, d)
 				return -- on the bar: to a workspace, as it was
 			end
 		end
-		hl.dispatch(hl.dsp.window.float({ window = w, action = "enable" }))
-		screen.place(w, d.box.at, d.box.size)
-		wsmode.mark(w, true)
+		wsmode.float(w, d.box.at, d.box.size)
 	end
 end
 

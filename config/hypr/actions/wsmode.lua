@@ -3,11 +3,12 @@
 -- SUPER + SHIFT + F or the title bar's float dot (actions/floating.lua); it tiles again let go on an edge of the
 -- screen, by the same key or dot. Such a window carries the tag "floated" (Hyprland keeps tags through a reload).
 -- The windows floating on their own aren't counted: the pinned popout, and the dialogs and apps the rules float
--- (config/rules.lua), so a file picker doesn't change a workspace.
+-- (config/rules.lua), so a file picker doesn't change a workspace. A tiled window Hyprland floats for a drag
+-- (actions/windrag.lua tells which) counts as tiled until it's let go.
 -- The switch, SUPER + CTRL + F and the glyph after the bar's workspace dots (quickshell/services/windows/WsMode.qml):
 -- a tiled workspace floats whole, its windows at the floating size (SUPER + SHIFT + F's) in a cascade centred on the
 -- screen, each OFFSET px right of and below the one before, the main window at the back; a floating or mixed one
--- tiles whole. Switched while empty, it's floating until a window opens there.
+-- tiles whole. Switched while empty, it's floating until a window opens there, or until it's gone (left empty).
 -- A new window joins its workspace: it floats on a floating one, at the floating size, OFFSET past the floating
 -- window furthest down the cascade (centred when there's none, or no room past it); it tiles otherwise.
 -- The bar is told at each change as a custom event, "wsmode,<id>=float|mixed,..." (a workspace not there is tiled).
@@ -18,6 +19,13 @@ local M = {}
 M.TAG = "floated"
 M.OFFSET = 32 -- px between the windows of a cascade
 
+local held = nil -- the address of the tiled window Hyprland floated for a drag
+
+-- whether `w`, just floated, is a tiled window Hyprland floated for a drag: actions/windrag.lua's
+function M.lifted(_)
+	return false
+end
+
 local function tagged(w)
 	for _, t in ipairs(type(w.tags) == "table" and w.tags or {}) do
 		if t == M.TAG then
@@ -25,6 +33,21 @@ local function tagged(w)
 		end
 	end
 	return false
+end
+
+-- "tiled", "floated" (one you floated) or nil (not counted) for window `w`
+local function counted(w)
+	if w.pinned then
+		return nil
+	elseif not w.floating or w.address == held then
+		return "tiled"
+	end
+	return tagged(w) and "floated" or nil
+end
+
+-- how far down a cascade `w` is
+local function depth(w)
+	return w.at.x + w.at.y
 end
 
 -- master's order: the main window, then the stack from the top
@@ -38,18 +61,15 @@ end
 -- the windows of workspace `id` counted: those you floated, and the tiled ones in master's order. `but`: an address
 -- left out (a window closing, still listed, opening, or dragged)
 function M.windows(id, but)
-	local floated, tiled = {}, {}
+	local out = { floated = {}, tiled = {} }
 	for _, w in ipairs(hl.get_windows({ workspace = tostring(id), mapped = true })) do
-		if not w.pinned and w.address ~= but then
-			if not w.floating then
-				tiled[#tiled + 1] = w
-			elseif tagged(w) then
-				floated[#floated + 1] = w
-			end
+		local kind = w.address ~= but and counted(w)
+		if kind then
+			table.insert(out[kind], w)
 		end
 	end
-	table.sort(tiled, by_place)
-	return floated, tiled
+	table.sort(out.tiled, by_place)
+	return out.floated, out.tiled
 end
 
 local pending = {} -- id -> true: an empty workspace switched to floating
@@ -68,7 +88,7 @@ function M.mode(id, but)
 end
 
 local told = nil -- the event last sent
-local quiet = false -- while a switch floats or tiles a workspace's windows: told once, after
+local quiet = false -- while windows are floated or tiled several changes at a time: told once, after
 
 -- tells the bar the workspaces not tiled: "wsmode,<id>=float|mixed,..." (`gone`: a window closing). `force`: even
 -- when nothing changed, for the bar asking after a restart
@@ -76,25 +96,22 @@ local function announce(gone, force)
 	if quiet then
 		return
 	end
-	local counts = {} -- id -> { floated, tiled }
+	local counts = {} -- id -> { floated = n, tiled = n }
 	for id in pairs(pending) do
-		counts[id] = { 0, 0 }
+		counts[id] = { floated = 0, tiled = 0 }
 	end
 	for _, w in ipairs(hl.get_windows({ mapped = true })) do
 		local ws = w.workspace
-		if ws ~= nil and ws.id ~= nil and not w.pinned and w.address ~= gone then
-			local c = counts[ws.id] or { 0, 0 }
+		local kind = ws ~= nil and ws.id ~= nil and w.address ~= gone and counted(w)
+		if kind then
+			local c = counts[ws.id] or { floated = 0, tiled = 0 }
 			counts[ws.id] = c
-			if not w.floating then
-				c[2] = c[2] + 1
-			elseif tagged(w) then
-				c[1] = c[1] + 1
-			end
+			c[kind] = c[kind] + 1
 		end
 	end
 	local out = {}
 	for id, c in pairs(counts) do
-		local m = mode(c[1], c[2], id)
+		local m = mode(c.floated, c.tiled, id)
 		if m ~= "tile" then
 			out[#out + 1] = id .. "=" .. m
 		end
@@ -107,9 +124,29 @@ local function announce(gone, force)
 	end
 end
 
+-- runs `f`, the bar told once, after
+local function hushed(f)
+	local was = quiet
+	quiet = true
+	local ok, err = pcall(f)
+	quiet = was
+	if not ok then
+		error(err, 0)
+	end
+	announce()
+end
+
 -- the bar, as it starts or after a reload: told even when nothing changed
 function M.announce()
 	announce(nil, true)
+end
+
+-- the drag of the window Hyprland floated for it is over
+function M.release()
+	if held ~= nil then
+		held = nil
+		announce()
+	end
 end
 
 -- `w` one you floated (`on`), or not any more
@@ -120,19 +157,19 @@ function M.mark(w, on)
 	end
 end
 
--- `w` floating at `size`, its top left corner at `at`
-local function float(w, at, size)
-	hl.dispatch(hl.dsp.window.float({ window = w, action = "enable" }))
-	screen.place(w, at, size)
-	M.mark(w, true)
+-- `w` floating at `size`, its top left corner at `at`: one you floated
+function M.float(w, at, size)
+	hushed(function()
+		hl.dispatch(hl.dsp.window.float({ window = w, action = "enable" }))
+		screen.place(w, at, size)
+		M.mark(w, true)
+	end)
 end
 
--- the floating size on screen `s`, and where it's centred
-local function centre(s)
-	local f = require("actions.floating").fraction -- (floating.lua needs this module: required once loaded)
-	local size = { x = math.floor(s.box.w * f + 0.5), y = math.floor(s.box.h * f + 0.5) }
-	local r = s.room
-	return size, { x = r.x + (r.w - size.x) / 2, y = r.y + (r.h - size.y) / 2 }
+-- the floating size on screen `s`, and the top left corner that centres it
+function M.centre(s)
+	local size = screen.part(s, require("actions.floating").fraction) -- (floating.lua needs this module)
+	return size, screen.centred(s, size)
 end
 
 local function workspace(id)
@@ -150,14 +187,13 @@ function M.tile_all(id)
 	pending[id] = nil
 	local floated = M.windows(id)
 	table.sort(floated, function(a, b)
-		return a.at.x + a.at.y < b.at.x + b.at.y
+		return depth(a) < depth(b)
 	end)
-	quiet = true
-	for _, w in ipairs(floated) do
-		hl.dispatch(hl.dsp.window.float({ window = w, action = "disable" }))
-	end
-	quiet = false
-	announce()
+	hushed(function()
+		for _, w in ipairs(floated) do
+			hl.dispatch(hl.dsp.window.float({ window = w, action = "disable" }))
+		end
+	end)
 end
 
 -- every tiled window of workspace `id` floating, in a cascade centred on the screen: in master's order, read before
@@ -171,17 +207,17 @@ function M.float_all(id)
 	local s = screen.showing(id, tiled[1])
 	if #tiled == 0 then
 		pending[id] = true
+		announce()
 	elseif s ~= nil then
-		local size, at = centre(s)
+		local size, at = M.centre(s)
 		local shift = (#tiled - 1) / 2
-		quiet = true
-		for i, w in ipairs(tiled) do
-			local k = (i - 1 - shift) * M.OFFSET
-			float(w, { x = at.x + k, y = at.y + k }, size)
-		end
-		quiet = false
+		hushed(function()
+			for i, w in ipairs(tiled) do
+				local k = (i - 1 - shift) * M.OFFSET
+				M.float(w, { x = at.x + k, y = at.y + k }, size)
+			end
+		end)
 	end
-	announce()
 end
 
 -- SUPER + CTRL + F and the bar's glyph: a tiled workspace floats, a floating or mixed one tiles
@@ -196,9 +232,14 @@ function M.toggle(id)
 	end
 end
 
--- a window tiled again, by whatever means, isn't one you floated any more
+-- a window tiled again, by whatever means, isn't one you floated any more; one Hyprland floats for a drag is held
 hl.on("window.update_state", function(w, changes)
-	if w ~= nil and changes.float == false then
+	if w ~= nil and changes.float == true and M.lifted(w) then
+		held = w.address
+	elseif w ~= nil and changes.float == false then
+		if w.address == held then
+			held = nil
+		end
 		M.mark(w, false)
 	end
 	announce()
@@ -211,10 +252,10 @@ hl.on("window.open", function(w)
 		pending[ws.id] = nil
 		local s = screen.showing(ws.id, w)
 		if s ~= nil then
-			local size, at = centre(s)
+			local size, at = M.centre(s)
 			local last = nil
 			for _, o in ipairs((M.windows(ws.id, w.address))) do
-				if last == nil or o.at.x + o.at.y > last.at.x + last.at.y then
+				if last == nil or depth(o) > depth(last) then
 					last = o
 				end
 			end
@@ -224,7 +265,8 @@ hl.on("window.open", function(w)
 					at = { x = x, y = y }
 				end
 			end
-			float(w, at, size)
+			M.float(w, at, size)
+			return
 		end
 	end
 	announce()
@@ -234,6 +276,14 @@ hl.on("window.move_to_workspace", function()
 end)
 hl.on("window.close", function(w)
 	announce(w and w.address)
+end)
+-- an empty workspace switched to floating and left: gone, and forgotten
+hl.on("workspace.removed", function(ws)
+	local id = ws and ws.id
+	if id ~= nil and pending[id] then
+		pending[id] = nil
+		announce()
+	end
 end)
 
 return M

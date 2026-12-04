@@ -2,18 +2,12 @@
 -- a quarter), and putting a floating window on one.
 local M = {}
 
--- the size of monitor `m`
-local function size(m)
+-- monitor `m` as { monitor, box (the whole screen), room (without the bar and the dock) }
+function M.of(m)
 	local w, h = m.width / m.scale, m.height / m.scale
 	if m.transform % 2 == 1 then
 		w, h = h, w
 	end
-	return w, h
-end
-
--- monitor `m` as { monitor, box (the whole screen), room (without the bar and the dock) }
-function M.of(m)
-	local w, h = size(m)
 	local r = m.reserved
 	return {
 		monitor = m,
@@ -31,25 +25,37 @@ function M.all()
 	return out
 end
 
--- the screen showing workspace `id`; `w`'s, or the focused one, when none does. Nil when there's no screen
-function M.showing(id, w)
-	for _, m in ipairs(hl.get_monitors()) do
-		if m.active_workspace ~= nil and m.active_workspace.id == id then
-			return M.of(m)
-		end
-	end
+-- the screen `w` is on, the focused one without it. Nil when there's no screen
+function M.around(w)
 	local m = (w and w.monitor) or hl.get_active_monitor()
 	return m and M.of(m)
 end
 
+-- the screen showing workspace `id`; `w`'s, or the focused one, when none does. Nil when there's no screen
+function M.showing(id, w)
+	for _, s in ipairs(M.all()) do
+		local ws = s.monitor.active_workspace
+		if ws ~= nil and ws.id == id then
+			return s
+		end
+	end
+	return M.around(w)
+end
+
+-- `f` of screen `s`, each way
+function M.part(s, f)
+	return { x = math.floor(s.box.w * f + 0.5), y = math.floor(s.box.h * f + 0.5) }
+end
+
+-- the top left corner of a window of size `wh` centred in screen `s`'s room
+function M.centred(s, wh)
+	return { x = s.room.x + (s.room.w - wh.x) / 2, y = s.room.y + (s.room.h - wh.y) / 2 }
+end
+
 -- `f` of the screen `w` is on (the focused one without it), each way. Nil when there's no screen
 function M.fraction(w, f)
-	local m = (w and w.monitor) or hl.get_active_monitor()
-	if m == nil then
-		return nil
-	end
-	local x, y = size(m)
-	return { x = math.floor(x * f + 0.5), y = math.floor(y * f + 0.5) }
+	local s = M.around(w)
+	return s and M.part(s, f)
 end
 
 -- floating `w` at size `wh`, its top left corner at `at`. (A resize keeps the middle of the window: moved after)

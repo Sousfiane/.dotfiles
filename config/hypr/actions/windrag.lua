@@ -7,13 +7,15 @@
 -- drop(), below, is what Quickshell then runs. The drag is told to actions/snap.lua too, which floats a tiled window
 -- dragged by its title bar and let go in the middle, and puts any window let go on an edge into the tiled layout.
 -- For it, the drag also notes whether the window was tiled (Hyprland floats it for the drag: a state change right
--- after the drag's focus) and whether SUPER was held as it began (SUPER + left click drags a window by its body,
+-- after the drag's focus; actions/wsmode.lua, which hears that change, asks here, and counts it as tiled till the
+-- drop) and whether SUPER was held as it began (SUPER + left click drags a window by its body,
 -- and keeps a tiled one tiled).
 --
 -- Hyprland focuses the window again, for this reason, as a drag starts and as it ends (DragController.cpp). It
 -- does so elsewhere too, so the start only counts once the window has moved along with the cursor, which a
 -- resize and a click never do.
 local snap = require("actions.snap")
+local wsmode = require("actions.wsmode")
 
 local M = {}
 
@@ -38,6 +40,16 @@ local function tell(what, pos)
 	)
 end
 
+-- the drag over some other way than let go (the window closed, or left behind), or what was watched no drag
+local function cancel()
+	if dragging then
+		tell("cancel")
+		snap.cancel()
+	end
+	wsmode.release()
+	watch, dragging = nil, false
+end
+
 local timer
 timer = hl.timer(function()
 	if watch == nil then
@@ -46,11 +58,7 @@ timer = hl.timer(function()
 	end
 	local w, pos = watch.window, hl.get_cursor_pos()
 	if pos == nil or not w.mapped then
-		if dragging then
-			tell("cancel")
-			snap.cancel()
-		end
-		watch, dragging = nil, false
+		cancel()
 		return
 	end
 	local at, size = w.at, w.size
@@ -71,9 +79,7 @@ timer = hl.timer(function()
 		dragging, sent = true, nil
 		watch.box = { at = at, size = size }
 	elseif off > GIVE_UP then -- it was left behind, whatever ended the drag
-		tell("cancel")
-		snap.cancel()
-		watch, dragging = nil, false
+		cancel()
 		return
 	end
 	if sent == nil or sent.x ~= pos.x or sent.y ~= pos.y then
@@ -91,6 +97,7 @@ hl.on("window.active", function(w, reason)
 	end
 	if dragging and watch ~= nil and w.address == watch.window.address then
 		dragging, last, watch = false, watch, nil
+		wsmode.release()
 		local pos = hl.get_cursor_pos()
 		snap.drop(w, pos, last)
 		tell("end", pos)
@@ -111,12 +118,14 @@ hl.on("window.active", function(w, reason)
 	timer:set_enabled(true)
 end)
 
--- a tiled window Hyprland floats for the drag
-hl.on("window.update_state", function(w, changes)
-	if changes.float == true and not dragging and watch ~= nil and w ~= nil and w.address == watch.window.address then
-		watch.tiled = true
+-- a tiled window Hyprland floats for the drag: asked by wsmode.lua as the window floats
+function wsmode.lifted(w)
+	if dragging or watch == nil or w.address ~= watch.window.address then
+		return false
 	end
-end)
+	watch.tiled = true
+	return true
+end
 
 hl.on("input.keyboard.key", function(code, _, state)
 	if SUPER[code] then
