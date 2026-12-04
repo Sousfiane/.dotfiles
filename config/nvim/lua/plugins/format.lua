@@ -1,7 +1,11 @@
 -- Formatting on save (conform), with the formatters below, or the language server's when none is listed.
--- Mason installs them (mason.lua).
+-- mason-conform installs the listed formatters through Mason.
 
-vim.pack.add({ "https://github.com/stevearc/conform.nvim" })
+vim.pack.add({
+	"https://github.com/mason-org/mason.nvim",
+	"https://github.com/stevearc/conform.nvim",
+	"https://github.com/zapling/mason-conform.nvim",
+})
 
 require("conform").setup({
 	format_on_save = {
@@ -15,3 +19,4 @@ require("conform").setup({
 		javascriptreact = { "prettierd", "prettier", stop_after_first = true },
 	},
 })
+require("mason-conform").setup()

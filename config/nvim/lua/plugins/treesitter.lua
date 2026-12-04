@@ -1,7 +1,7 @@
 -- nvim-treesitter's main branch only installs parsers and queries: highlighting is Neovim's own
--- (vim.treesitter.start, in lua/config/autocmds.lua), and there's no auto_install any more. This brings it
--- back: opening a file whose language has no parser yet installs it in the background, then turns
--- highlighting on in every buffer that was waiting for it.
+-- (vim.treesitter.start), and there's no auto_install any more. This brings it back: opening a file whose
+-- language has no parser yet installs it in the background, then turns highlighting on in every buffer
+-- that was waiting for it.
 
 -- :TSUpdate after nvim-treesitter itself is updated, so the parsers match its queries
 vim.api.nvim_create_autocmd("PackChanged", {
@@ -70,11 +70,11 @@ for _, lang in ipairs({ "vimdoc", "javascript", "typescript", "c", "lua", "rust"
 end
 
 vim.api.nvim_create_autocmd("FileType", {
-	group = vim.api.nvim_create_augroup("treesitter_install", { clear = true }),
+	group = vim.api.nvim_create_augroup("treesitter_start", { clear = true }),
 	callback = function(args)
 		local lang = vim.treesitter.language.get_lang(args.match)
-		-- filetypes with no parser (neo-tree, mason, the undo tree...) aren't in `available`: nothing happens
-		if lang and not vim.treesitter.language.add(lang) then
+		-- filetypes with no parser (noice, lazy, neo-tree...) aren't in `available`: nothing happens
+		if lang and not pcall(vim.treesitter.start, args.buf, lang) then
 			ensure(lang, args.buf)
 		end
 	end,
