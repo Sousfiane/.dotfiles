@@ -1,4 +1,4 @@
--- Windows: closing, fullscreen, floating, focus, moving them along the strip, the mouse.
+-- Windows: closing, fullscreen, floating, focus, the main window and the stack, the mouse.
 
 --------------------------------------------------
 -- 🪟 Window management
@@ -22,41 +22,38 @@ hl.bind("SUPER + P", require("actions.popout").toggle, { description = "Toggle p
 -- 🧭 Focus (vim-style)
 --------------------------------------------------
 
-hl.bind("SUPER + H", hl.dsp.layout("focus l"), { description = "Focus window left" })
-hl.bind("SUPER + J", hl.dsp.layout("focus d"), { description = "Focus window down" })
-hl.bind("SUPER + K", hl.dsp.layout("focus u"), { description = "Focus window up" })
-hl.bind("SUPER + L", hl.dsp.layout("focus r"), { description = "Focus window right" })
+-- to the window on that side, on the next screen past the edge
+hl.bind("SUPER + H", hl.dsp.focus({ direction = "left" }), { description = "Focus window left" })
+hl.bind("SUPER + J", hl.dsp.focus({ direction = "down" }), { description = "Focus window down" })
+hl.bind("SUPER + K", hl.dsp.focus({ direction = "up" }), { description = "Focus window up" })
+hl.bind("SUPER + L", hl.dsp.focus({ direction = "right" }), { description = "Focus window right" })
 
 --------------------------------------------------
--- 🔄 Swap windows
+-- 🔄 Main window and stack (the master layout, config/layout.lua)
 --------------------------------------------------
 
-hl.bind("SUPER + SHIFT + H", hl.dsp.layout("swapcol l"), { description = "Swap column left" })
-hl.bind("SUPER + SHIFT + L", hl.dsp.layout("swapcol r"), { description = "Swap column right" })
+-- the window swapped with the one on that side: from the top of the stack, left makes it the main window
+hl.bind("SUPER + SHIFT + H", hl.dsp.window.swap({ direction = "left" }), { description = "Swap window left" })
+hl.bind("SUPER + SHIFT + J", hl.dsp.window.swap({ direction = "down" }), { description = "Swap window down" })
+hl.bind("SUPER + SHIFT + K", hl.dsp.window.swap({ direction = "up" }), { description = "Swap window up" })
+hl.bind("SUPER + SHIFT + L", hl.dsp.window.swap({ direction = "right" }), { description = "Swap window right" })
+-- on the main window itself: swapped with the top of the stack
+hl.bind("SUPER + SHIFT + M", hl.dsp.layout("swapwithmaster"), { description = "Make it the main window" })
 
---------------------------------------------------
--- 🖱️ The strip (scrolling layout), as on a trackpad
---------------------------------------------------
+-- the main window's width, a sixth of the screen at a time: from ½, ⅔ and ⅓ one step away (dragging the border
+-- between them sets any). (CTRL: SUPER + ALT + a letter is OBS's)
+local WIDER, NARROWER = hl.dsp.layout("mfact +0.1667"), hl.dsp.layout("mfact -0.1667")
+hl.bind("SUPER + R", WIDER, { description = "Main window wider (by ⅙)" })
+hl.bind("SUPER + CTRL + R", NARROWER, { description = "Main window narrower (by ⅙)" })
+hl.bind("SUPER + CTRL + mouse_up", WIDER, { description = "Main window wider (wheel)" })
+hl.bind("SUPER + CTRL + mouse_down", NARROWER, { description = "Main window narrower (wheel)" })
 
--- the wheel goes along the strip, column by column (down is right); with SHIFT, workspace by workspace
-hl.bind("SUPER + mouse_down", hl.dsp.layout("focus r"), { description = "Focus column right (wheel)" })
-hl.bind("SUPER + mouse_up", hl.dsp.layout("focus l"), { description = "Focus column left (wheel)" })
+-- the wheel goes through the windows, the main one then down the stack (down is next); with SHIFT, through the
+-- workspaces
+hl.bind("SUPER + mouse_down", hl.dsp.layout("cyclenext"), { description = "Next window (wheel)" })
+hl.bind("SUPER + mouse_up", hl.dsp.layout("cycleprev"), { description = "Previous window (wheel)" })
 hl.bind("SUPER + SHIFT + mouse_down", hl.dsp.focus({ workspace = "m+1" }), { description = "Next workspace (wheel)" })
 hl.bind("SUPER + SHIFT + mouse_up", hl.dsp.focus({ workspace = "m-1" }), { description = "Previous workspace (wheel)" })
-
--- the column's width, through the layout's widths (⅓, ½, ⅔, full: scrolling:explicit_column_widths), as
--- macOS tiles a window to halves and thirds
--- (CTRL: SUPER + ALT + a letter is OBS's)
-hl.bind("SUPER + R", hl.dsp.layout("colresize +conf"), { description = "Column wider (⅓ ½ ⅔ full)" })
-hl.bind("SUPER + CTRL + R", hl.dsp.layout("colresize -conf"), { description = "Column narrower" })
--- the workspace's columns full or half the screen, new ones with them (actions/wsmode.lua)
-hl.bind(
-	"SUPER + SHIFT + W",
-	require("actions.wsmode").toggle_width,
-	{ description = "Workspace columns: full / half width" }
-)
-hl.bind("SUPER + CTRL + mouse_up", hl.dsp.layout("colresize +conf"), { description = "Column wider (wheel)" })
-hl.bind("SUPER + CTRL + mouse_down", hl.dsp.layout("colresize -conf"), { description = "Column narrower (wheel)" })
 
 --------------------------------------------------
 -- 🖱️ Mouse actions

@@ -6,38 +6,32 @@ import qs.config
 import qs.services.shell
 import qs.services.util
 
-// Each workspace's mode (hypr/actions/wsmode.lua): its columns the whole screen wide (full) or half of it (half), or
-// every window floating in a cascade (float). Hyprland keeps them, and tells the ones that aren't full as a custom
-// event at each change: "wsmode,<id>=<mode>,...". Shown by the glyph after the workspace dots, whose menu sets them
-// (bar/items/WsModeSwitch.qml, workspaces/WsModePanel.qml), as SUPER + SHIFT + W and SUPER + CTRL + F do.
+// Each workspace's mode (hypr/actions/wsmode.lua): its windows tiled, a main one and a stack (tile), or every window
+// floating in a cascade (float). Hyprland keeps them, and tells the ones that float as a custom event at each change:
+// "wsmode,<id>=float,...". Shown by the glyph after the workspace dots, whose menu sets them
+// (bar/items/WsModeSwitch.qml, workspaces/WsModePanel.qml), as SUPER + CTRL + F does.
 Singleton {
     id: root
 
-    property var modes: ({})               // id -> "half" | "float"; a workspace that isn't there is full
+    property var modes: ({})               // id -> "float"; a workspace that isn't there is tiled
 
     readonly property var options: [
         {
-            mode: "full",
-            label: "Full width",
-            icon: Icons.wsFull,
+            mode: "tile",
+            label: "Main and stack",
+            icon: Icons.wsTile,
             key: "1"
-        },
-        {
-            mode: "half",
-            label: "Half width",
-            icon: Icons.wsHalf,
-            key: "2"
         },
         {
             mode: "float",
             label: "Floating",
             icon: Icons.wsFloat,
-            key: "3"
+            key: "2"
         }
     ]
 
     function mode(id) {
-        return modes[id] ?? "full";
+        return modes[id] ?? "tile";
     }
     function option(id) {
         return options.find(o => o.mode === mode(id));

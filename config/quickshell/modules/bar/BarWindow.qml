@@ -162,16 +162,6 @@ PanelWindow {
             }
         }
 
-        // the scrolling layout's columns, after the switch
-        StripMap {
-            screen: win.screen
-            anchors {
-                left: modeSwitch.right
-                leftMargin: 10
-                verticalCenter: parent.verticalCenter
-            }
-        }
-
         ClockButton {
             anchors.centerIn: parent
         }

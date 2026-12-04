@@ -4,7 +4,7 @@ import qs.services.windows
 import qs.components.panel
 import qs.components.ui
 
-// The menu of the glyph after the workspace dots: the workspace's mode, full width, half width or floating
+// The menu of the glyph after the workspace dots: the workspace's mode, tiled (a main window and the stack) or floating
 // (services/windows/WsMode.qml), each with its number. It opens on the one it has.
 DropdownPanel {
     name: "wsmode"

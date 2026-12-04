@@ -1,19 +1,20 @@
--- How windows are placed and resized
+-- How windows are placed and resized: Hyprland's master layout, a main window on the left and the others stacked on
+-- the right, one under the other. One window alone takes the whole screen.
 hl.config({
 	general = {
-		layout = "scrolling",
+		layout = "master",
 
 		gaps_in = 4,
 		gaps_out = 8,
 
-		-- drag a window's edge to resize it (the grab zone reaches past the border: extend_border_grab_area)
+		-- drag a window's edge to resize it (the grab zone reaches past the border: extend_border_grab_area); between
+		-- the main window and the stack, it moves the split
 		resize_on_border = true,
 	},
 
-	scrolling = {
-		-- a new column takes the whole screen; half on a workspace set to half (actions/wsmode.lua)
-		column_width = 1.0,
-		-- the focused column is brought just far enough to be seen, so the first one stays against the left edge
-		focus_fit_method = 1,
+	master = {
+		mfact = 0.5, -- the main window's share of the width (SUPER + R / SUPER + CTRL + R change it)
+		new_status = "slave", -- a new window joins the stack, the main window stays
+		new_on_top = false, -- at its bottom
 	},
 })

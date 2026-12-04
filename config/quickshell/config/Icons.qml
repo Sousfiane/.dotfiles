@@ -98,8 +98,7 @@ Singleton {
     readonly property string weatherThunderRain: glyph(0xF067E)
 
     // a workspace's mode (bar/items/WsModeSwitch.qml)
-    readonly property string wsFull: glyph(0xEB7F)      // cod-window: one window, the whole screen
-    readonly property string wsHalf: glyph(0xEB56)      // cod-split_horizontal: two panes side by side
+    readonly property string wsTile: glyph(0xEB56)      // cod-split_horizontal: a main window and the stack
     readonly property string wsFloat: glyph(0xEB23)     // cod-multiple_windows: a cascade
 
     // screenshot modes

@@ -36,7 +36,7 @@ hl.window_rule({
 })
 
 -- Each workspace has its theme: an app's windows open on its workspace, shown as they do. 1 terminal, 2 browser,
--- 3 chat, 4 games, 5 media, 6 creation. Anything else opens where you are, next to the focused window in the strip.
+-- 3 chat, 4 games, 5 media, 6 creation. Anything else opens where you are, at the bottom of the stack.
 -- Only where a window opens: it can be moved anywhere after. They're on no screen in particular.
 
 -- the floating terminal (FloatingTerm) is another class: it stays where you are

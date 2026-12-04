@@ -4,9 +4,8 @@ import qs.config
 import qs.services.shell
 import qs.services.windows
 
-// After the workspace dots: the mode of the workspace this monitor shows (services/windows/WsMode.qml), one window
-// when its columns are the whole screen wide, two panes when they're half of it, stacked windows when they all float.
-// A click opens the menu of the three (workspaces/WsModePanel.qml).
+// After the workspace dots: the mode of the workspace this monitor shows (services/windows/WsMode.qml), two panes when
+// it's tiled, stacked windows when they all float. A click opens the menu of the two (workspaces/WsModePanel.qml).
 BarButton {
     id: root
     required property ShellScreen screen

@@ -29,11 +29,6 @@ Singleton {
         Hyprland.dispatch(`hl.dsp.workspace.move({ workspace = ${id}, monitor = "${monitor}" })`);
     }
 
-    // a message to the scrolling layout
-    function layout(message) {
-        Hyprland.dispatch(`hl.dsp.layout("${message}")`);
-    }
-
     function dpms(on) {
         Hyprland.dispatch(`hl.dsp.dpms({ action = "${on ? "on" : "off"}" })`);
     }
