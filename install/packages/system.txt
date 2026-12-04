@@ -11,7 +11,7 @@ linux-headers
 amd-ucode
 intel-ucode
 mkinitcpio
-grub
+grub                         # until steps/secureboot.sh replaces it with systemd-boot
 efibootmgr
 sudo
 zram-generator
@@ -21,3 +21,4 @@ wpa_supplicant
 git                          # bootstrap.sh
 yay                          # steps/yay.sh
 sddm                         # steps/services.sh, when there's no login screen
+sbctl                        # steps/secureboot.sh

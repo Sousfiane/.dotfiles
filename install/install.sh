@@ -15,8 +15,9 @@ source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 STEPS=(links pacman yay packages services system)
 # steps a full install leaves out, run by name whenever: calendar needs the desktop session (the keyring),
 # spicetify needs Spotify opened once, plugins needs Hyprland running (autostart.lua opens it at the first login),
-# greeter replaces the login screen (it asks before switching), zen puts a script with all rights in the browser
-OPTIONAL=(calendar spicetify plugins greeter zen)
+# greeter replaces the login screen (it asks before switching), zen puts a script with all rights in the browser,
+# secureboot replaces the boot loader and writes keys in the firmware (it takes reboots in between)
+OPTIONAL=(calendar spicetify plugins greeter zen secureboot)
 
 # the steps sudo is asked for up front. links only writes in the home, system uses sudo just to change the login
 # shell, and the optional ones ask when they get there

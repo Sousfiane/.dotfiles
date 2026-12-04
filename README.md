@@ -43,6 +43,7 @@ Optional steps, by name, from a terminal in the desktop (each script's header ha
 ~/.dotfiles/install/install.sh spicetify        # the Spotify theme, after opening and closing Spotify once
 ~/.dotfiles/install/install.sh zen              # Zen follows the theme without restarting: a script of ours in the browser, owned by root
 ~/.dotfiles/install/install.sh greeter          # the login screen in the theme: greetd with a Quickshell greeter, instead of sddm
+~/.dotfiles/install/install.sh secureboot       # Secure Boot with our own keys, systemd-boot instead of GRUB: run again after each reboot it asks for
 ```
 
 Before and after changing something:
