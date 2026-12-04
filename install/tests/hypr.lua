@@ -503,7 +503,7 @@ hl = {
 }
 local snap = require("actions.snap")
 local wsmode = require("actions.wsmode")
-local all = snap.screens()
+local all = require("lib.screen").all()
 local function at(x, y)
 	return (snap.zone_at({ x = x, y = y }, all))
 end
@@ -531,15 +531,12 @@ local function tiledwin(addr, x, y, w, h)
 	}
 end
 local function place(slot, list)
-	local p = snap.place(
-		all[1],
-		slot,
-		list,
-		0.5,
-		{ top = 4, right = 4, bottom = 4, left = 4 },
-		{ top = 8, right = 8, bottom = 8, left = 8 },
-		1
-	)
+	local p = snap.place(all[1], slot, list, {
+		mfact = 0.5,
+		gin = { top = 4, right = 4, bottom = 4, left = 4 },
+		gout = { top = 8, right = 8, bottom = 8, left = 8 },
+		border = 1,
+	})
 	return ("%d %d %d %d"):format(p.x, p.y, p.w, p.h)
 end
 same(place("first", {}), "8 40 1904 959", "nothing tiled: the whole room")

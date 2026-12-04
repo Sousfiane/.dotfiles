@@ -13,7 +13,11 @@
 -- edge, it goes on to the next screen. As the drag starts, the strips are told to Quickshell, which shows them
 -- faintly ("snapzones,X,Y,W,H,..." in layout coordinates, "snapzones,none"), and so is the place the window would
 -- take, worked out from the tiled windows as master would place it ("snap,X,Y,W,H", "snap,none"): both drawn by
--- quickshell/modules/workspaces/SnapPreview.qml.
+-- quickshell/modules/workspaces/SnapPreview.qml. All read once as the drag starts: the screens, their strips and the
+-- place each strip would give (the layout doesn't change while a window is dragged), so a step of the drag is a
+-- look through a handful of boxes.
+-- The places follow master's arithmetic for config/layout.lua's settings (main window on the left, new windows at
+-- the bottom of the stack): another orientation would show them wrong, though the window would still go there.
 --
 -- A tiled window dragged by its title bar is floated by Hyprland for the drag and tiled again where it's let go:
 -- floated again here when it's let go in the middle, at the floating size (SUPER + SHIFT + F's), the size it takes
@@ -36,29 +40,6 @@ local function gaps(name)
 		return { top = g, right = g, bottom = g, left = g }
 	end
 	return g or { top = 0, right = 0, bottom = 0, left = 0 }
-end
-
--- the border round a window (its title bar is inside the box master gives it, as the border is)
-local function border()
-	return hl.get_config("general.border_size") or 0
-end
-
--- the screens: { monitor, box (the whole screen), room (without the bar and the dock) }, in layout pixels
-function M.screens()
-	local out = {}
-	for _, m in ipairs(hl.get_monitors()) do
-		local w, h = m.width / m.scale, m.height / m.scale
-		if m.transform % 2 == 1 then
-			w, h = h, w
-		end
-		local r = m.reserved
-		out[#out + 1] = {
-			monitor = m,
-			box = { x = m.x, y = m.y, w = w, h = h },
-			room = { x = m.x + r.left, y = m.y + r.top, w = w - r.left - r.right, h = h - r.top - r.bottom },
-		}
-	end
-	return out
 end
 
 -- whether another of `all` touches the `side` ("left" or "right") of `s`
@@ -88,46 +69,52 @@ function M.zones(s, all)
 	}
 end
 
--- the slot `pos` is in, and its screen; nil when none
-function M.zone_at(pos, all)
-	for _, s in ipairs(all) do
-		for _, z in ipairs(M.zones(s, all)) do
-			if pos.x >= z.x and pos.x < z.x + z.w and pos.y >= z.y and pos.y < z.y + z.h then
-				return z.slot, s
-			end
+local function inside(pos, b)
+	return pos.x >= b.x and pos.x < b.x + b.w and pos.y >= b.y and pos.y < b.y + b.h
+end
+
+-- the strip `pos` is in, with its screen: { slot, x, y, w, h, screen }, of `zones` (M.zones' of every screen, the
+-- screen added); nil when none
+local function zone_at(pos, zones)
+	for _, z in ipairs(zones) do
+		if inside(pos, z) then
+			return z
 		end
 	end
 	return nil
 end
 
--- the tiled windows of workspace `id` in master's order: the main window, then the stack from the top. `but`: an
--- address left out (the dragged window)
-local function tiled(id, but)
+-- every screen's strips, as zone_at takes them
+function M.strips(all)
 	local out = {}
-	for _, w in ipairs(hl.get_windows({ workspace = tostring(id), mapped = true })) do
-		if not w.floating and not w.pinned and w.address ~= but then
-			out[#out + 1] = w
+	for _, s in ipairs(all) do
+		for _, z in ipairs(M.zones(s, all)) do
+			z.screen = s
+			out[#out + 1] = z
 		end
 	end
-	table.sort(out, function(a, b)
-		if a.at.x ~= b.at.x then
-			return a.at.x < b.at.x
-		end
-		return a.at.y < b.at.y
-	end)
 	return out
 end
 
+-- the slot `pos` is in, and its screen; nil when none (for the tests)
+function M.zone_at(pos, all)
+	local z = zone_at(pos, M.strips(all))
+	if z then
+		return z.slot, z.screen
+	end
+	return nil
+end
+
 -- where a window put in `slot` on screen `s` would be: master's place for it among `windows` (the tiled ones, in
--- order, without it), its border and title bar in, gaps_in taken off its inner sides. `mfact`: the main window's
--- share, when there's no stack yet to tell it
-function M.place(s, slot, windows, mfact, gin, gout, b)
-	local a = s.room
-	a = {
-		x = a.x + gout.left,
-		y = a.y + gout.top,
-		w = a.w - gout.left - gout.right,
-		h = a.h - gout.top - gout.bottom,
+-- order, without it), its border and title bar in, gaps_in taken off its inner sides. `c`: { mfact, gin, gout,
+-- border }; mfact for the main window's share when there's no stack yet to tell it
+function M.place(s, slot, windows, c)
+	local gin, gout = c.gin, c.gout
+	local a = {
+		x = s.room.x + gout.left,
+		y = s.room.y + gout.top,
+		w = s.room.w - gout.left - gout.right,
+		h = s.room.h - gout.top - gout.bottom,
 	}
 	local function shown(box)
 		local x, y, w, h = box.x, box.y, box.w, box.h
@@ -153,9 +140,9 @@ function M.place(s, slot, windows, mfact, gin, gout, b)
 	local split
 	if n >= 2 then
 		local m = windows[1]
-		split = m.at.x + m.size.x + b + gin.right
+		split = m.at.x + m.size.x + c.border + gin.right
 	else
-		split = a.x + a.w * mfact
+		split = a.x + a.w * c.mfact
 	end
 	if slot == "main" then
 		return shown({ x = a.x, y = a.y, w = split - a.x, h = a.h })
@@ -171,19 +158,41 @@ local function ours(w, d)
 	return w ~= nil and not w.pinned and not (d.tiled and d.super)
 end
 
--- the slot `w` would go to let go at `pos`, its screen and the place it would take; nil when none
+-- what the drag `d` of `w` reads once: d.screens, d.zones (each with its workspace and the place it would give)
+local function prepare(w, d)
+	if d.zones ~= nil then
+		return
+	end
+	local c = {
+		mfact = tonumber(hl.get_config("master.mfact")) or 0.5,
+		gin = gaps("gaps_in"),
+		gout = gaps("gaps_out"),
+		border = hl.get_config("general.border_size") or 0,
+	}
+	d.screens = screen.all()
+	d.zones = M.strips(d.screens)
+	local tiled = {} -- workspace id -> its tiled windows, but `w`
+	for _, z in ipairs(d.zones) do
+		local ws = z.screen.monitor.active_workspace
+		if ws ~= nil and ws.id ~= nil then
+			if tiled[ws.id] == nil then
+				local _, t = wsmode.windows(ws.id, w.address)
+				tiled[ws.id] = t
+			end
+			z.workspace = ws.id
+			z.place = M.place(z.screen, z.slot, tiled[ws.id], c)
+		end
+	end
+end
+
+-- the strip `w` would go to let go at `pos`, nil when none
 local function target(w, pos, d)
 	if pos == nil or not ours(w, d) then
 		return nil
 	end
-	local all = M.screens()
-	local slot, s = M.zone_at(pos, all)
-	local ws = s and s.monitor.active_workspace
-	if slot == nil or ws == nil or ws.id == nil then
-		return nil
-	end
-	local mfact = tonumber(hl.get_config("master.mfact")) or 0.5
-	return slot, s, M.place(s, slot, tiled(ws.id, w.address), mfact, gaps("gaps_in"), gaps("gaps_out"), border())
+	prepare(w, d)
+	local z = zone_at(pos, d.zones)
+	return z and z.workspace and z
 end
 
 local shown_box, shown_zones = nil, nil -- what was last told, as text
@@ -196,15 +205,13 @@ local function tell(box)
 	end
 end
 
--- the strips of every screen, or none
-local function hint(on)
+-- the strips `zones`, or none
+local function hint(zones)
 	local text = "none"
-	if on then
-		local parts, all = {}, M.screens()
-		for _, s in ipairs(all) do
-			for _, z in ipairs(M.zones(s, all)) do
-				parts[#parts + 1] = ("%d,%d,%d,%d"):format(z.x, z.y, z.w, z.h)
-			end
+	if zones then
+		local parts = {}
+		for _, z in ipairs(zones) do
+			parts[#parts + 1] = ("%d,%d,%d,%d"):format(z.x, z.y, z.w, z.h)
 		end
 		text = table.concat(parts, ",")
 	end
@@ -212,12 +219,6 @@ local function hint(on)
 		shown_zones = text
 		hl.dispatch(hl.dsp.event("snapzones," .. text))
 	end
-end
-
--- `w` floating at `at` and `size`. (A resize keeps the middle of the window: moved after)
-local function put(w, at, size)
-	hl.dispatch(hl.dsp.window.resize({ x = size.x, y = size.y, window = w }))
-	hl.dispatch(hl.dsp.window.move({ x = at.x, y = at.y, window = w }))
 end
 
 -- the drag `d` of `w` is at `pos`. Its first step shows the strips, and a window out of the layout takes the floating
@@ -229,24 +230,25 @@ function M.move(w, pos, d)
 	end
 	if not d.started then
 		d.started = true
-		hint(true)
+		prepare(w, d)
+		hint(d.zones)
 		local size = d.tiled and w.floating and screen.fraction(w, floating.fraction)
 		if size then
 			local at = w.at
-			put(w, at, {
+			screen.place(w, at, {
 				x = math.max(size.x, pos.x - at.x + GRAB),
 				y = math.max(size.y, pos.y - at.y + GRAB),
 			})
 		end
 	end
-	local _, _, place = target(w, pos, d)
-	tell(place)
+	local z = target(w, pos, d)
+	tell(z and z.place)
 end
 
 -- `w`, tiled on workspace `id`, to `slot` of master's order, swapped along (it's focused: the messages act on the
--- focused window). Hyprland puts the cursor on a window it focuses by these: not while the cursor is what let it go
+-- focused window)
 local function walk(w, id, slot)
-	local order = tiled(id)
+	local _, order = wsmode.windows(id)
 	local at = nil
 	for i, o in ipairs(order) do
 		if o.address == w.address then
@@ -271,40 +273,40 @@ end
 -- `w` let go at `pos`, the drag `d` over: `d.box` where it was last seen, `d.tiled` whether Hyprland took it out of
 -- the layout for the drag, `d.super` whether SUPER was held as it began
 function M.drop(w, pos, d)
-	local slot, s = target(w, pos, d)
+	local z = target(w, pos, d)
 	tell(nil)
-	hint(false)
+	hint(nil)
 	if pos == nil or not ours(w, d) then
 		return
 	end
-	if slot ~= nil then
+	if z ~= nil then
 		-- into the layout: Hyprland put back one it took out, a floating one goes to the bottom of the stack
 		if w.floating and not d.tiled then
 			hl.dispatch(hl.dsp.window.float({ window = w, action = "disable" }))
 		end
-		local ws = s.monitor.active_workspace
-		if w.floating or ws == nil or ws.id == nil then
+		if w.floating then
 			return
 		end
 		-- the strip's workspace: Hyprland gives a window let go to the screen most of it is on, the other one when
-		-- it's held near the edge two screens share. Moved, it's focused there, at the bottom of the stack
+		-- it's held near the edge two screens share. Moved, it's focused there, at the bottom of the stack.
+		-- Hyprland puts the cursor on a window it moves or swaps: not while the cursor is what let it go
 		local warps = hl.get_config("cursor.no_warps")
 		hl.config({ cursor = { no_warps = true } })
-		if w.workspace == nil or w.workspace.id ~= ws.id then
-			hl.dispatch(hl.dsp.window.move({ workspace = ws.id, window = w }))
+		if w.workspace == nil or w.workspace.id ~= z.workspace then
+			hl.dispatch(hl.dsp.window.move({ workspace = z.workspace, window = w }))
 		end
-		walk(w, ws.id, slot)
+		walk(w, z.workspace, z.slot)
 		hl.config({ cursor = { no_warps = warps == true } })
 		return
 	end
 	if d.tiled and not w.floating then
-		for _, sc in ipairs(M.screens()) do
-			if pos.x >= sc.box.x and pos.x < sc.box.x + sc.box.w and pos.y >= sc.box.y and pos.y < sc.room.y then
+		for _, s in ipairs(d.screens) do
+			if inside(pos, { x = s.box.x, y = s.box.y, w = s.box.w, h = s.room.y - s.box.y }) then
 				return -- on the bar: to a workspace, as it was
 			end
 		end
 		hl.dispatch(hl.dsp.window.float({ window = w, action = "enable" }))
-		put(w, d.box.at, d.box.size)
+		screen.place(w, d.box.at, d.box.size)
 		wsmode.mark(w, true)
 	end
 end
@@ -312,7 +314,7 @@ end
 -- the drag ended some other way
 function M.cancel()
 	tell(nil)
-	hint(false)
+	hint(nil)
 end
 
 return M

@@ -11,9 +11,12 @@
 -- A new window joins its workspace: it floats on a floating one, at the floating size, OFFSET past the floating
 -- window furthest down the cascade (centred when there's none, or no room past it); it tiles otherwise.
 -- The bar is told at each change as a custom event, "wsmode,<id>=float|mixed,..." (a workspace not there is tiled).
+local screen = require("lib.screen")
+
 local M = {}
 
 M.TAG = "floated"
+M.OFFSET = 32 -- px between the windows of a cascade
 
 local function tagged(w)
 	for _, t in ipairs(type(w.tags) == "table" and w.tags or {}) do
@@ -24,18 +27,17 @@ local function tagged(w)
 	return false
 end
 
-local announce
-
--- `w` one you floated (`on`), or not any more
-function M.mark(w, on)
-	if w ~= nil and tagged(w) ~= on then
-		hl.dispatch(hl.dsp.window.tag({ window = w, tag = (on and "+" or "-") .. M.TAG }))
-		announce()
+-- master's order: the main window, then the stack from the top
+local function by_place(a, b)
+	if a.at.x ~= b.at.x then
+		return a.at.x < b.at.x
 	end
+	return a.at.y < b.at.y
 end
 
--- the windows of `id` counted, floated (by you) and tiled, but `but` (a window closing, still listed, or opening)
-local function counted(id, but)
+-- the windows of workspace `id` counted: those you floated, and the tiled ones in master's order. `but`: an address
+-- left out (a window closing, still listed, opening, or dragged)
+function M.windows(id, but)
 	local floated, tiled = {}, {}
 	for _, w in ipairs(hl.get_windows({ workspace = tostring(id), mapped = true })) do
 		if not w.pinned and w.address ~= but then
@@ -46,42 +48,53 @@ local function counted(id, but)
 			end
 		end
 	end
+	table.sort(tiled, by_place)
 	return floated, tiled
 end
 
 local pending = {} -- id -> true: an empty workspace switched to floating
 
--- "tile", "float" or "mixed"
+-- "tile", "float" or "mixed", from the counts of floated and tiled windows of workspace `id`
 local function mode(floated, tiled, id)
-	if #floated == 0 and #tiled == 0 then
+	if floated == 0 and tiled == 0 then
 		return pending[id] and "float" or "tile"
 	end
-	return #floated == 0 and "tile" or #tiled == 0 and "float" or "mixed"
+	return floated == 0 and "tile" or tiled == 0 and "float" or "mixed"
 end
 
 function M.mode(id, but)
-	local floated, tiled = counted(id, but)
-	return mode(floated, tiled, id)
+	local floated, tiled = M.windows(id, but)
+	return mode(#floated, #tiled, id)
 end
 
 local told = nil -- the event last sent
+local quiet = false -- while a switch floats or tiles a workspace's windows: told once, after
 
 -- tells the bar the workspaces not tiled: "wsmode,<id>=float|mixed,..." (`gone`: a window closing). `force`: even
 -- when nothing changed, for the bar asking after a restart
-function announce(gone, force)
-	local ids = {}
+local function announce(gone, force)
+	if quiet then
+		return
+	end
+	local counts = {} -- id -> { floated, tiled }
 	for id in pairs(pending) do
-		ids[id] = true
+		counts[id] = { 0, 0 }
 	end
 	for _, w in ipairs(hl.get_windows({ mapped = true })) do
 		local ws = w.workspace
-		if ws ~= nil and ws.id ~= nil then
-			ids[ws.id] = true
+		if ws ~= nil and ws.id ~= nil and not w.pinned and w.address ~= gone then
+			local c = counts[ws.id] or { 0, 0 }
+			counts[ws.id] = c
+			if not w.floating then
+				c[2] = c[2] + 1
+			elseif tagged(w) then
+				c[1] = c[1] + 1
+			end
 		end
 	end
 	local out = {}
-	for id in pairs(ids) do
-		local m = M.mode(id, gone)
+	for id, c in pairs(counts) do
+		local m = mode(c[1], c[2], id)
 		if m ~= "tile" then
 			out[#out + 1] = id .. "=" .. m
 		end
@@ -99,94 +112,74 @@ function M.announce()
 	announce(nil, true)
 end
 
+-- `w` one you floated (`on`), or not any more
+function M.mark(w, on)
+	if w ~= nil and tagged(w) ~= on then
+		hl.dispatch(hl.dsp.window.tag({ window = w, tag = (on and "+" or "-") .. M.TAG }))
+		announce()
+	end
+end
+
+-- `w` floating at `size`, its top left corner at `at`
+local function float(w, at, size)
+	hl.dispatch(hl.dsp.window.float({ window = w, action = "enable" }))
+	screen.place(w, at, size)
+	M.mark(w, true)
+end
+
+-- the floating size on screen `s`, and where it's centred
+local function centre(s)
+	local f = require("actions.floating").fraction -- (floating.lua needs this module: required once loaded)
+	local size = { x = math.floor(s.box.w * f + 0.5), y = math.floor(s.box.h * f + 0.5) }
+	local r = s.room
+	return size, { x = r.x + (r.w - size.x) / 2, y = r.y + (r.h - size.y) / 2 }
+end
+
 local function workspace(id)
 	local ws = type(id) == "number" and hl.get_workspace(tostring(id)) or hl.get_active_workspace()
 	return ws ~= nil and ws.id or nil
 end
 
--- every window you floated on workspace `id` (the active one without it) tiled again
+-- every window you floated on workspace `id` (the active one without it) tiled again, back to front: a cascade the
+-- switch made tiles again as it was, the window at its back the main one
 function M.tile_all(id)
 	id = workspace(id)
 	if id == nil then
 		return
 	end
 	pending[id] = nil
-	-- back to front: a cascade the switch made tiles again as it was, the window at its back the main one
-	local floated = counted(id)
+	local floated = M.windows(id)
 	table.sort(floated, function(a, b)
 		return a.at.x + a.at.y < b.at.x + b.at.y
 	end)
+	quiet = true
 	for _, w in ipairs(floated) do
 		hl.dispatch(hl.dsp.window.float({ window = w, action = "disable" }))
 	end
+	quiet = false
 	announce()
 end
 
-M.OFFSET = 32 -- px between the windows of a cascade
-
--- the screen showing workspace `id` (`w`'s, or the active one, when none does): its room, without the bar and the
--- dock, and the floating size there
-local function room(id, w)
-	local m = nil
-	for _, o in ipairs(hl.get_monitors()) do
-		if o.active_workspace ~= nil and o.active_workspace.id == id then
-			m = o
-		end
-	end
-	m = m or (w and w.monitor) or hl.get_active_monitor()
-	if m == nil then
-		return nil
-	end
-	local width, height = m.width / m.scale, m.height / m.scale
-	if m.transform % 2 == 1 then
-		width, height = height, width
-	end
-	local r = m.reserved
-	local f = require("actions.floating").fraction
-	return {
-		x = m.x + r.left,
-		y = m.y + r.top,
-		w = width - r.left - r.right,
-		h = height - r.top - r.bottom,
-	}, { x = math.floor(width * f + 0.5), y = math.floor(height * f + 0.5) }
-end
-
--- `w` floating at `size`, its top left corner at `at`
-local function put(w, at, size)
-	hl.dispatch(hl.dsp.window.float({ window = w, action = "enable" }))
-	hl.dispatch(hl.dsp.window.resize({ x = size.x, y = size.y, window = w }))
-	hl.dispatch(hl.dsp.window.move({ x = math.floor(at.x + 0.5), y = math.floor(at.y + 0.5), window = w }))
-	M.mark(w, true)
-end
-
--- every tiled window of workspace `id` floating, in a cascade centred on the screen
+-- every tiled window of workspace `id` floating, in a cascade centred on the screen: in master's order, read before
+-- any floats (each one floated moves the others), the main window at the back
 function M.float_all(id)
 	id = workspace(id)
 	if id == nil then
 		return
 	end
-	local _, tiled = counted(id)
+	local _, tiled = M.windows(id)
+	local s = screen.showing(id, tiled[1])
 	if #tiled == 0 then
 		pending[id] = true
-	end
-	local r, size = room(id, tiled[1])
-	if r ~= nil then
-		-- in master's order, read before any floats (each one floated moves the others): the main window first,
-		-- at the back
-		table.sort(tiled, function(a, b)
-			if a.at.x ~= b.at.x then
-				return a.at.x < b.at.x
-			end
-			return a.at.y < b.at.y
-		end)
+	elseif s ~= nil then
+		local size, at = centre(s)
 		local shift = (#tiled - 1) / 2
+		quiet = true
 		for i, w in ipairs(tiled) do
-			local k = i - 1 - shift
-			put(w, {
-				x = r.x + (r.w - size.x) / 2 + k * M.OFFSET,
-				y = r.y + (r.h - size.y) / 2 + k * M.OFFSET,
-			}, size)
+			local k = (i - 1 - shift) * M.OFFSET
+			float(w, { x = at.x + k, y = at.y + k }, size)
 		end
+		quiet = false
 	end
 	announce()
 end
@@ -211,27 +204,27 @@ hl.on("window.update_state", function(w, changes)
 	announce()
 end)
 
--- a new window floats on a floating workspace (one the rules float stays as they made it)
+-- a new window floats on a floating workspace (one the rules float stays as they made it), past the cascade's last
 hl.on("window.open", function(w)
 	local ws = w and w.workspace
 	if ws ~= nil and ws.id ~= nil and not w.floating and not w.pinned and M.mode(ws.id, w.address) == "float" then
 		pending[ws.id] = nil
-		local r, size = room(ws.id, w)
-		if r ~= nil then
-			local at = { x = r.x + (r.w - size.x) / 2, y = r.y + (r.h - size.y) / 2 }
+		local s = screen.showing(ws.id, w)
+		if s ~= nil then
+			local size, at = centre(s)
 			local last = nil
-			for _, o in ipairs((counted(ws.id, w.address))) do
+			for _, o in ipairs((M.windows(ws.id, w.address))) do
 				if last == nil or o.at.x + o.at.y > last.at.x + last.at.y then
 					last = o
 				end
 			end
 			if last ~= nil then
 				local x, y = last.at.x + M.OFFSET, last.at.y + M.OFFSET
-				if x + size.x <= r.x + r.w and y + size.y <= r.y + r.h then
+				if x + size.x <= s.room.x + s.room.w and y + size.y <= s.room.y + s.room.h then
 					at = { x = x, y = y }
 				end
 			end
-			put(w, at, size)
+			float(w, at, size)
 		end
 	end
 	announce()
