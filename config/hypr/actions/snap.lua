@@ -21,9 +21,9 @@
 --
 -- A tiled window dragged by its title bar is floated by Hyprland for the drag and tiled again where it's let go:
 -- floated again here when it's let go in the middle, at the size it takes as the drag starts: the one it last floated
--- at, or the floating size (SUPER + SHIFT + F's). A window floated here is one you floated: its workspace is floating (actions/wsmode.lua).
+-- at, or the floating size (SUPER + SHIFT + F's). A window floated here is one you floated: once every window of its
+-- workspace is, the workspace floats (actions/wsmode.lua).
 local cursor = require("lib.cursor")
-local floating = require("actions.floating")
 local screen = require("lib.screen")
 local wsmode = require("actions.wsmode")
 
@@ -219,10 +219,9 @@ function M.move(w, pos, d)
 		d.started = true
 		prepare(w, d)
 		local size = nil
-		if d.tiled and w.floating then
-			local s = screen.around(w)
-			local last = s and wsmode.recall(w, s)
-			size = last and last.size or screen.fraction(w, floating.fraction)
+		local s = d.tiled and w.floating and screen.around(w)
+		if s then
+			size = wsmode.spot(w, s).size
 		end
 		if size then
 			local at = w.at

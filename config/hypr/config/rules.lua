@@ -25,12 +25,18 @@ hl.window_rule({
 })
 
 -- small utilities that always float: half the screen each way, smaller than a window floated by hand (two thirds,
--- actions/floating.lua), which they don't need
+-- actions/wsmode.lua's FRACTION), which they don't need
 local UTILITY = 0.5
 hl.window_rule({
 	name = "floating-windows",
 	match = {
-		class = "^(org.localsend.localsend_app|FloatingTerm|nm-connection-editor|org.gnome.NautilusPreviewer|hyprland-share-picker)$",
+		class = "^(" .. table.concat({
+			"org.localsend.localsend_app",
+			"FloatingTerm",
+			"nm-connection-editor",
+			"org.gnome.NautilusPreviewer",
+			"hyprland-share-picker",
+		}, "|") .. ")$",
 	},
 	float = true,
 	center = true,

@@ -10,7 +10,8 @@
 
 local made, theme = pcall(dofile, os.getenv("HOME") .. "/.local/state/theme/current.lua")
 if not made then
-	-- not merged yet (a new machine), or unreadable: what the config asks for, in Rosé Pine Moon; no title bars (plugins.lua)
+	-- not merged yet (a new machine), or unreadable: what the config asks for, in Rosé Pine Moon; no title bars
+	-- (plugins.lua)
 	theme = {
 		colors = { base = "#232136", muted = "#6e6a86", subtle = "#908caa", text = "#e0def4" },
 		radius = { small = 3, medium = 6, large = 6 },

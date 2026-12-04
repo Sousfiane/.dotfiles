@@ -612,7 +612,7 @@ drag = { tiled = true, super = false, box = { at = { x = 600, y = 300 }, size = 
 snap.drop(win, { x = 900, y = 500 }, drag)
 same(win.floating, true, "pulled out, let go in the middle: floats")
 same(("%d %d %d %d"):format(done.at.x, done.at.y, done.size.x, done.size.y), "600 300 960 540", "where it was let go")
-same(wsmode.mode(1), "mixed", "floating beside tiled windows: mixed")
+same(wsmode.floats(1), false, "floating beside tiled windows: tiled")
 
 win.floating, win.tags = false, {}
 snap.drop(win, { x = 300, y = 10 }, drag)
@@ -627,7 +627,7 @@ same(win.floating, false, "pulled out and let go on an edge: tiled")
 -- tiling again
 win.floating = true
 wsmode.mark(win, true)
-same(wsmode.mode(1), "mixed", "floated beside tiled windows: mixed")
+same(wsmode.floats(1), false, "floated beside tiled windows: tiled")
 wsmode.tile_all(1)
 same(win.floating, false, "tile_all tiles it again")
 handlers["window.update_state"](win, { float = false })
@@ -635,7 +635,7 @@ same(#win.tags, 0, "no longer one you floated")
 same(told[#told], "wsmode,", "the bar told: no floating workspace")
 
 win.floating, win.pinned, win.tags = true, true, { "floated" }
-same(wsmode.mode(1), "tile", "the pinned popout doesn't count")
+same(wsmode.floats(1), false, "the pinned popout doesn't count")
 win.pinned = false
 
 -- the switch: a tiled workspace floats whole, in a cascade centred on the screen
@@ -662,7 +662,7 @@ same(
 	"the main window at the back, top left of a cascade of three"
 )
 same(("%d %d"):format(win.at.x, win.at.y), "600 300", "the one floated before: back where it was, not in the cascade")
-same(wsmode.mode(1), "float", "all floating: floating")
+same(wsmode.floats(1), true, "all floating: floating")
 same(told[#told], "wsmode,1", "the bar told")
 
 -- a new window on a floating workspace floats, at the floating size, 32 px past the cascade's last
@@ -678,7 +678,7 @@ same(("%d %d"):format(new.at.x, new.at.y), "320 160", "no room past the last one
 -- one snapped back in: mixed; the switch then tiles them all
 new.floating = false
 handlers["window.update_state"](new, { float = false })
-same(told[#told], "wsmode,", "one tiled among floating ones: mixed, the bar told it's not floating")
+same(told[#told], "wsmode,", "one tiled among floating ones: the bar told it's not floating")
 wsmode.toggle(1)
 same(counting(windows, true), 5, "toggled from mixed (shown tiled): every window floats")
 wsmode.toggle(1)
@@ -765,6 +765,26 @@ local ok = pcall(require("lib.cursor").still, function()
 end)
 same(ok, false, "the error passed on")
 same(done.warps, false, "warps back on all the same")
+
+case("options set for a while")
+local set, values = {}, { ["master.mfact"] = 0.5 }
+local plain_config, plain_get = hl.config, hl.get_config
+hl.config = function(c)
+	set[#set + 1] = c
+	for k, v in pairs(c.master or {}) do
+		values["master." .. k] = v
+	end
+end
+hl.get_config = function(key)
+	return values[key]
+end
+ok = pcall(require("lib.options").with, { master = { mfact = 0.7 } }, function()
+	same(values["master.mfact"], 0.7, "set while it runs")
+	error("boom")
+end)
+same(ok, false, "the error passed on")
+same(values["master.mfact"], 0.5, "set back all the same")
+hl.config, hl.get_config = plain_config, plain_get
 
 case("SUPER + SHIFT + F")
 local lone = tiledwin("0x31", 9, 69, 1902, 929)
@@ -1066,6 +1086,19 @@ handlers["window.active"](loose, 128) -- now dragged by its title bar, floating 
 pointer, loose.at = { x = 920, y = 310 }, { x = 620, y = 300 }
 tick()
 same(done.size, nil, "a floating window dragged: not resized as one lifted out of the layout")
+
+-- a focus no drag follows: watched a while, then not any more
+handlers["window.active"](loose, 128) -- the drag above let go
+loose.at = { x = 600, y = 300 }
+pointer = { x = 900, y = 310 }
+handlers["window.active"](loose, 128)
+for _ = 1, 130 do -- past 2 s, the cursor still
+	tick()
+end
+mark = #told
+pointer, loose.at = { x = 920, y = 310 }, { x = 620, y = 300 }
+tick()
+same(told_since(mark, "windrag,move,920,310"), false, "a window moving long after its focus: not taken for a drag")
 
 if failed > 0 then
 	print(("  %d of %d checks failed"):format(failed, count))

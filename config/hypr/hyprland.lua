@@ -12,6 +12,6 @@ require("config.input")
 require("config.bindings")
 require("config.rules")
 require("config.plugins")
-require("actions.wsmode") -- follows whether each workspace is tiled, floating or mixed, for the bar
+require("actions.wsmode") -- follows whether each workspace is tiled or floating, for the bar
 require("actions.windrag") -- follows a window dragged: to the bar's workspaces, or snapped (actions/snap.lua)
 require("actions.notify") -- sends Hyprland's notifications on to the desktop's

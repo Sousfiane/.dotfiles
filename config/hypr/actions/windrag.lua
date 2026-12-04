@@ -7,12 +7,12 @@
 -- drop(), below, is what Quickshell then runs. The drag is told to actions/snap.lua too, which floats a tiled window
 -- dragged by its title bar and let go in the middle, and puts any window let go on an edge into the tiled layout.
 -- For it, the drag also notes whether the window was tiled (Hyprland floats it for the drag, a state change Lua hears
--- just after the drag's focus, or just before; actions/wsmode.lua counts it as tiled till the drop) and whether SUPER was held as it
--- began (SUPER + left click drags a window by its body, and keeps a tiled one tiled).
+-- just after the drag's focus, or just before; actions/wsmode.lua counts it as tiled till the drop) and whether SUPER
+-- was held as it began (SUPER + left click drags a window by its body, and keeps a tiled one tiled).
 --
 -- Hyprland focuses the window again, for this reason, as a drag starts and as it ends (DragController.cpp). It
 -- does so elsewhere too, so the start only counts once the window has moved along with the cursor, which a
--- resize and a click never do.
+-- resize and a click never do. Watched WAIT ms at most for that: Hyprland tells no button let go.
 local snap = require("actions.snap")
 local wsmode = require("actions.wsmode")
 
@@ -22,10 +22,13 @@ local STATE_CHANGE = 128 -- Desktop::FOCUS_REASON_DESKTOP_STATE_CHANGE (FocusSta
 local START = 8 -- px along with the cursor before it's a drag
 local SLACK = 4 -- px the window may be off by (rounding)
 local GIVE_UP = 60 -- px the cursor went without it
+local TICK = 16 -- ms between two looks
+local WAIT = 2000 -- ms a focus is watched for a drag to start
 
 local SUPER = { [133] = true, [134] = true } -- Super_L, Super_R (xkb keycodes)
 
-local watch = nil -- { window, at, size, cursor, monitor, super, tiled, box }, as the drag began; box as last seen
+local watch = nil -- { window, at, size, cursor, monitor, super, tiled, box, ticks }, as the drag began; box as last
+-- seen, ticks the looks before it's a drag
 local super = false -- SUPER held
 local dragging = false
 local last = nil -- what drop() acts on: the watch of the drag that just ended
@@ -65,6 +68,11 @@ timer = hl.timer(function()
 	local dx, dy = pos.x - watch.cursor.x, pos.y - watch.cursor.y
 	local off = math.max(math.abs(at.x - watch.at.x - dx), math.abs(at.y - watch.at.y - dy))
 	if not dragging then
+		watch.ticks = watch.ticks + 1
+		if watch.ticks * TICK > WAIT then -- no drag, the cursor still: a focus for something else
+			watch = nil
+			return
+		end
 		local moved = math.max(math.abs(dx), math.abs(dy))
 		if moved < START then
 			return
@@ -90,7 +98,7 @@ timer = hl.timer(function()
 		snap.move(w, pos, watch)
 		watch.box = { at = w.at, size = w.size } -- after snap.move: it may have resized it
 	end
-end, { timeout = 16, type = "repeat" })
+end, { timeout = TICK, type = "repeat" })
 timer:set_enabled(false)
 
 hl.on("window.active", function(w, reason)
@@ -121,6 +129,7 @@ hl.on("window.active", function(w, reason)
 		monitor = w.monitor and w.monitor.name,
 		super = super,
 		tiled = lifted,
+		ticks = 0,
 	}
 	timer:set_enabled(true)
 end)

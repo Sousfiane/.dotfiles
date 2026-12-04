@@ -1,26 +1,27 @@
--- Whether a workspace is tiled or floating: it follows its windows. All tiled: tiled; all floating: floating; some
--- of each: mixed. A window floats once dragged by its title bar and let go mid-screen (actions/snap.lua), with
--- SUPER + SHIFT + F or the title bar's float dot (actions/floating.lua); it tiles again let go on an edge of the
--- screen, by the same key or dot. Such a window carries the tag "floated" (Hyprland keeps tags through a reload).
+-- Whether a workspace is tiled or floating: it follows its windows. It floats when every window counted floats, and
+-- is tiled otherwise: one tiled window among floating ones keeps it tiled. A window floats once dragged by its title
+-- bar and let go mid-screen (actions/snap.lua), with SUPER + SHIFT + F or the title bar's float dot
+-- (actions/floating.lua); it tiles again let go on an edge of the screen, by the same key or dot. Such a window
+-- carries the tag "floated" (Hyprland keeps tags through a reload).
 -- The windows floating on their own aren't counted: the pinned popout, and the dialogs and apps the rules float
 -- (config/rules.lua), so a file picker doesn't change a workspace. A tiled window Hyprland floats for a drag
 -- (actions/windrag.lua tells which) counts as tiled until it's let go.
 -- The switch, SUPER + T and the glyph after the bar's workspace dots (quickshell/services/windows/WsMode.qml):
--- a tiled or mixed workspace (the bar shows both tiled) floats whole, its tiled windows at the floating size
--- (SUPER + SHIFT + F's) in a cascade centred on the screen, each OFFSET px right of and below the one before, the main
+-- a tiled workspace floats whole, its tiled windows at the floating size (FRACTION of the screen, SUPER + SHIFT + F's
+-- too) in a cascade centred on the screen, each OFFSET px right of and below the one before, the main
 -- window at the back; a floating one tiles whole. Switched while empty, it's floating until a window opens there, or
 -- until it's gone (left empty).
 -- A window tiled again (by the switch, SUPER + SHIFT + F or the float dot, or let go on an edge) is remembered where
 -- it floated: floated again, it goes back there, at its size, the same place from the top left corner of the screen
 -- it's shown on, moved in so it's all on it; the cascade is for the others, and one bigger than the screen. Kept
 -- through a reload in Hyprland's folder for this session ($XDG_RUNTIME_DIR/hypr/<instance>/floats), gone with it.
--- The same for a workspace floated whole: its tiles (master's order, the main window's width, the stack's heights),
--- kept as it floats (tiles), put back as the switch tiles it again, for the windows still there.
+-- The same for a workspace floated whole: its tiles (master's order, the main window's share of the width, the stack's
+-- heights), kept as it floats (tiles), put back as the switch tiles it again, for the windows still there.
 -- A new window joins its workspace: it floats on a floating one, at the floating size, OFFSET past the floating
 -- window furthest down the cascade (centred when there's none, or no room past it); it tiles otherwise.
--- The bar is told at each change as a custom event, "wsmode,<id>,<id>...": the floating workspaces (it shows a mixed
--- one tiled, as the switch treats it).
+-- The bar is told at each change as a custom event, "wsmode,<id>,<id>...": the floating workspaces.
 local cursor = require("lib.cursor")
+local options = require("lib.options")
 local screen = require("lib.screen")
 local state = require("lib.state")
 
@@ -28,6 +29,7 @@ local M = {}
 
 M.TAG = "floated"
 M.OFFSET = 32 -- px between the windows of a cascade
+M.FRACTION = 2 / 3 -- of the screen's width and height, a window floated by hand: 1280 x 720 on a 1080p screen
 
 local held = nil -- the address of the tiled window Hyprland floated for a drag (M.hold)
 
@@ -79,17 +81,18 @@ end
 
 local pending = {} -- id -> true: an empty workspace switched to floating
 
--- "tile", "float" or "mixed", from the counts of floated and tiled windows of workspace `id`
-local function mode(floated, tiled, id)
+-- whether workspace `id` floats, from the counts of its floated and tiled windows
+local function floats(floated, tiled, id)
 	if floated == 0 and tiled == 0 then
-		return pending[id] and "float" or "tile"
+		return pending[id] == true
 	end
-	return floated == 0 and "tile" or tiled == 0 and "float" or "mixed"
+	return tiled == 0
 end
 
-function M.mode(id, but)
+-- whether workspace `id` floats, window `but` left out
+function M.floats(id, but)
 	local floated, tiled = M.windows(id, but)
-	return mode(#floated, #tiled, id)
+	return floats(#floated, #tiled, id)
 end
 
 local told = nil -- the event last sent
@@ -116,7 +119,7 @@ local function announce(gone, force)
 	end
 	local out = {}
 	for id, c in pairs(counts) do
-		if mode(c.floated, c.tiled, id) == "float" then
+		if floats(c.floated, c.tiled, id) then
 			out[#out + 1] = id
 		end
 	end
@@ -197,20 +200,23 @@ end)
 
 -- `w`, floating, about to tile: where it is, or `box` ({ at, size }) when given, for when it floats again. Kept from
 -- the top left corner of the screen it's on. Not while it's fullscreen or maximized, which isn't where it floats: the
--- place kept before stays
-function M.remember(w, box)
+-- place kept before stays. Not saved: M.remember saves
+local function keep(w, box)
 	if box == nil and (w.fullscreen or 0) ~= 0 then
 		return
 	end
 	box = box or { at = w.at, size = w.size }
 	local s = screen.under({ x = box.at.x + box.size.x / 2, y = box.at.y + box.size.y / 2 }) or screen.around(w)
-	if s == nil then
-		return
+	if s ~= nil then
+		boxes.get()[w.address] = {
+			at = { x = box.at.x - s.box.x, y = box.at.y - s.box.y },
+			size = { x = box.size.x, y = box.size.y },
+		}
 	end
-	boxes.get()[w.address] = {
-		at = { x = box.at.x - s.box.x, y = box.at.y - s.box.y },
-		size = { x = box.size.x, y = box.size.y },
-	}
+end
+
+function M.remember(w, box)
+	keep(w, box)
 	boxes.save()
 end
 
@@ -306,8 +312,18 @@ end
 
 -- the floating size on screen `s`, and the top left corner that centres it
 function M.centre(s)
-	local size = screen.part(s, require("actions.floating").fraction) -- (floating.lua needs this module)
+	local size = screen.part(s, M.FRACTION)
 	return size, screen.centred(s, size)
+end
+
+-- where `w` floats on screen `s`: where it last floated ({ at, size }), centred at the floating size without it
+function M.spot(w, s)
+	local b = M.recall(w, s)
+	if b == nil then
+		local size, at = M.centre(s)
+		b = { at = at, size = size }
+	end
+	return b
 end
 
 local function workspace(id)
@@ -340,15 +356,11 @@ local function restack(id, kept)
 	end, SETTLED)
 end
 
--- every window you floated on workspace `id` (the active one without it) tiled again. In the order its tiles were
--- kept in as it floated whole, at their sizes; the others after, back to front: a cascade the switch made tiles again
--- as it was, the window at its back the main one. Each remembered where it was. The split comes from master.mfact,
--- which master gives a main window made with none there: set to the kept one for that while
-function M.tile_all(id)
-	id = workspace(id)
-	if id == nil then
-		return
-	end
+-- every window you floated on workspace `id` tiled again. In the order its tiles were kept in as it floated whole, at
+-- their sizes; the others after, back to front: a cascade the switch made tiles again as it was, the window at its
+-- back the main one. Each remembered where it was. The split comes from master.mfact, which master gives a main window
+-- made with none there: set to the kept one for that while
+local function tile_all(id)
 	pending[id] = nil
 	local floated = M.windows(id)
 	local kept = tiles.get()[id] or {}
@@ -366,31 +378,25 @@ function M.tile_all(id)
 	-- master makes a window that joins two tiled ones or more the main window when the focused window isn't one of
 	-- its stack: the window tiled just before is focused, so each joins the bottom of the stack. Focus given back after
 	local focused = hl.get_active_window()
-	local mfact = hl.get_config("master.mfact")
 	local split = (kept.split or 0) > 0
 		and floated[1] ~= nil
 		and floated[1].address == (kept[1] or {}).address
 		and kept.split
-	if split then
-		hl.config({ master = { mfact = split } })
+	for _, w in ipairs(floated) do
+		keep(w)
 	end
-	hushed(function()
-		cursor.still(function()
-			for i, w in ipairs(floated) do
-				M.remember(w)
-				if i >= 3 then
-					hl.dispatch(hl.dsp.focus({ window = floated[i - 1] }))
-				end
-				hl.dispatch(hl.dsp.window.float({ window = w, action = "disable" }))
+	boxes.save()
+	options.with({ cursor = { no_warps = true }, master = split and { mfact = split } or nil }, hushed, function()
+		for i, w in ipairs(floated) do
+			if i >= 3 then
+				hl.dispatch(hl.dsp.focus({ window = floated[i - 1] }))
 			end
-			if focused ~= nil and #floated >= 3 then
-				hl.dispatch(hl.dsp.focus({ window = focused }))
-			end
-		end)
+			hl.dispatch(hl.dsp.window.float({ window = w, action = "disable" }))
+		end
+		if focused ~= nil and #floated >= 3 then
+			hl.dispatch(hl.dsp.focus({ window = focused }))
+		end
 	end)
-	if split then
-		hl.config({ master = { mfact = mfact } })
-	end
 	restack(id, kept)
 	if tiles.get()[id] ~= nil then
 		tiles.get()[id] = nil
@@ -401,11 +407,7 @@ end
 -- every tiled window of workspace `id` floating: back where it last floated, the others in a cascade centred on the
 -- screen, on top. In master's order, read before any floats (each one floated moves the others), the main window at
 -- the back
-function M.float_all(id)
-	id = workspace(id)
-	if id == nil then
-		return
-	end
+local function float_all(id)
 	local _, tiled = M.windows(id)
 	local s = screen.showing(id, tiled[1])
 	if #tiled == 0 then
@@ -439,17 +441,24 @@ function M.float_all(id)
 	end
 end
 
--- SUPER + T and the bar's glyph: a floating workspace tiles, a tiled or mixed one floats
-function M.toggle(id)
-	id = workspace(id)
-	if id ~= nil then
-		if M.mode(id) == "float" then
-			M.tile_all(id)
-		else
-			M.float_all(id)
+-- workspace `id` (the active one without it) tiled whole, floated whole, or either: SUPER + T and the bar's glyph
+local function on(f)
+	return function(id)
+		id = workspace(id)
+		if id ~= nil then
+			f(id)
 		end
 	end
 end
+M.tile_all = on(tile_all)
+M.float_all = on(float_all)
+M.toggle = on(function(id)
+	if M.floats(id) then
+		tile_all(id)
+	else
+		float_all(id)
+	end
+end)
 
 -- a window tiled again, by whatever means, isn't one you floated any more. One floated is told a moment later: a
 -- drag lifts a tiled window just before it focuses it, which is when windrag.lua holds it as tiled
@@ -470,13 +479,17 @@ end)
 -- a new window floats on a floating workspace (one the rules float stays as they made it), past the cascade's last
 hl.on("window.open", function(w)
 	local ws = w and w.workspace
-	if ws ~= nil and ws.id ~= nil and not w.floating and not w.pinned and M.mode(ws.id, w.address) == "float" then
+	local floated, tiled = {}, {}
+	if ws ~= nil and ws.id ~= nil and not w.floating and not w.pinned then
+		floated, tiled = M.windows(ws.id, w.address)
+	end
+	if #tiled == 0 and (#floated > 0 or pending[ws and ws.id]) then
 		pending[ws.id] = nil
 		local s = screen.showing(ws.id, w)
 		if s ~= nil then
 			local size, at = M.centre(s)
 			local last = nil
-			for _, o in ipairs((M.windows(ws.id, w.address))) do
+			for _, o in ipairs(floated) do
 				if last == nil or depth(o) > depth(last) then
 					last = o
 				end
