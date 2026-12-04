@@ -10,10 +10,10 @@
 -- A tiled window dragged with SUPER held is moved within the layout by Hyprland itself, none of this.
 --
 -- The strip of an edge is EDGE px wide, INNER where the screen touches another one: the cursor doesn't stop at that
--- edge, it goes on to the next screen. As the drag starts, the strips are told to Quickshell, which shows them
--- faintly ("snapzones,X,Y,W,H,..." in layout coordinates, "snapzones,none"), and so is the place the window would
--- take, worked out from the tiled windows as master would place it ("snap,X,Y,W,H", "snap,none"): both drawn by
--- quickshell/modules/workspaces/SnapPreview.qml. All read once as the drag starts: the screens, their strips and the
+-- edge, it goes on to the next screen. While the cursor is on one, the place the window would take there is told to
+-- Quickshell, worked out from the tiled windows as master would place it ("snap,X,Y,W,H" in layout coordinates,
+-- "snap,none"): the whole screen when none is tiled, half of it beside one, a slot of the stack beside more; drawn
+-- by quickshell/modules/workspaces/SnapPreview.qml. All read once as the drag starts: the screens, their strips and the
 -- place each strip would give (the layout doesn't change while a window is dragged), so a step of the drag is a
 -- look through a handful of boxes.
 -- The places follow master's arithmetic for config/layout.lua's settings (main window on the left, new windows at
@@ -195,7 +195,7 @@ local function target(w, pos, d)
 	return z and z.workspace and z
 end
 
-local shown_box, shown_zones = nil, nil -- what was last told, as text
+local shown_box = nil -- what was last told, as text
 
 local function tell(box)
 	local text = box and ("%d,%d,%d,%d"):format(box.x, box.y, box.w, box.h) or "none"
@@ -205,23 +205,7 @@ local function tell(box)
 	end
 end
 
--- the strips `zones`, or none
-local function hint(zones)
-	local text = "none"
-	if zones then
-		local parts = {}
-		for _, z in ipairs(zones) do
-			parts[#parts + 1] = ("%d,%d,%d,%d"):format(z.x, z.y, z.w, z.h)
-		end
-		text = table.concat(parts, ",")
-	end
-	if text ~= shown_zones then
-		shown_zones = text
-		hl.dispatch(hl.dsp.event("snapzones," .. text))
-	end
-end
-
--- the drag `d` of `w` is at `pos`. Its first step shows the strips, and a window out of the layout takes the floating
+-- the drag `d` of `w` is at `pos`. At its first step, a window out of the layout takes the floating
 -- size from its top left corner: the drag keeps that corner where it is from the cursor, so no smaller than where
 -- it's held
 function M.move(w, pos, d)
@@ -231,7 +215,6 @@ function M.move(w, pos, d)
 	if not d.started then
 		d.started = true
 		prepare(w, d)
-		hint(d.zones)
 		local size = d.tiled and w.floating and screen.fraction(w, floating.fraction)
 		if size then
 			local at = w.at
@@ -275,7 +258,6 @@ end
 function M.drop(w, pos, d)
 	local z = target(w, pos, d)
 	tell(nil)
-	hint(nil)
 	if pos == nil or not ours(w, d) then
 		return
 	end
@@ -314,7 +296,6 @@ end
 -- the drag ended some other way
 function M.cancel()
 	tell(nil)
-	hint(nil)
 end
 
 return M

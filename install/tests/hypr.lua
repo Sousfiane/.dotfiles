@@ -556,7 +556,6 @@ main.size.x, stacked.at.x, stacked.size.x = 946, 965, 946
 windows = { main, stacked, win }
 local drag = { tiled = false, super = false, box = { at = win.at, size = win.size } }
 snap.move(win, { x = 600, y = 500 }, drag)
-same(told[#told - 1]:match("^snapzones,0,32,32,975,"), "snapzones,0,32,32,975,", "the strips told as the drag starts")
 snap.move(win, { x = 5, y = 500 }, drag)
 same(told[#told], "snap,8,40,948,959", "the left edge: the main window's place shown")
 win.floating = true
@@ -571,8 +570,7 @@ end
 snap.drop(win, { x = 5, y = 500 }, drag)
 same(win.floating, false, "tiled")
 same(table.concat(laid, " "), "swapwithmaster", "made the main window")
-same(told[#told], "snapzones,none", "the strips taken away")
-same(told[#told - 1], "snap,none", "and the place")
+same(told[#told], "snap,none", "the place taken away")
 same(done.warps, false, "the cursor left where it was let go, warps back on after")
 same(done.to, nil, "on its own workspace: not moved")
 
