@@ -175,19 +175,20 @@ end, function(a, b)
 	return ("%s %d %d %d %d"):format(a, round(b.at.x), round(b.at.y), round(b.size.x), round(b.size.y))
 end)
 
--- the tiles of a workspace floated whole: id -> { { address, size }, ... } in master's order
+-- the tiles of a workspace floated whole: id -> { { address, size }, ... } in master's order, with `split`: the main
+-- window's share of the width (0 when it wasn't read)
 local tiles = stored("tiles", function(line)
-	local id, rest = line:match("^(%-?%d+) (.*)$")
+	local id, split, rest = line:match("^(%-?%d+) ([%d.]+) (.*)$")
 	if id == nil then
 		return nil
 	end
-	local list = {}
+	local list = { split = tonumber(split) }
 	for a, w, h in rest:gmatch("(%S+) (%d+) (%d+)") do
 		list[#list + 1] = { address = a, size = { x = tonumber(w), y = tonumber(h) } }
 	end
 	return tonumber(id), list
 end, function(id, list)
-	local parts = { tostring(id) }
+	local parts = { tostring(id), ("%.4f"):format(list.split or 0) }
 	for _, t in ipairs(list) do
 		parts[#parts + 1] = ("%s %d %d"):format(t.address, round(t.size.x), round(t.size.y))
 	end
@@ -275,13 +276,16 @@ function M.release()
 	M.hold(nil)
 end
 
--- `f` a moment later: once what Hyprland does in the same go is done (straight away without timers: the tests)
-local function later(f)
+-- `f` a moment later (`ms`, 30 without it): once what Hyprland does in the same go is done (straight away without
+-- timers: the tests)
+local function later(f, ms)
 	if hl.timer == nil then
 		return f()
 	end
-	hl.timer(f, { timeout = 30, type = "oneshot" })
+	hl.timer(f, { timeout = ms or 30, type = "oneshot" })
 end
+
+local SETTLED = 350 -- ms: the windows' animation over (config/animations.lua: 300 ms)
 
 -- `w` one you floated (`on`), or not any more
 function M.mark(w, on)
@@ -311,29 +315,35 @@ local function workspace(id)
 	return ws ~= nil and ws.id or nil
 end
 
--- the tiles kept for workspace `id` given back to `windows`, tiled in that order: the main window's width (the split),
--- then each window of the stack's height but the last one's, which takes what's left. Only when they're the windows
--- that were kept (a window more or less: the sizes don't fit any more)
-local function retile(windows, kept)
-	if #windows ~= #kept or #windows < 2 then
-		return
-	end
-	cursor.still(function()
-		for i = 1, #windows - 1 do
-			local w, size = windows[i], kept[i].size
+-- the heights kept for workspace `id`'s stack given back, once its windows have settled: master's resize puts every
+-- window in its place at once, cutting their animation short. Each window of the stack but the last one, which takes
+-- what's left; only when they're the windows that were kept, in that order (one more or less: the sizes don't fit)
+local function restack(id, kept)
+	later(function()
+		local _, windows = M.windows(id)
+		if #windows ~= #kept or #windows < 3 then
+			return
+		end
+		for i, w in ipairs(windows) do
 			if w.address ~= kept[i].address then
 				return
 			end
-			-- the width only for the main window: a window of the stack's would move the split the other way
-			local x, y = i == 1 and size.x or w.size.x, i == 1 and w.size.y or size.y
-			hl.dispatch(hl.dsp.window.resize({ x = x, y = y, window = w }))
 		end
-	end)
+		cursor.still(function()
+			for i = 2, #windows - 1 do
+				local w, size = windows[i], kept[i].size
+				if math.abs(w.size.y - size.y) > 1 then
+					hl.dispatch(hl.dsp.window.resize({ x = w.size.x, y = size.y, window = w }))
+				end
+			end
+		end)
+	end, SETTLED)
 end
 
 -- every window you floated on workspace `id` (the active one without it) tiled again. In the order its tiles were
 -- kept in as it floated whole, at their sizes; the others after, back to front: a cascade the switch made tiles again
--- as it was, the window at its back the main one. Each remembered where it was
+-- as it was, the window at its back the main one. Each remembered where it was. The split comes from master.mfact,
+-- which master gives a main window made with none there: set to the kept one for that while
 function M.tile_all(id)
 	id = workspace(id)
 	if id == nil then
@@ -356,6 +366,14 @@ function M.tile_all(id)
 	-- master makes a window that joins two tiled ones or more the main window when the focused window isn't one of
 	-- its stack: the window tiled just before is focused, so each joins the bottom of the stack. Focus given back after
 	local focused = hl.get_active_window()
+	local mfact = hl.get_config("master.mfact")
+	local split = (kept.split or 0) > 0
+		and floated[1] ~= nil
+		and floated[1].address == (kept[1] or {}).address
+		and kept.split
+	if split then
+		hl.config({ master = { mfact = split } })
+	end
 	hushed(function()
 		cursor.still(function()
 			for i, w in ipairs(floated) do
@@ -369,9 +387,11 @@ function M.tile_all(id)
 				hl.dispatch(hl.dsp.focus({ window = focused }))
 			end
 		end)
-		local _, tiled = M.windows(id)
-		retile(tiled, kept)
 	end)
+	if split then
+		hl.config({ master = { mfact = mfact } })
+	end
+	restack(id, kept)
 	if tiles.get()[id] ~= nil then
 		tiles.get()[id] = nil
 		tiles.save()
@@ -392,7 +412,8 @@ function M.float_all(id)
 		pending[id] = true
 		announce()
 	elseif s ~= nil then
-		local kept = {}
+		local main = tiled[1].layout
+		local kept = { split = #tiled >= 2 and type(main) == "table" and main.perc_master or nil }
 		for i, w in ipairs(tiled) do
 			kept[i] = { address = w.address, size = w.size }
 		end

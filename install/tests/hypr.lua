@@ -420,6 +420,7 @@ case("dragging")
 -- two 1920 x 1080 screens side by side, a 32 px bar on top and a 73 px dock below; workspace 1 on the left one
 forget()
 local done, told, laid = {}, {}, {}
+local mfact = 0.5 -- master.mfact, as the stand-in has it
 local windows = {}
 local handlers = {}
 local function monitor(x, ws)
@@ -448,14 +449,19 @@ hl = {
 		return { id = tonumber(id) }
 	end,
 	config = function(c)
-		done.warps = c.cursor.no_warps
+		if c.cursor then
+			done.warps = c.cursor.no_warps
+		end
+		if c.master then
+			mfact = c.master.mfact
+		end
 	end,
 	get_config = function(key)
 		local values = {
 			["general.gaps_in"] = { top = 4, right = 4, bottom = 4, left = 4 },
 			["general.gaps_out"] = { top = 8, right = 8, bottom = 8, left = 8 },
 			["general.border_size"] = 1,
-			["master.mfact"] = 0.5,
+			["master.mfact"] = mfact,
 		}
 		return values[key]
 	end,
@@ -875,6 +881,7 @@ local function tile(addr, x, y, w, h)
 	return t
 end
 local wide = tile("0x61", 9, 69, 1262, 929)
+wide.layout = { perc_master = 2 / 3 }
 local upper = tile("0x62", 1281, 69, 630, 600)
 local lower = tile("0x63", 1281, 673, 630, 325)
 windows = { wide, upper, lower }
@@ -885,6 +892,7 @@ wide.at, upper.at, lower.at = { x = 700, y = 400 }, { x = 100, y = 100 }, { x = 
 -- as master tiles them, one after the other, with its rule: a window joining two tiled ones or more is made the main
 -- window, unless the focused window is one of the stack. The main window on the left, the stack down the right
 local nodes, order, resized, focuses = {}, {}, {}, {}
+local split = nil
 focused = lower -- the last one used, floating as the switch begins
 local function lay()
 	local row = 0
@@ -921,6 +929,9 @@ hl.dispatch = function(action)
 			end
 		end
 		local node = { window = action.window, main = #nodes == 0 }
+		if node.main then
+			split = mfact -- what master gives a main window made with none there
+		end
 		if #nodes + 1 > 2 and opening ~= nil and opening.main then
 			for _, nd in ipairs(nodes) do
 				nd.main = false
@@ -933,7 +944,13 @@ hl.dispatch = function(action)
 		resized[#resized + 1] = ("%s %d %d"):format(action.window.address, action.x, action.y)
 	end
 end
+hl.timer = function(f)
+	queued[#queued + 1] = f
+end
 wsmode.toggle(6) -- tiles them whole
+same(#resized, 0, "no window resized while they settle: master's resize would cut their animation short")
+moment()
+hl.timer = nil
 hl.dispatch = plain
 same(table.concat(order, " "), "0x61 0x62 0x63", "tiled in master's order as it floated, not the cascade's")
 local _, back = wsmode.windows(6)
@@ -943,10 +960,12 @@ same(
 	"the main window the main one again, the stack as it was"
 )
 same(focused, lower, "the focus given back")
+same(("%.4f"):format(split), "0.6667", "the split back: master.mfact the kept one as the main window was made")
+same(mfact, 0.5, "and master.mfact as it was after")
 same(
 	table.concat(resized, ", "),
-	"0x61 1262 929, 0x62 946 600",
-	"the main window's width back, then the stack's top one's height"
+	"0x62 946 600",
+	"the stack's top one's height back, the main window's width not resized"
 )
 
 -- a window more since: the order kept, the sizes not
