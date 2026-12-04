@@ -612,7 +612,7 @@ same(win.floating, false, "pulled out and let go on an edge: tiled")
 -- tiling again
 win.floating = true
 wsmode.mark(win, true)
-same(told[#told], "wsmode,1=mixed", "floated: the bar told")
+same(wsmode.mode(1), "mixed", "floated beside tiled windows: mixed")
 wsmode.tile_all(1)
 same(win.floating, false, "tile_all tiles it again")
 handlers["window.update_state"](win, { float = false })
@@ -648,7 +648,7 @@ same(
 )
 same(("%d %d"):format(win.at.x, win.at.y), "528 298", "the last of the stack in front, 3 × 32 px on")
 same(wsmode.mode(1), "float", "all floating: floating")
-same(told[#told], "wsmode,1=float", "the bar told")
+same(told[#told], "wsmode,1", "the bar told")
 
 -- a new window on a floating workspace floats, at the floating size, 32 px past the cascade's last
 done = {}
@@ -663,7 +663,7 @@ same(("%d %d"):format(new.at.x, new.at.y), "560 330", "past the last one")
 -- one snapped back in: mixed; the switch then tiles them all
 new.floating = false
 handlers["window.update_state"](new, { float = false })
-same(told[#told], "wsmode,1=mixed", "one tiled among floating ones: mixed")
+same(told[#told], "wsmode,", "one tiled among floating ones: mixed, the bar told it's not floating")
 wsmode.toggle(1)
 same(counting(windows, true), 5, "toggled from mixed (shown tiled): every window floats")
 wsmode.toggle(1)
@@ -682,7 +682,7 @@ same(other.floating, false, "opened on a tiled workspace: tiles")
 -- an empty workspace switched to floating: its first window floats
 windows = {}
 wsmode.toggle(3)
-same(told[#told], "wsmode,3=float", "empty, switched: floating")
+same(told[#told], "wsmode,3", "empty, switched: floating")
 local first = tiledwin("0xf", 0, 0, 100, 100)
 first.workspace = { id = 3 }
 windows = { first }
@@ -700,24 +700,24 @@ wsmode.lifted = function()
 	return lifting
 end
 wsmode.announce()
-same(told[#told], "wsmode,1=mixed", "one floated, one tiled: mixed")
+same(told[#told], "wsmode,", "one floated, one tiled: mixed, not floating to the bar")
 dragged.floating = true
 handlers["window.update_state"](dragged, { float = true })
-same(told[#told], "wsmode,1=mixed", "floated for the drag: still tiled to the bar")
+same(told[#told], "wsmode,", "floated for the drag: still not floating to the bar")
 dragged.floating = false
 handlers["window.update_state"](dragged, { float = false })
-same(told[#told], "wsmode,1=mixed", "tiled back at the drop")
+same(told[#told], "wsmode,", "tiled back at the drop")
 lifting = false
 dragged.floating = true
 handlers["window.update_state"](dragged, { float = true })
-same(told[#told], "wsmode,1=float", "floated by something else, untagged: not counted, all floating")
+same(told[#told], "wsmode,1", "floated by something else, untagged: not counted, all floating")
 dragged.floating = false
 handlers["window.update_state"](dragged, { float = false })
 lifting = true
 dragged.floating = true
 handlers["window.update_state"](dragged, { float = true })
 wsmode.release()
-same(told[#told], "wsmode,1=float", "the drag over another way: counted as it is")
+same(told[#told], "wsmode,1", "the drag over another way: counted as it is")
 wsmode.lifted = function()
 	return false
 end
@@ -725,7 +725,7 @@ end
 case("an empty floating workspace gone")
 windows = {}
 wsmode.toggle(5)
-same(told[#told], "wsmode,5=float", "empty, switched: floating")
+same(told[#told], "wsmode,5", "empty, switched: floating")
 handlers["workspace.removed"]({ id = 5 })
 same(told[#told], "wsmode,", "left and removed: forgotten")
 
@@ -748,7 +748,7 @@ same(
 	"480 250 960 540",
 	"half the screen each way, centred between the bar and the dock"
 )
-same(told[#told], "wsmode,1=float", "one you floated: the workspace floating")
+same(told[#told], "wsmode,1", "one you floated: the workspace floating")
 require("actions.floating").toggle(lone)
 same(lone.floating, false, "toggled again: tiled")
 

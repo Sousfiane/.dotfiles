@@ -11,7 +11,8 @@
 -- window at the back; a floating one tiles whole. Switched while empty, it's floating until a window opens there, or until it's gone (left empty).
 -- A new window joins its workspace: it floats on a floating one, at the floating size, OFFSET past the floating
 -- window furthest down the cascade (centred when there's none, or no room past it); it tiles otherwise.
--- The bar is told at each change as a custom event, "wsmode,<id>=float|mixed,..." (a workspace not there is tiled).
+-- The bar is told at each change as a custom event, "wsmode,<id>,<id>...": the floating workspaces (it shows a mixed
+-- one tiled, as the switch treats it).
 local screen = require("lib.screen")
 
 local M = {}
@@ -90,8 +91,8 @@ end
 local told = nil -- the event last sent
 local quiet = false -- while windows are floated or tiled several changes at a time: told once, after
 
--- tells the bar the workspaces not tiled: "wsmode,<id>=float|mixed,..." (`gone`: a window closing). `force`: even
--- when nothing changed, for the bar asking after a restart
+-- tells the bar the floating workspaces: "wsmode,<id>,<id>..." (`gone`: a window closing). `force`: even when nothing
+-- changed, for the bar asking after a restart
 local function announce(gone, force)
 	if quiet then
 		return
@@ -111,9 +112,8 @@ local function announce(gone, force)
 	end
 	local out = {}
 	for id, c in pairs(counts) do
-		local m = mode(c.floated, c.tiled, id)
-		if m ~= "tile" then
-			out[#out + 1] = id .. "=" .. m
+		if mode(c.floated, c.tiled, id) == "float" then
+			out[#out + 1] = id
 		end
 	end
 	table.sort(out)
