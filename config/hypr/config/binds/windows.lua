@@ -10,6 +10,12 @@ hl.bind("SUPER + F", hl.dsp.window.fullscreen(), { description = "Toggle fullscr
 
 hl.bind("SUPER + SHIFT + F", require("actions.floating").toggle, { description = "Toggle floating and resize window" })
 
+hl.bind(
+	"SUPER + CTRL + F",
+	require("actions.floatspace").toggle,
+	{ description = "Toggle floating workspace (every window floats)" }
+)
+
 hl.bind("SUPER + P", require("actions.popout").toggle, { description = "Toggle picture-in-picture / popup mode" })
 
 --------------------------------------------------
