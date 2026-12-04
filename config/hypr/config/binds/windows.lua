@@ -49,6 +49,8 @@ hl.bind("SUPER + SHIFT + mouse_up", hl.dsp.focus({ workspace = "m-1" }), { descr
 -- (CTRL: SUPER + ALT + a letter is OBS's)
 hl.bind("SUPER + R", hl.dsp.layout("colresize +conf"), { description = "Column wider (⅓ ½ ⅔ full)" })
 hl.bind("SUPER + CTRL + R", hl.dsp.layout("colresize -conf"), { description = "Column narrower" })
+-- new columns full or half the screen, the workspace's columns with them
+hl.bind("SUPER + SHIFT + W", require("actions.colwidth").toggle, { description = "New columns: full / half width" })
 hl.bind("SUPER + CTRL + mouse_up", hl.dsp.layout("colresize +conf"), { description = "Column wider (wheel)" })
 hl.bind("SUPER + CTRL + mouse_down", hl.dsp.layout("colresize -conf"), { description = "Column narrower (wheel)" })
 
