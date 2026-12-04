@@ -1,4 +1,4 @@
--- Windows: closing, fullscreen, floating, focus, moving them along the strip and in their stack, the mouse.
+-- Windows: closing, fullscreen, floating, focus, moving them along the strip, the mouse.
 
 --------------------------------------------------
 -- 🪟 Window management
@@ -27,17 +27,6 @@ hl.bind("SUPER + L", hl.dsp.layout("focus r"), { description = "Focus window rig
 
 hl.bind("SUPER + SHIFT + H", hl.dsp.layout("swapcol l"), { description = "Swap column left" })
 hl.bind("SUPER + SHIFT + L", hl.dsp.layout("swapcol r"), { description = "Swap column right" })
-
---------------------------------------------------
--- 📚 Stacks (several windows in one column)
---------------------------------------------------
-
-local stack = require("actions.stack")
-
-hl.bind("SUPER + SHIFT + J", stack.left, { description = "Stack with the column on the left, or leave it" })
-hl.bind("SUPER + SHIFT + K", stack.right, { description = "Stack with the column on the right, or leave it" })
-hl.bind("SUPER + CTRL + J", hl.dsp.window.move({ direction = "down" }), { description = "Move window down its stack" })
-hl.bind("SUPER + CTRL + K", hl.dsp.window.move({ direction = "up" }), { description = "Move window up its stack" })
 
 --------------------------------------------------
 -- 🖱️ The strip (scrolling layout), as on a trackpad
