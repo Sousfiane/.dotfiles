@@ -151,11 +151,22 @@ PanelWindow {
             }
         }
 
-        // the scrolling layout's columns, right after the dots
-        StripMap {
+        // the floating mode of the workspace shown (every window floats, in a cascade), right after the dots
+        FloatSwitch {
+            id: floatSwitch
             screen: win.screen
             anchors {
                 left: wsIcons.right
+                leftMargin: 10
+                verticalCenter: parent.verticalCenter
+            }
+        }
+
+        // the scrolling layout's columns, after the switch
+        StripMap {
+            screen: win.screen
+            anchors {
+                left: floatSwitch.right
                 leftMargin: 10
                 verticalCenter: parent.verticalCenter
             }
