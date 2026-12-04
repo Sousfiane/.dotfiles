@@ -643,10 +643,10 @@ wsmode.toggle(1)
 same(counting(windows, true), 4, "toggled: every window floats")
 same(
 	("%d %d %d %d"):format(main.at.x, main.at.y, done.size.x, done.size.y),
-	"432 202 960 540",
+	"272 112 1280 720",
 	"the main window at the back, top left"
 )
-same(("%d %d"):format(win.at.x, win.at.y), "528 298", "the last of the stack in front, 3 × 32 px on")
+same(("%d %d"):format(win.at.x, win.at.y), "368 208", "the last of the stack in front, 3 × 32 px on")
 same(wsmode.mode(1), "float", "all floating: floating")
 same(told[#told], "wsmode,1", "the bar told")
 
@@ -657,8 +657,8 @@ new.monitor = monitor(0, 1)
 windows[#windows + 1] = new
 handlers["window.open"](new)
 same(new.floating, true, "opened on a floating workspace: floats")
-same(("%d %d"):format(done.size.x, done.size.y), "960 540", "at the floating size")
-same(("%d %d"):format(new.at.x, new.at.y), "560 330", "past the last one")
+same(("%d %d"):format(done.size.x, done.size.y), "1280 720", "at the floating size")
+same(("%d %d"):format(new.at.x, new.at.y), "400 240", "past the last one")
 
 -- one snapped back in: mixed; the switch then tiles them all
 new.floating = false
@@ -745,8 +745,8 @@ require("actions.floating").toggle(lone)
 same(lone.floating, true, "floats")
 same(
 	("%d %d %d %d"):format(done.at.x, done.at.y, done.size.x, done.size.y),
-	"480 250 960 540",
-	"half the screen each way, centred between the bar and the dock"
+	"320 160 1280 720",
+	"two thirds of the screen each way, centred between the bar and the dock"
 )
 same(told[#told], "wsmode,1", "one you floated: the workspace floating")
 require("actions.floating").toggle(lone)

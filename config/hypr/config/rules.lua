@@ -1,5 +1,4 @@
 local theme = require("lib.theme")
-local floating = require("actions.floating")
 local popout = require("actions.popout")
 
 hl.window_rule({
@@ -25,6 +24,9 @@ hl.window_rule({
 	no_focus = true,
 })
 
+-- small utilities that always float: half the screen each way, smaller than a window floated by hand (two thirds,
+-- actions/floating.lua), which they don't need
+local UTILITY = 0.5
 hl.window_rule({
 	name = "floating-windows",
 	match = {
@@ -32,7 +34,7 @@ hl.window_rule({
 	},
 	float = true,
 	center = true,
-	size = { "monitor_w*" .. floating.fraction, "monitor_h*" .. floating.fraction }, -- the same as SUPER + SHIFT + F
+	size = { "monitor_w*" .. UTILITY, "monitor_h*" .. UTILITY },
 })
 
 -- Each workspace has its theme: an app's windows open on its workspace, shown as they do. 1 terminal, 2 browser,
