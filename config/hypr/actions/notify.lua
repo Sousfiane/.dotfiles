@@ -3,7 +3,7 @@
 -- only in the seconds after a load of the config: that's the login, and hyprpm loading plugins (it has the config
 -- loaded again). One that comes later stays Hyprland's.
 local LOOK = 15000 -- ms
-local EVERY = 16
+local EVERY = 100
 
 local URGENT = { [0] = true, [3] = true } -- their icons: warning, error (hyprctl notify)
 
