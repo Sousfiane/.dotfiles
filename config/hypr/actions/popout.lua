@@ -1,6 +1,6 @@
 -- Popout (picture-in-picture): a small floating window, pinned on every workspace, on top. A fullscreen window leaves
 -- it for that.
--- Toggled from SUPER + P (config/bindings.lua) and the iris dot on the title bar (actions/titlebar.lua).
+-- Toggled from SUPER + P (config/binds/windows.lua) and the iris dot on the title bar (actions/titlebar.lua).
 local fullscreen = require("lib.fullscreen")
 
 local M = {}

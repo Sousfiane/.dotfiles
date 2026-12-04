@@ -1,0 +1,61 @@
+-- Opening apps, and OBS's shortcuts sent to it from anywhere.
+
+--------------------------------------------------
+-- 🖥️ Applications
+--------------------------------------------------
+
+-- the terminal always opens a new one, on its workspace (rules.lua); the others go to the default app when it's open
+-- (actions/apps.lua)
+local apps = require("actions.apps")
+
+hl.bind("SUPER + Return", hl.dsp.exec_cmd("uwsm-app -- xdg-terminal-exec"), { description = "Open terminal" })
+
+hl.bind(
+	"SUPER + SHIFT + Return",
+	hl.dsp.exec_cmd("uwsm-app -- xdg-terminal-exec --app-id=FloatingTerm"),
+	{ description = "Open floating terminal" }
+)
+
+hl.bind(
+	"SUPER + E",
+	apps.focus_or_open("inode/directory", "org.gnome.Nautilus.desktop"),
+	{ description = "Go to or open the file manager" }
+)
+
+hl.bind(
+	"SUPER + B",
+	apps.focus_or_open("x-scheme-handler/https", "zen.desktop"),
+	{ description = "Go to or open the browser" }
+)
+
+hl.bind(
+	"SUPER + C",
+	apps.focus_or_open("x-scheme-handler/discord", "vesktop.desktop"),
+	{ description = "Go to or open chat" }
+)
+
+--------------------------------------------------
+-- 🎬 OBS Studio (global shortcuts)
+--------------------------------------------------
+
+-- sent to OBS wherever the focus is, as SUPER + ALT + the same key (OBS's own shortcuts)
+local obs = {
+	{ key = "C", description = "OBS: Cam Scene" },
+	{ key = "G", description = "OBS: Game Scene" },
+	{ key = "B", description = "OBS: Browser Scene" },
+	{ key = "P", description = "OBS: Screen Scene" },
+	{ key = "T", description = "OBS: Term Scene" },
+	{ key = "E", description = "OBS: Edit Scene" },
+	{ key = "R", description = "OBS: Toggle Recording" },
+	{ key = "S", description = "OBS: Toggle Streaming" },
+	{ key = "M", description = "OBS: Mute Microphone" },
+	{ key = "H", description = "OBS: Hide Cam + Mute" },
+}
+
+for _, o in ipairs(obs) do
+	hl.bind(
+		"SUPER + ALT + " .. o.key,
+		hl.dsp.send_shortcut({ mods = "SUPER + ALT", key = o.key, window = "class:^(obs)$" }),
+		{ description = o.description }
+	)
+end

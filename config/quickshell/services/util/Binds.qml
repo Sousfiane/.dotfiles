@@ -3,7 +3,7 @@ import Quickshell
 import Quickshell.Hyprland
 import QtQuick
 
-// Hyprland's binds (hypr/config/bindings.lua) as they reach the shell: a custom event, "qs,<target>,<function>" and its
+// Hyprland's binds (hypr/config/binds/) as they reach the shell: a custom event, "qs,<target>,<function>" and its
 // arguments, runs that function of that target (BindTarget). At once and in order, where a `qs ipc call` starts a
 // Quickshell each time: 25 ms of CPU, and two quick keys could arrive swapped.
 Singleton {

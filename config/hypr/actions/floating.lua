@@ -1,6 +1,6 @@
 -- Floating: toggles a window between tiled and floating; a window that floats is sized 875x600 and centred. One that
 -- is fullscreen leaves it for that, whatever it was before.
--- Toggled from SUPER + SHIFT + F (config/bindings.lua) and the foam dot on the title bar (actions/titlebar.lua). The
+-- Toggled from SUPER + SHIFT + F (config/binds/windows.lua) and the foam dot on the title bar (actions/titlebar.lua). The
 -- size is also what the windows that always float open at (config/rules.lua).
 local fullscreen = require("lib.fullscreen")
 

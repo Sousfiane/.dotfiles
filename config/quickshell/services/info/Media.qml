@@ -69,7 +69,7 @@ Singleton {
             player.previous();
     }
 
-    // the media keys (hypr/config/bindings.lua)
+    // the media keys (hypr/config/binds/media.lua)
     BindTarget {
         target: "media"
 

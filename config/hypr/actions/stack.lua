@@ -1,4 +1,4 @@
--- Stacking: several windows in one column of the strip (SUPER + SHIFT + J / K, config/bindings.lua). A window alone in
+-- Stacking: several windows in one column of the strip (SUPER + SHIFT + J / K, config/binds/windows.lua). A window alone in
 -- its column joins the one on that side, under its windows; one in a stack leaves it for a column of its own, on the
 -- other side, so the same key again undoes it.
 local M = {}

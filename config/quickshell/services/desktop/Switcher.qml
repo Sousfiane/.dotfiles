@@ -14,7 +14,7 @@ import qs.services.windows
 //   ALT + ²          the same for the windows of the app in front, shown as live previews (macOS's Cmd + `)
 //   while it shows   h l / arrows choose, Enter goes, Esc cancels, Q quits the chosen app; a click goes
 //
-// Hyprland binds the keys (bindings.lua): `next` and `prev` (BindTarget, below), and `commit` when ALT is let go. It shows on the focused monitor, after a short moment so a quick
+// Hyprland binds the keys (hypr/config/binds/menus.lua): `next` and `prev` (BindTarget, below), and `commit` when ALT is let go. It shows on the focused monitor, after a short moment so a quick
 // tap doesn't flash it.
 //
 // This is its state, what it lists and what it does; modules/switcher/SwitcherPanel.qml draws it.

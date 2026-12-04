@@ -58,7 +58,7 @@ Singleton {
             source.audio.muted = !source.audio.muted;
     }
 
-    // the volume keys (hypr/config/bindings.lua)
+    // the volume keys (hypr/config/binds/media.lua)
     BindTarget {
         target: "audio"
 

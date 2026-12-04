@@ -7,8 +7,8 @@ import qs.config
 // The Hyprland shortcuts, for the Keybinds panel.
 //
 // The binds come from Hyprland itself (hyprctl binds -j), so the list is what's really bound, read again each
-// time the panel opens. Their sections are the headers of hypr/config/bindings.lua ("-- 🪟 Window
-// management"): each bind goes under the header its description follows in that file.
+// time the panel opens. Their sections are the headers of the files in hypr/config/binds/ ("-- 🪟 Window
+// management"): each bind goes under the header its description follows in its file.
 //
 // A key bound by its keycode (the same key on any layout) is named as it's printed on the layout in use.
 //
@@ -17,7 +17,7 @@ import qs.config
 Singleton {
     id: root
 
-    readonly property string bindingsFile: Config.home + "/.config/hypr/config/bindings.lua"
+    readonly property string bindingsDir: Config.home + "/.config/hypr/config/binds"
 
     // [{ section, description, keys: [[ "SUPER", "SHIFT", "F" ], ...] }], in the file's order
     property var binds: []
@@ -25,18 +25,20 @@ Singleton {
     readonly property bool loading: proc.running || keymapProc.running
 
     function refresh() {
-        file.reload();
         proc.running = true;
     }
 
-    // ---------- the sections, from bindings.lua ----------
+    // ---------- the sections, from the binds' files ----------
 
-    // [{ section, description }]: each description in the file (or its start, for one built with ..), under
+    // the binds' files, one after the other (read with the binds)
+    property string sectionsText: ""
+
+    // [{ section, description }]: each description in the files (or its start, for one built with ..), under
     // the header above it
     function readSections() {
         const out = [];
         let section = "Other";
-        const lines = file.text().split("\n");
+        const lines = sectionsText.split("\n");
         for (let i = 0; i < lines.length; i++) {
             // a header is a comment between two lines of dashes
             const header = lines[i].match(/^-- (.+)$/);
@@ -202,26 +204,22 @@ Singleton {
         return out;
     }
 
-    FileView {
-        id: file
-        path: root.bindingsFile
-        blockLoading: true
-    }
-
     // the binds, kept until the keymap they're named with is read
     property string bindsText: ""
 
     Process {
         id: proc
-        // the binds, then the keyboards
-        command: ["sh", "-c", "hyprctl binds -j || exit 1; echo @@devices; hyprctl devices -j; exit 0"]
+        // the binds, the keyboards, then the binds' files
+        command: ["sh", "-c", 'hyprctl binds -j || exit 1; echo @@devices; hyprctl devices -j; echo @@files; cat "$1"/*.lua 2>/dev/null; exit 0', "sh", root.bindingsDir]
 
         stdout: StdioCollector {
             onStreamFinished: {
-                const [binds, devices] = text.split("@@devices\n");
-                if (devices === undefined)
+                const [binds, rest] = text.split("@@devices\n");
+                if (rest === undefined)
                     return;                  // hyprctl binds failed: onExited says so
+                const [devices, files] = rest.split("@@files\n");
                 root.bindsText = binds;
+                root.sectionsText = files ?? "";
                 // the main keyboard's layout, the one in use when it has a few ("fr,us")
                 let layout = "", variant = "";
                 try {
