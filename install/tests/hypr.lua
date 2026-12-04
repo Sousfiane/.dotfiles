@@ -503,6 +503,13 @@ hl = {
 		},
 	},
 }
+local focused = nil -- the window focused, for the stand-in
+hl.get_active_window = function()
+	return focused
+end
+hl.dsp.focus = function(f)
+	return { what = "focus", window = f.window }
+end
 local snap = require("actions.snap")
 local wsmode = require("actions.wsmode")
 local all = require("lib.screen").all()
@@ -859,6 +866,112 @@ newest.monitor = monitor(0, 1)
 windows[#windows + 1] = newest
 handlers["window.open"](newest)
 same(box(newest), "352 192 1280 720", "a new window: past the last one, at the floating size")
+
+case("tiled again at its sizes")
+-- workspace 6: a main window made wider (⅔), a stack of two, the top one made taller
+local function tile(addr, x, y, w, h)
+	local t = tiledwin(addr, x, y, w, h)
+	t.workspace, t.monitor = { id = 6 }, monitor(0, 1)
+	return t
+end
+local wide = tile("0x61", 9, 69, 1262, 929)
+local upper = tile("0x62", 1281, 69, 630, 600)
+local lower = tile("0x63", 1281, 673, 630, 325)
+windows = { wide, upper, lower }
+wsmode.toggle(6) -- floats them whole
+same(counting(windows, true), 3, "floated whole")
+-- moved about while floating: the cascade order isn't master's any more
+wide.at, upper.at, lower.at = { x = 700, y = 400 }, { x = 100, y = 100 }, { x = 300, y = 200 }
+-- as master tiles them, one after the other, with its rule: a window joining two tiled ones or more is made the main
+-- window, unless the focused window is one of the stack. The main window on the left, the stack down the right
+local nodes, order, resized, focuses = {}, {}, {}, {}
+focused = lower -- the last one used, floating as the switch begins
+local function lay()
+	local row = 0
+	for _, nd in ipairs(nodes) do
+		local w = nd.window
+		if nd.main then
+			w.at, w.size = { x = 9, y = 69 }, { x = 946, y = 929 }
+		else
+			w.at, w.size = { x = 965, y = 69 + row * 465 }, { x = 946, y = 460 }
+			row = row + 1
+		end
+	end
+end
+local plain = hl.dispatch
+hl.dispatch = function(action)
+	plain(action)
+	if type(action) ~= "table" then
+		return
+	end
+	if action.what == "focus" then
+		focused = action.window
+		focuses[#focuses + 1] = action.window.address
+	elseif action.what == "float" and not action.on then
+		order[#order + 1] = action.window.address
+		local opening = nil
+		for _, nd in ipairs(nodes) do
+			if nd.window == focused then
+				opening = nd
+			end
+		end
+		if opening == nil then -- the focused window isn't tiled: the main window
+			for _, nd in ipairs(nodes) do
+				opening = nd.main and nd or opening
+			end
+		end
+		local node = { window = action.window, main = #nodes == 0 }
+		if #nodes + 1 > 2 and opening ~= nil and opening.main then
+			for _, nd in ipairs(nodes) do
+				nd.main = false
+			end
+			node.main = true
+		end
+		nodes[#nodes + 1] = node
+		lay()
+	elseif action.what == "size" then
+		resized[#resized + 1] = ("%s %d %d"):format(action.window.address, action.x, action.y)
+	end
+end
+wsmode.toggle(6) -- tiles them whole
+hl.dispatch = plain
+same(table.concat(order, " "), "0x61 0x62 0x63", "tiled in master's order as it floated, not the cascade's")
+local _, back = wsmode.windows(6)
+same(
+	("%s %s %s"):format(back[1].address, back[2].address, back[3].address),
+	"0x61 0x62 0x63",
+	"the main window the main one again, the stack as it was"
+)
+same(focused, lower, "the focus given back")
+same(
+	table.concat(resized, ", "),
+	"0x61 1262 929, 0x62 946 600",
+	"the main window's width back, then the stack's top one's height"
+)
+
+-- a window more since: the order kept, the sizes not
+windows = { wide, upper, lower }
+for _, w in ipairs(windows) do
+	w.floating, w.tags = false, {}
+end
+wsmode.toggle(6)
+local extra = tile("0x64", 500, 500, 800, 600)
+extra.floating, extra.tags = true, { "floated" }
+windows[#windows + 1] = extra
+order, resized, n = {}, {}, 0
+hl.dispatch = function(action)
+	plain(action)
+	if type(action) == "table" and action.what == "float" and not action.on then
+		n = n + 1
+		order[#order + 1] = action.window.address
+	elseif type(action) == "table" and action.what == "size" then
+		resized[#resized + 1] = action.window.address
+	end
+end
+wsmode.toggle(6)
+hl.dispatch = plain
+same(table.concat(order, " "), "0x61 0x62 0x63 0x64", "the kept ones in their order, the new one after")
+same(#resized, 0, "a window more: the sizes left to master")
 
 case("a window of the stack dragged by its title bar")
 -- last: windrag.lua's handlers take the place of wsmode.lua's in this stand-in

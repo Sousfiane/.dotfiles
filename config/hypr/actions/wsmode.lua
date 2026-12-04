@@ -14,10 +14,13 @@
 -- it floated: floated again, it goes back there, at its size, the same place from the top left corner of the screen
 -- it's shown on, moved in so it's all on it; the cascade is for the others, and one bigger than the screen. Kept
 -- through a reload in Hyprland's folder for this session ($XDG_RUNTIME_DIR/hypr/<instance>/floats), gone with it.
+-- The same for a workspace floated whole: its tiles (master's order, the main window's width, the stack's heights),
+-- kept as it floats (tiles), put back as the switch tiles it again, for the windows still there.
 -- A new window joins its workspace: it floats on a floating one, at the floating size, OFFSET past the floating
 -- window furthest down the cascade (centred when there's none, or no room past it); it tiles otherwise.
 -- The bar is told at each change as a custom event, "wsmode,<id>,<id>...": the floating workspaces (it shows a mixed
 -- one tiled, as the switch treats it).
+local cursor = require("lib.cursor")
 local screen = require("lib.screen")
 local state = require("lib.state")
 
@@ -125,39 +128,71 @@ local function announce(gone, force)
 	end
 end
 
--- where windows last floated: address -> { at, size }
 local RUN, INSTANCE = os.getenv("XDG_RUNTIME_DIR"), os.getenv("HYPRLAND_INSTANCE_SIGNATURE")
 local DIR = RUN and INSTANCE and (RUN .. "/hypr/" .. INSTANCE .. "/") -- nil: kept in memory only
-local FILE = "floats"
-local boxes = nil -- read on first use
 
-local function remembered()
-	if boxes == nil then
-		boxes = {}
-		for line in (DIR and state.read(FILE, DIR) or ""):gmatch("[^\n]+") do
-			local a, x, y, w, h = line:match("^(%S+) (%-?%d+) (%-?%d+) (%d+) (%d+)$")
-			if a then
-				boxes[a] = { at = { x = tonumber(x), y = tonumber(y) }, size = { x = tonumber(w), y = tonumber(h) } }
-			end
-		end
-	end
-	return boxes
+local function round(v)
+	return math.floor(v + 0.5)
 end
 
-local function keep()
-	if DIR then
-		local out = {}
-		for a, b in pairs(boxes) do
-			local n = { b.at.x, b.at.y, b.size.x, b.size.y }
-			for i, v in ipairs(n) do
-				n[i] = math.floor(v + 0.5)
+-- a table kept in the session's folder, in file `name`, read on first use: a line each, `parse(line)` giving its key
+-- and value, `format(key, value)` its line
+local function stored(name, parse, format)
+	local t = nil
+	local o = {}
+	function o.get()
+		if t == nil then
+			t = {}
+			for line in (DIR and state.read(name, DIR) or ""):gmatch("[^\n]+") do
+				local k, v = parse(line)
+				if k ~= nil then
+					t[k] = v
+				end
 			end
-			out[#out + 1] = ("%s %d %d %d %d\n"):format(a, table.unpack(n))
 		end
-		table.sort(out)
-		state.write(FILE, table.concat(out), DIR)
+		return t
 	end
+	function o.save()
+		if DIR then
+			local out = {}
+			for k, v in pairs(o.get()) do
+				out[#out + 1] = format(k, v) .. "\n"
+			end
+			table.sort(out)
+			state.write(name, table.concat(out), DIR)
+		end
+	end
+	return o
 end
+
+-- where windows last floated: address -> { at, size }, `at` from the top left corner of the screen
+local boxes = stored("floats", function(line)
+	local a, x, y, w, h = line:match("^(%S+) (%-?%d+) (%-?%d+) (%d+) (%d+)$")
+	if a then
+		return a, { at = { x = tonumber(x), y = tonumber(y) }, size = { x = tonumber(w), y = tonumber(h) } }
+	end
+end, function(a, b)
+	return ("%s %d %d %d %d"):format(a, round(b.at.x), round(b.at.y), round(b.size.x), round(b.size.y))
+end)
+
+-- the tiles of a workspace floated whole: id -> { { address, size }, ... } in master's order
+local tiles = stored("tiles", function(line)
+	local id, rest = line:match("^(%-?%d+) (.*)$")
+	if id == nil then
+		return nil
+	end
+	local list = {}
+	for a, w, h in rest:gmatch("(%S+) (%d+) (%d+)") do
+		list[#list + 1] = { address = a, size = { x = tonumber(w), y = tonumber(h) } }
+	end
+	return tonumber(id), list
+end, function(id, list)
+	local parts = { tostring(id) }
+	for _, t in ipairs(list) do
+		parts[#parts + 1] = ("%s %d %d"):format(t.address, round(t.size.x), round(t.size.y))
+	end
+	return table.concat(parts, " ")
+end)
 
 -- `w`, floating, about to tile: where it is, or `box` ({ at, size }) when given, for when it floats again. Kept from
 -- the top left corner of the screen it's on. Not while it's fullscreen or maximized, which isn't where it floats: the
@@ -171,11 +206,11 @@ function M.remember(w, box)
 	if s == nil then
 		return
 	end
-	remembered()[w.address] = {
+	boxes.get()[w.address] = {
 		at = { x = box.at.x - s.box.x, y = box.at.y - s.box.y },
 		size = { x = box.size.x, y = box.size.y },
 	}
-	keep()
+	boxes.save()
 end
 
 local function clamp(v, low, high)
@@ -185,7 +220,7 @@ end
 -- where `w` last floated, put on screen `s`: the same place from its top left corner, moved in so it's all on it.
 -- Nil when there's none, or it's bigger than the screen
 function M.recall(w, s)
-	local b, box = remembered()[w.address], s.box
+	local b, box = boxes.get()[w.address], s.box
 	if b == nil or b.size.x > box.w or b.size.y > box.h then
 		return nil
 	end
@@ -199,9 +234,9 @@ function M.recall(w, s)
 end
 
 local function forget(address)
-	if remembered()[address] ~= nil then
-		boxes[address] = nil
-		keep()
+	if boxes.get()[address] ~= nil then
+		boxes.get()[address] = nil
+		boxes.save()
 	end
 end
 
@@ -276,8 +311,29 @@ local function workspace(id)
 	return ws ~= nil and ws.id or nil
 end
 
--- every window you floated on workspace `id` (the active one without it) tiled again, back to front: a cascade the
--- switch made tiles again as it was, the window at its back the main one. Each remembered where it was
+-- the tiles kept for workspace `id` given back to `windows`, tiled in that order: the main window's width (the split),
+-- then each window of the stack's height but the last one's, which takes what's left. Only when they're the windows
+-- that were kept (a window more or less: the sizes don't fit any more)
+local function retile(windows, kept)
+	if #windows ~= #kept or #windows < 2 then
+		return
+	end
+	cursor.still(function()
+		for i = 1, #windows - 1 do
+			local w, size = windows[i], kept[i].size
+			if w.address ~= kept[i].address then
+				return
+			end
+			-- the width only for the main window: a window of the stack's would move the split the other way
+			local x, y = i == 1 and size.x or w.size.x, i == 1 and w.size.y or size.y
+			hl.dispatch(hl.dsp.window.resize({ x = x, y = y, window = w }))
+		end
+	end)
+end
+
+-- every window you floated on workspace `id` (the active one without it) tiled again. In the order its tiles were
+-- kept in as it floated whole, at their sizes; the others after, back to front: a cascade the switch made tiles again
+-- as it was, the window at its back the main one. Each remembered where it was
 function M.tile_all(id)
 	id = workspace(id)
 	if id == nil then
@@ -285,15 +341,41 @@ function M.tile_all(id)
 	end
 	pending[id] = nil
 	local floated = M.windows(id)
+	local kept = tiles.get()[id] or {}
+	local rank = {}
+	for i, t in ipairs(kept) do
+		rank[t.address] = i
+	end
 	table.sort(floated, function(a, b)
+		local ra, rb = rank[a.address] or math.huge, rank[b.address] or math.huge
+		if ra ~= rb then
+			return ra < rb
+		end
 		return depth(a) < depth(b)
 	end)
+	-- master makes a window that joins two tiled ones or more the main window when the focused window isn't one of
+	-- its stack: the window tiled just before is focused, so each joins the bottom of the stack. Focus given back after
+	local focused = hl.get_active_window()
 	hushed(function()
-		for _, w in ipairs(floated) do
-			M.remember(w)
-			hl.dispatch(hl.dsp.window.float({ window = w, action = "disable" }))
-		end
+		cursor.still(function()
+			for i, w in ipairs(floated) do
+				M.remember(w)
+				if i >= 3 then
+					hl.dispatch(hl.dsp.focus({ window = floated[i - 1] }))
+				end
+				hl.dispatch(hl.dsp.window.float({ window = w, action = "disable" }))
+			end
+			if focused ~= nil and #floated >= 3 then
+				hl.dispatch(hl.dsp.focus({ window = focused }))
+			end
+		end)
+		local _, tiled = M.windows(id)
+		retile(tiled, kept)
 	end)
+	if tiles.get()[id] ~= nil then
+		tiles.get()[id] = nil
+		tiles.save()
+	end
 end
 
 -- every tiled window of workspace `id` floating: back where it last floated, the others in a cascade centred on the
@@ -310,6 +392,12 @@ function M.float_all(id)
 		pending[id] = true
 		announce()
 	elseif s ~= nil then
+		local kept = {}
+		for i, w in ipairs(tiled) do
+			kept[i] = { address = w.address, size = w.size }
+		end
+		tiles.get()[id] = kept
+		tiles.save()
 		local size, at = M.centre(s)
 		local fresh = {}
 		hushed(function()
@@ -393,9 +481,13 @@ hl.on("window.close", function(w)
 	end
 	announce(w and w.address)
 end)
--- an empty workspace switched to floating and left: gone, and forgotten
+-- a workspace gone (left empty): its tiles forgotten, and floating no more when it was switched while empty
 hl.on("workspace.removed", function(ws)
 	local id = ws and ws.id
+	if id ~= nil and tiles.get()[id] ~= nil then
+		tiles.get()[id] = nil
+		tiles.save()
+	end
 	if id ~= nil and pending[id] then
 		pending[id] = nil
 		announce()
