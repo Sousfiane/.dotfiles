@@ -33,18 +33,11 @@ hl.bind("SUPER + comma", shell("hub", "page", ""), { description = "Menu: Settin
 -- 🪄 App switcher
 --------------------------------------------------
 
--- the app switcher (macOS's Cmd + Tab, with ALT: SUPER + Tab is the workspaces). ALT + ² (the key above Tab,
--- by keycode) goes through the windows of the app in front, as Cmd + ` does. Letting go of ALT goes to the
+-- the app switcher (macOS's Cmd + Tab, with ALT: SUPER + Tab is the workspaces). Letting go of ALT goes to the
 -- chosen one: passed on to the apps too (non_consuming), a no-op when the switcher isn't open, and not
 -- dropped for the Tab pressed in between (transparent)
-hl.bind("ALT + Tab", shell("switcher", "next", "apps"), { description = "App switcher: next app" })
-hl.bind("ALT + SHIFT + Tab", shell("switcher", "prev", "apps"), { description = "App switcher: previous app" })
-hl.bind("ALT + code:49", shell("switcher", "next", "windows"), { description = "App switcher: next window of the app" })
-hl.bind(
-	"ALT + SHIFT + code:49",
-	shell("switcher", "prev", "windows"),
-	{ description = "App switcher: previous window of the app" }
-)
+hl.bind("ALT + Tab", shell("switcher", "next"), { description = "App switcher: next app" })
+hl.bind("ALT + SHIFT + Tab", shell("switcher", "prev"), { description = "App switcher: previous app" })
 hl.bind(
 	"ALT + Alt_L",
 	shell("switcher", "commit"),

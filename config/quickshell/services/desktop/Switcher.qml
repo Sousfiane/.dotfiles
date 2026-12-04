@@ -11,7 +11,6 @@ import qs.services.windows
 //   ALT + Tab        the apps, most recently used first, the previous one chosen; Tab again goes on,
 //                    SHIFT + Tab back. Letting go of ALT goes to the app's last window (the strip
 //                    scrolls to it); a quick ALT + Tab goes straight back to the previous app
-//   ALT + ²          the same for the windows of the app in front, shown as live previews (macOS's Cmd + `)
 //   while it shows   h l / arrows choose, Enter goes, Esc cancels, Q quits the chosen app; a click goes
 //
 // Hyprland binds the keys (hypr/config/binds/menus.lua): `next` and `prev` (BindTarget, below), and `commit` when ALT is let go. It shows on the focused monitor, after a short moment so a quick
@@ -22,7 +21,6 @@ Singleton {
     id: root
 
     property bool open: false
-    property string mode: "apps"          // "apps" or "windows"
     property int index: 0
     property string screenName: ""
     property bool uiShown: false          // drawn: a moment after opening
@@ -59,26 +57,19 @@ Singleton {
         return out;
     }
 
-    // the windows of the app in front
-    readonly property var appWindows: {
-        const front = recent[0];
-        return front ? recent.filter(t => Windows.appClass(t) === Windows.appClass(front)) : [];
-    }
-
-    readonly property int count: mode === "apps" ? apps.length : appWindows.length
+    readonly property int count: apps.length
 
     // ---------- moving through it ----------
 
-    function start(m, dir) {
+    function start(dir) {
         Panels.closeAll();
-        if (open && mode === m) {
+        if (open) {
             if (count > 0)
                 index = (index + dir + count) % count;
             return;
         }
         afterLayer.cancel();              // a choice still waiting gives way to this one
         Hyprland.refreshToplevels();
-        mode = m;
         screenName = Hyprland.focusedMonitor?.name ?? "";
         index = -1;                       // set once the list is read (below)
         pendingDir = dir;
@@ -106,7 +97,7 @@ Singleton {
         if (!open)
             return;
         const i = index < 0 ? (count > 1 ? 1 : 0) : index;
-        const target = mode === "apps" ? apps[i]?.windows[0] : appWindows[i];
+        const target = apps[i]?.windows[0];
         close();
         if (target)
             afterLayer.run(() => Windows.focus(target));
@@ -127,7 +118,7 @@ Singleton {
 
     // quits the chosen app: every window of it closed, the list stays open
     function quitChosen() {
-        if (mode !== "apps" || !apps[index])
+        if (!apps[index])
             return;
         for (const t of apps[index].windows)
             Windows.close(t);
@@ -143,11 +134,11 @@ Singleton {
     BindTarget {
         target: "switcher"
 
-        function next(mode: string): void {
-            root.start(mode === "windows" ? "windows" : "apps", 1);
+        function next(): void {
+            root.start(1);
         }
-        function prev(mode: string): void {
-            root.start(mode === "windows" ? "windows" : "apps", -1);
+        function prev(): void {
+            root.start(-1);
         }
         function commit(): void {
             root.commit();

@@ -7,7 +7,7 @@ import qs.services.shell
 import qs.components.ui
 
 // The app switcher on screen (services/desktop/Switcher.qml: what it lists and does): a card on the focused monitor,
-// the apps' icons or the front app's windows as live previews, the chosen one's name under them.
+// the apps' icons, the chosen one's name under them.
 Scope {
     // ---------- drawing, on the focused monitor ----------
 
@@ -66,8 +66,8 @@ Scope {
                 readonly property int pad: 14
 
                 anchors.centerIn: parent
-                implicitWidth: (Switcher.mode === "apps" ? appRow.implicitWidth : winRow.implicitWidth) + 2 * pad
-                implicitHeight: (Switcher.mode === "apps" ? appRow.implicitHeight : winRow.implicitHeight) + label.implicitHeight + 3 * pad
+                implicitWidth: appRow.implicitWidth + 2 * pad
+                implicitHeight: appRow.implicitHeight + label.implicitHeight + 3 * pad
                 radius: Theme.radiusLarge + 6
                 color: Theme.bg
                 border.width: 1
@@ -91,13 +91,12 @@ Scope {
                 Row {
                     id: appRow
 
-                    visible: Switcher.mode === "apps"
                     x: card.pad
                     y: card.pad
                     spacing: 6
 
                     Repeater {
-                        model: Switcher.mode === "apps" ? Switcher.apps : []
+                        model: Switcher.apps
 
                         delegate: Item {
                             id: app
@@ -156,51 +155,7 @@ Scope {
                     }
                 }
 
-                // the windows of the app in front: live previews
-                Row {
-                    id: winRow
-
-                    readonly property int tileH: 150
-
-                    visible: Switcher.mode === "windows"
-                    x: card.pad
-                    y: card.pad
-                    spacing: 10
-
-                    Repeater {
-                        model: Switcher.mode === "windows" ? Switcher.appWindows : []
-
-                        delegate: Item {
-                            id: tile
-
-                            required property var modelData
-                            required property int index
-                            readonly property bool chosen: index === Switcher.index
-                            readonly property var size: modelData.lastIpcObject?.size ?? [16, 9]
-
-                            height: winRow.tileH
-                            width: Math.max(100, Math.min(300, height * size[0] / Math.max(1, size[1])))
-
-                            WindowPreview {
-                                anchors.fill: parent
-                                source: win.here ? (tile.modelData.wayland ?? null) : null
-                                radius: Theme.radiusLarge
-                                background: Theme.surface
-                                chosen: tile.chosen
-                                outline: 0.12
-                            }
-
-                            MouseArea {
-                                anchors.fill: parent
-                                hoverEnabled: true
-                                onEntered: Switcher.index = tile.index
-                                onClicked: Switcher.commit()
-                            }
-                        }
-                    }
-                }
-
-                // the chosen one's name (an app) or title (a window)
+                // the chosen app's name
                 Txt {
                     id: label
                     anchors {
@@ -212,7 +167,7 @@ Scope {
                     horizontalAlignment: Text.AlignHCenter
                     elide: Text.ElideRight
                     variant: "body"
-                    text: Switcher.mode === "apps" ? (Switcher.apps[Switcher.index]?.name ?? "") : (Switcher.appWindows[Switcher.index]?.title ?? "")
+                    text: Switcher.apps[Switcher.index]?.name ?? ""
                 }
             }
         }
