@@ -23,19 +23,13 @@ hl.config({
 	},
 })
 
--- who logs in: greetd's config says, or it's who the home is named after
+-- who logs in: greetd's config says, or it's who the home is named after (a config.toml from before it said)
 local user = os.getenv("QS_GREETER_USER") or home:match("[^/]+$")
 
 -- The greeter, and this Hyprland exits with it, however it ended: greetd starts the session once someone logged
--- in, or the greeter again. If it won't come up, CTRL + ALT + F2 gives a text console.
+-- in, or the greeter again. If it won't come up, CTRL + ALT + F2 gives a text console. It gets QS_GREETER_HOME
+-- from greetd through this Hyprland (and falls back to $HOME as above); only the user may be this file's guess.
 hl.on("hyprland.start", function()
-	hl.exec_cmd(
-		"QS_GREETER_HOME='"
-			.. home
-			.. "' QS_GREETER_USER='"
-			.. user
-			.. "' qs -p '"
-			.. home
-			.. "/.config/quickshell/greeter.qml'; hyprctl dispatch 'hl.dsp.exit()'"
-	)
+	local greeter = home .. "/.config/quickshell/greeter.qml"
+	hl.exec_cmd(("QS_GREETER_USER='%s' qs -p '%s'; hyprctl dispatch 'hl.dsp.exit()'"):format(user, greeter))
 end)
