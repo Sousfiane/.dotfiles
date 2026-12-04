@@ -6,10 +6,9 @@
 --   windrag,cancel     the window closed
 -- drop(), below, is what Quickshell then runs. The drag is told to actions/snap.lua too, which floats a tiled window
 -- dragged by its title bar and let go in the middle, and puts any window let go on an edge into the tiled layout.
--- For it, the drag also notes whether the window was tiled (Hyprland floats it for the drag: a state change right
--- after the drag's focus; actions/wsmode.lua, which hears that change, asks here, and counts it as tiled till the
--- drop) and whether SUPER was held as it began (SUPER + left click drags a window by its body,
--- and keeps a tiled one tiled).
+-- For it, the drag also notes whether the window was tiled (Hyprland floats it for the drag, a state change Lua hears
+-- just after the drag's focus, or just before; actions/wsmode.lua counts it as tiled till the drop) and whether SUPER was held as it
+-- began (SUPER + left click drags a window by its body, and keeps a tiled one tiled).
 --
 -- Hyprland focuses the window again, for this reason, as a drag starts and as it ends (DragController.cpp). It
 -- does so elsewhere too, so the start only counts once the window has moved along with the cursor, which a
@@ -31,6 +30,7 @@ local super = false -- SUPER held
 local dragging = false
 local last = nil -- what drop() acts on: the watch of the drag that just ended
 local sent = nil -- the cursor last told
+local lifting = nil -- the address of a window Hyprland floated before any focus: lifted, if the next focus is its
 
 local function tell(what, pos)
 	hl.dispatch(
@@ -69,7 +69,9 @@ timer = hl.timer(function()
 		if moved < START then
 			return
 		end
-		local resized = size.x ~= watch.size.x or size.y ~= watch.size.y
+		-- a resize by the border changes the size and never lifts a tiled window: a lifted one is dragged, though
+		-- Hyprland may size it again just after (a window of the stack grows a little), so its size isn't looked at
+		local resized = not watch.tiled and (size.x ~= watch.size.x or size.y ~= watch.size.y)
 		if resized or off > SLACK then
 			if moved > GIVE_UP then
 				watch = nil
@@ -95,6 +97,8 @@ hl.on("window.active", function(w, reason)
 	if reason ~= STATE_CHANGE or w == nil then
 		return
 	end
+	local lifted = lifting == w.address -- only by the focus right after
+	lifting = nil
 	if dragging and watch ~= nil and w.address == watch.window.address then
 		dragging, last, watch = false, watch, nil
 		wsmode.release()
@@ -106,6 +110,9 @@ hl.on("window.active", function(w, reason)
 	if dragging or w.pinned then -- a pinned window is on every workspace
 		return
 	end
+	if lifted then
+		wsmode.hold(w.address)
+	end
 	watch = {
 		window = w,
 		at = w.at,
@@ -113,19 +120,26 @@ hl.on("window.active", function(w, reason)
 		cursor = hl.get_cursor_pos(),
 		monitor = w.monitor and w.monitor.name,
 		super = super,
-		tiled = false,
+		tiled = lifted,
 	}
 	timer:set_enabled(true)
 end)
 
--- a tiled window Hyprland floats for the drag: asked by wsmode.lua as the window floats
-function wsmode.lifted(w)
-	if dragging or watch == nil or w.address ~= watch.window.address then
-		return false
+-- a tiled window Hyprland floats as a drag begins: Lua hears it just after the drag's focus (or just before, kept for
+-- that focus). Not one floated by actions/wsmode.lua
+hl.on("window.update_state", function(w, changes)
+	if w == nil or changes.float ~= true or dragging or wsmode.busy() then
+		return
 	end
-	watch.tiled = true
-	return true
-end
+	if watch ~= nil and watch.window.address == w.address then
+		if not watch.tiled then
+			watch.tiled = true
+			wsmode.hold(w.address)
+		end
+	else
+		lifting = w.address
+	end
+end)
 
 hl.on("input.keyboard.key", function(code, _, state)
 	if SUPER[code] then

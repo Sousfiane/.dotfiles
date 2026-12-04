@@ -26,12 +26,7 @@ local M = {}
 M.TAG = "floated"
 M.OFFSET = 32 -- px between the windows of a cascade
 
-local held = nil -- the address of the tiled window Hyprland floated for a drag
-
--- whether `w`, just floated, is a tiled window Hyprland floated for a drag: actions/windrag.lua's
-function M.lifted(_)
-	return false
-end
+local held = nil -- the address of the tiled window Hyprland floated for a drag (M.hold)
 
 local function tagged(w)
 	for _, t in ipairs(type(w.tags) == "table" and w.tags or {}) do
@@ -227,12 +222,30 @@ function M.announce()
 	announce(nil, true)
 end
 
--- the drag of the window Hyprland floated for it is over
-function M.release()
-	if held ~= nil then
-		held = nil
+-- whether this module is floating or tiling windows itself: a window floated now isn't lifted by a drag
+function M.busy()
+	return quiet
+end
+
+-- `address`: the tiled window Hyprland floated for a drag, counted tiled till it's let go (actions/windrag.lua)
+function M.hold(address)
+	if held ~= address then
+		held = address
 		announce()
 	end
+end
+
+-- the drag of the window Hyprland floated for it is over
+function M.release()
+	M.hold(nil)
+end
+
+-- `f` a moment later: once what Hyprland does in the same go is done (straight away without timers: the tests)
+local function later(f)
+	if hl.timer == nil then
+		return f()
+	end
+	hl.timer(f, { timeout = 30, type = "oneshot" })
 end
 
 -- `w` one you floated (`on`), or not any more
@@ -329,17 +342,20 @@ function M.toggle(id)
 	end
 end
 
--- a window tiled again, by whatever means, isn't one you floated any more; one Hyprland floats for a drag is held
+-- a window tiled again, by whatever means, isn't one you floated any more. One floated is told a moment later: a
+-- drag lifts a tiled window just before it focuses it, which is when windrag.lua holds it as tiled
 hl.on("window.update_state", function(w, changes)
-	if w ~= nil and changes.float == true and M.lifted(w) then
-		held = w.address
-	elseif w ~= nil and changes.float == false then
+	if w ~= nil and changes.float == false then
 		if w.address == held then
 			held = nil
 		end
 		M.mark(w, false)
 	end
-	announce()
+	if changes.float == true then
+		later(announce)
+	else
+		announce()
+	end
 end)
 
 -- a new window floats on a floating workspace (one the rules float stays as they made it), past the cascade's last

@@ -692,37 +692,51 @@ handlers["window.open"](first)
 same(first.floating, true, "its first window floats")
 
 case("a drag on a mixed workspace")
--- Hyprland floats a tiled window for the drag: counted tiled till it's let go, the bar not told floating meanwhile
+-- Hyprland floats a tiled window as a drag begins, then focuses it: windrag.lua holds it as tiled at that focus, and
+-- the bar, told of the float a moment later, never sees the workspace floating
+local queued = {}
+hl.timer = function(f)
+	queued[#queued + 1] = f
+end
+local function moment()
+	local now = queued
+	queued = {}
+	for _, f in ipairs(now) do
+		f()
+	end
+end
 local kept = tiledwin("0x21", 600, 300, 960, 540)
 kept.floating, kept.tags = true, { "floated" }
 local dragged = tiledwin("0x22", 9, 69, 1902, 929)
 windows = { kept, dragged }
-local lifting = true
-wsmode.lifted = function()
-	return lifting
-end
 wsmode.announce()
 same(told[#told], "wsmode,", "one floated, one tiled: mixed, not floating to the bar")
+local before = #told
 dragged.floating = true
 handlers["window.update_state"](dragged, { float = true })
-same(told[#told], "wsmode,", "floated for the drag: still not floating to the bar")
+wsmode.hold(dragged.address) -- the drag's focus
+moment()
+same(told[#told], "wsmode,", "lifted for the drag: still not floating to the bar")
+same(#told, before, "and not told anything meanwhile")
 dragged.floating = false
 handlers["window.update_state"](dragged, { float = false })
 same(told[#told], "wsmode,", "tiled back at the drop")
-lifting = false
+
 dragged.floating = true
 handlers["window.update_state"](dragged, { float = true })
-same(told[#told], "wsmode,1", "floated by something else, untagged: not counted, all floating")
+same(told[#told], "wsmode,", "floated by something else: told a moment later")
+moment()
+same(told[#told], "wsmode,1", "untagged, not counted: all floating")
 dragged.floating = false
 handlers["window.update_state"](dragged, { float = false })
-lifting = true
+
 dragged.floating = true
 handlers["window.update_state"](dragged, { float = true })
-wsmode.release()
+wsmode.hold(dragged.address)
+moment()
+wsmode.release() -- the drag over another way (left behind), still floating
 same(told[#told], "wsmode,1", "the drag over another way: counted as it is")
-wsmode.lifted = function()
-	return false
-end
+hl.timer = nil
 
 case("an empty floating workspace gone")
 windows = {}
@@ -845,6 +859,81 @@ newest.monitor = monitor(0, 1)
 windows[#windows + 1] = newest
 handlers["window.open"](newest)
 same(box(newest), "352 192 1280 720", "a new window: past the last one, at the floating size")
+
+case("a window of the stack dragged by its title bar")
+-- last: windrag.lua's handlers take the place of wsmode.lua's in this stand-in
+local tick
+hl.timer = function(f)
+	tick = f
+	return { set_enabled = function() end }
+end
+local pointer = { x = 1500, y = 540 }
+hl.get_cursor_pos = function()
+	return { x = pointer.x, y = pointer.y }
+end
+local lead = tiledwin("0x50", 9, 69, 946, 929)
+local stack = tiledwin("0x51", 965, 520, 946, 479)
+stack.mapped, stack.monitor = true, monitor(0, 1)
+windows = { lead, stack }
+require("actions.windrag")
+-- Hyprland lifts it out of the layout, then focuses it
+stack.floating = true
+handlers["window.update_state"](stack, { float = true })
+handlers["window.active"](stack, 128)
+-- it grows a little, as Hyprland sizes it again, and follows the cursor
+stack.size = { x = 946, y = 495 }
+pointer, stack.at = { x = 1520, y = 540 }, { x = 985, y = 520 }
+tick()
+local function told_since(n, text)
+	for i = n + 1, #told do
+		if told[i] == text then
+			return true
+		end
+	end
+	return false
+end
+local mark = #told
+pointer, stack.at = { x = 5, y = 540 }, { x = stack.at.x - 1515, y = 520 }
+tick()
+same(told_since(mark, "windrag,move,5,540"), true, "grown as it was lifted: still a drag")
+same(told[#told], "snap,8,40,948,959", "on the left edge: the main window's place shown")
+-- let go: Hyprland tiles it back at the bottom of the stack, then focuses it
+laid = {}
+stack.floating, stack.at, stack.size = false, { x = 965, y = 69 }, { x = 946, y = 929 }
+handlers["window.active"](stack, 128)
+same(table.concat(laid, " "), "swapwithmaster", "let go there: made the main window")
+same(told[#told], "windrag,end,5,540", "the drop told")
+
+-- the order Lua hears it in: the drag's focus first, the window floated just after
+stack.at, stack.size = { x = 965, y = 520 }, { x = 946, y = 479 }
+pointer = { x = 1500, y = 540 }
+handlers["window.active"](stack, 128)
+stack.floating = true
+handlers["window.update_state"](stack, { float = true })
+stack.size = { x = 946, y = 495 }
+pointer, stack.at = { x = 1520, y = 540 }, { x = 985, y = 520 }
+tick()
+mark = #told
+pointer, stack.at = { x = 5, y = 540 }, { x = stack.at.x - 1515, y = 520 }
+tick()
+same(told_since(mark, "windrag,move,5,540"), true, "floated after its focus, grown: still a drag")
+laid = {}
+stack.floating, stack.at, stack.size = false, { x = 965, y = 69 }, { x = 946, y = 929 }
+handlers["window.active"](stack, 128)
+same(table.concat(laid, " "), "swapwithmaster", "and made the main window, let go on the left edge")
+
+-- a float no focus followed isn't taken for a later drag's lift: a floating window dragged keeps its size
+local loose = tiledwin("0x52", 600, 300, 800, 600)
+loose.floating, loose.mapped, loose.monitor = true, true, monitor(0, 1)
+windows = { lead, stack, loose }
+handlers["window.update_state"](loose, { float = true }) -- floated some other way, no drag
+handlers["window.active"](lead, 128) -- another focus in between
+done = {}
+pointer = { x = 900, y = 310 }
+handlers["window.active"](loose, 128) -- now dragged by its title bar, floating already
+pointer, loose.at = { x = 920, y = 310 }, { x = 620, y = 300 }
+tick()
+same(done.size, nil, "a floating window dragged: not resized as one lifted out of the layout")
 
 if failed > 0 then
 	print(("  %d of %d checks failed"):format(failed, count))
