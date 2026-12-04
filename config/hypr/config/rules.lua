@@ -1,5 +1,6 @@
 local theme = require("lib.theme")
 local floating = require("actions.floating")
+local popout = require("actions.popout")
 
 hl.window_rule({
 	-- apps asking to be maximized
@@ -31,7 +32,7 @@ hl.window_rule({
 	},
 	float = true,
 	center = true,
-	size = { floating.size.x, floating.size.y }, -- the same as SUPER + SHIFT + F
+	size = { "monitor_w*" .. floating.fraction, "monitor_h*" .. floating.fraction }, -- the same as SUPER + SHIFT + F
 })
 
 -- Each workspace has its theme: an app's windows open on its workspace, shown as they do. 1 terminal, 2 browser,
@@ -59,7 +60,7 @@ hl.window_rule({
 	float = true,
 	pin = true,
 	center = true,
-	size = { 640, 360 },
+	size = { "monitor_w*" .. popout.fraction, "monitor_h*" .. popout.fraction },
 	keep_aspect_ratio = true,
 })
 
