@@ -37,6 +37,7 @@ ShellRoot {
     NotifPanel {}
     PowerPanel {}
     WsPanel {}
+    WsModePanel {}
     WsDragChip {}
     HubPanel {}
     PagePanels {}

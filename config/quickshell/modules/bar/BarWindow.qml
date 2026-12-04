@@ -151,9 +151,9 @@ PanelWindow {
             }
         }
 
-        // the floating mode of the workspace shown (every window floats, in a cascade), right after the dots
-        FloatSwitch {
-            id: floatSwitch
+        // the mode of the workspace shown (full width, half width, floating) and its menu, right after the dots
+        WsModeSwitch {
+            id: modeSwitch
             screen: win.screen
             anchors {
                 left: wsIcons.right
@@ -166,7 +166,7 @@ PanelWindow {
         StripMap {
             screen: win.screen
             anchors {
-                left: floatSwitch.right
+                left: modeSwitch.right
                 leftMargin: 10
                 verticalCenter: parent.verticalCenter
             }

@@ -97,9 +97,10 @@ Singleton {
     readonly property string weatherSnowHeavy: glyph(0xF0F36)
     readonly property string weatherThunderRain: glyph(0xF067E)
 
-    // a workspace's windows: in the strip, or all floating (bar/items/FloatSwitch.qml)
-    readonly property string tiling: glyph(0xEBEB)      // cod-layout: tiled panes
-    readonly property string floating: glyph(0xEB23)    // cod-multiple_windows: a cascade
+    // a workspace's mode (bar/items/WsModeSwitch.qml)
+    readonly property string wsFull: glyph(0xEB7F)      // cod-window: one window, the whole screen
+    readonly property string wsHalf: glyph(0xEB56)      // cod-split_horizontal: two panes side by side
+    readonly property string wsFloat: glyph(0xEB23)     // cod-multiple_windows: a cascade
 
     // screenshot modes
     readonly property string shotRegion: glyph(0xF019E)

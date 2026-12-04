@@ -11,7 +11,7 @@ hl.config({
 	},
 
 	scrolling = {
-		-- a new column takes the whole screen; SUPER + SHIFT + W switches it to half (actions/colwidth.lua)
+		-- a new column takes the whole screen; half on a workspace set to half (actions/wsmode.lua)
 		column_width = 1.0,
 		-- the focused column is brought just far enough to be seen, so the first one stays against the left edge
 		focus_fit_method = 1,

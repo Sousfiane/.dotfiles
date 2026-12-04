@@ -12,7 +12,7 @@ hl.bind("SUPER + SHIFT + F", require("actions.floating").toggle, { description =
 
 hl.bind(
 	"SUPER + CTRL + F",
-	require("actions.floatspace").toggle,
+	require("actions.wsmode").toggle_float,
 	{ description = "Toggle floating workspace (every window floats)" }
 )
 
@@ -49,8 +49,12 @@ hl.bind("SUPER + SHIFT + mouse_up", hl.dsp.focus({ workspace = "m-1" }), { descr
 -- (CTRL: SUPER + ALT + a letter is OBS's)
 hl.bind("SUPER + R", hl.dsp.layout("colresize +conf"), { description = "Column wider (⅓ ½ ⅔ full)" })
 hl.bind("SUPER + CTRL + R", hl.dsp.layout("colresize -conf"), { description = "Column narrower" })
--- new columns full or half the screen, the workspace's columns with them
-hl.bind("SUPER + SHIFT + W", require("actions.colwidth").toggle, { description = "New columns: full / half width" })
+-- the workspace's columns full or half the screen, new ones with them (actions/wsmode.lua)
+hl.bind(
+	"SUPER + SHIFT + W",
+	require("actions.wsmode").toggle_width,
+	{ description = "Workspace columns: full / half width" }
+)
 hl.bind("SUPER + CTRL + mouse_up", hl.dsp.layout("colresize +conf"), { description = "Column wider (wheel)" })
 hl.bind("SUPER + CTRL + mouse_down", hl.dsp.layout("colresize -conf"), { description = "Column narrower (wheel)" })
 
