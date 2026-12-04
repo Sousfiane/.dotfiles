@@ -414,6 +414,145 @@ windows[2].focus_history_id, windows[3].focus_history_id = 0, 1
 apps.focus_or_open("x-scheme-handler/https", "zen.desktop")()
 same(done, "a", "in front already: the next")
 
+---------- dragging, snapping, floating workspaces ----------
+
+case("snapping")
+-- a 1920 x 1080 screen right of another, a 32 px bar on top and a 73 px dock below
+forget()
+local done, told = {}, {}
+local windows = {}
+local handlers = {}
+hl = {
+	on = function(name, f)
+		handlers[name] = f
+	end,
+	get_monitors = function()
+		return {
+			{
+				x = 1920,
+				y = 0,
+				width = 1920,
+				height = 1080,
+				scale = 1,
+				transform = 0,
+				reserved = { top = 32, right = 0, bottom = 73, left = 0 },
+			},
+		}
+	end,
+	get_windows = function()
+		return windows
+	end,
+	get_workspace = function(id)
+		return { id = tonumber(id) }
+	end,
+	get_config = function(key)
+		local values = {
+			["general.gaps_in"] = { top = 4, right = 4, bottom = 4, left = 4 },
+			["general.gaps_out"] = { top = 8, right = 8, bottom = 8, left = 8 },
+			["general.border_size"] = 1,
+			["plugin.hyprbars.bar_height"] = 28,
+		}
+		return values[key]
+	end,
+	dispatch = function(action)
+		if type(action) == "table" then
+			done[action.what] = action
+			if action.what == "float" then
+				action.window.floating = action.on
+			elseif action.what == "tag" then
+				action.window.tags = action.tag == "+floated" and { "floated" } or {}
+			end
+		else
+			told[#told + 1] = action
+		end
+	end,
+	dsp = {
+		event = function(e)
+			return e
+		end,
+		window = {
+			resize = function(r)
+				return { what = "size", x = r.x, y = r.y }
+			end,
+			move = function(m)
+				return { what = "at", x = m.x, y = m.y }
+			end,
+			float = function(f)
+				return { what = "float", window = f.window, on = f.action == "enable" }
+			end,
+			tag = function(t)
+				return { what = "tag", window = t.window, tag = t.tag }
+			end,
+		},
+	},
+}
+local snap = require("actions.snap")
+local wsmode = require("actions.wsmode")
+local function box()
+	return ("%d %d %d %d"):format(done.at.x, done.at.y, done.size.x, done.size.y)
+end
+local room = { x = 1920, y = 32, w = 1920, h = 975 }
+same(snap.zone(room, { x = 1925, y = 500 }), "left", "the left edge")
+same(snap.zone(room, { x = 1925, y = 100 }), "topleft", "its top quarter")
+same(snap.zone(room, { x = 3835, y = 1000 }), "bottomright", "the right edge's bottom quarter")
+same(snap.zone(room, { x = 2500, y = 500 }), nil, "away from the edges")
+same(snap.zone(room, { x = 1925, y = 10 }), nil, "on the bar: it's the bar's")
+same(snap.zone(room, { x = 1925, y = 1050 }), nil, "on the dock")
+
+local win = { address = "0x1", floating = true, pinned = false, tags = {}, workspace = { id = 1 } }
+local drag = { tiled = false, super = false, box = { at = { x = 2400, y = 300 }, size = { x = 960, y = 540 } } }
+windows = { win }
+snap.drop(win, { x = 1921, y = 500 }, drag)
+same(box(), "1929 69 946 929", "a floating window to the left edge: the left half, inside gaps, border and title bar")
+done = {}
+snap.drop(win, { x = 3839, y = 40 }, drag)
+same(box(), "2885 69 946 446", "the right edge's top: its top quarter")
+done = {}
+snap.drop(win, { x = 2500, y = 500 }, drag)
+same(done.at, nil, "away from the edges: left where it is")
+
+-- dragged again, still at its snapped size (the top right quarter, the last one), grabbed 900 px along its bar
+win.at, win.size, done = { x = 2885, y = 69 }, { x = 946, y = 446 }, {}
+snap.move(win, { x = 3785, y = 55 }, drag)
+same(box(), "2885 69 960 540", "a snapped window dragged away: its size before, from its top left corner")
+snap.move(win, { x = 1921, y = 500 }, drag)
+same(told[#told], "snap,1928,40,948,959", "the box, told to Quickshell during the drag")
+snap.cancel()
+same(told[#told], "snap,none", "and taken away")
+
+-- a tiled window dragged by its title bar: Hyprland tiled it back as the drag ended
+win = { address = "0x2", floating = false, pinned = false, tags = {}, workspace = { id = 1 } }
+windows = { win }
+drag = { tiled = true, super = false, box = { at = { x = 2400, y = 300 }, size = { x = 960, y = 540 } } }
+done = {}
+snap.drop(win, { x = 2500, y = 500 }, drag)
+same(win.floating, true, "a tiled window dragged by its title bar floats")
+same(box(), "2400 300 960 540", "where it was let go")
+same(wsmode.mode(1), "float", "its workspace is floating")
+same(told[#told], "wsmode,1=float", "told to the bar")
+
+win.floating, win.tags, done = false, {}, {}
+drag.super = true
+snap.drop(win, { x = 2500, y = 500 }, drag)
+same(win.floating, false, "with SUPER held, it stays tiled")
+same(wsmode.mode(1), "tile", "and its workspace with it")
+
+drag.super = false
+snap.drop(win, { x = 2500, y = 10 }, drag)
+same(win.floating, false, "let go on the bar (to a workspace): tiled still")
+
+snap.drop(win, { x = 3839, y = 500 }, drag)
+same(win.floating and box(), "2885 69 946 929", "pulled out to the right edge: floating, the right half")
+
+wsmode.tile_all(1)
+same(win.floating, false, "tile_all tiles it again")
+handlers["window.update_state"](win, { float = false })
+same(#win.tags, 0, "no longer one you floated")
+same(told[#told], "wsmode,", "the bar told: no floating workspace")
+
+win.floating, win.pinned, win.tags = true, true, { "floated" }
+same(wsmode.mode(1), "tile", "the pinned popout doesn't count")
+
 if failed > 0 then
 	print(("  %d of %d checks failed"):format(failed, count))
 	os.exit(1)

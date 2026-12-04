@@ -5,6 +5,7 @@
 -- size is also what the windows that always float open at (config/rules.lua).
 local fullscreen = require("lib.fullscreen")
 local screen = require("lib.screen")
+local wsmode = require("actions.wsmode")
 
 local M = {}
 
@@ -24,6 +25,7 @@ function M.toggle(w)
 			hl.dispatch(hl.dsp.window.resize({ x = size.x, y = size.y, window = w }))
 		end
 		hl.dispatch(hl.dsp.window.center({ window = w }))
+		wsmode.mark(w, true) -- its workspace is floating now (tiled again, it isn't: wsmode.lua)
 	end
 end
 

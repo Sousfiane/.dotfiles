@@ -4,19 +4,21 @@ import qs.config
 import qs.services.shell
 import qs.services.windows
 
-// After the workspace dots: the mode of the workspace this monitor shows (services/windows/WsMode.qml), two panes when
-// it's tiled, stacked windows when they all float. A click opens the menu of the two (workspaces/WsModePanel.qml).
+// After the workspace dots: whether the workspace this monitor shows is floating (services/windows/WsMode.qml), two
+// panes when it's tiled, stacked windows when it has a window you floated. A click on a floating one tiles them all
+// again.
 BarButton {
     id: root
     required property ShellScreen screen
 
     readonly property int wsId: Screens.monitorOf(screen)?.activeWorkspace?.id ?? -1
+    readonly property bool floating: WsMode.isFloating(wsId)
 
-    icon: WsMode.option(wsId).icon
-    glyphs: WsMode.options.map(o => o.icon)
+    icon: floating ? Icons.wsFloat : Icons.wsTile
+    glyphs: [Icons.wsTile, Icons.wsFloat]
     iconSize: Theme.fontSize + 1          // 2 px under the other bar glyphs: Codicons draw large
-    open: WsMode.open && WsMode.menuWs === wsId
     visible: wsId > 0
 
-    onClicked: WsMode.toggleMenu(wsId)
+    onClicked: if (floating)
+        WsMode.tileAll(wsId)
 }

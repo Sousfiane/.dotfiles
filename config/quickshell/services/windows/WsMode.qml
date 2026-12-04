@@ -2,56 +2,24 @@ pragma Singleton
 import Quickshell
 import Quickshell.Hyprland
 import QtQuick
-import qs.config
-import qs.services.shell
 import qs.services.util
 
-// Each workspace's mode (hypr/actions/wsmode.lua): its windows tiled, a main one and a stack (tile), or every window
-// floating in a cascade (float). Hyprland keeps them, and tells the ones that float as a custom event at each change:
-// "wsmode,<id>=float,...". Shown by the glyph after the workspace dots, whose menu sets them
-// (bar/items/WsModeSwitch.qml, workspaces/WsModePanel.qml), as SUPER + CTRL + F does.
+// Which workspaces are floating (hypr/actions/wsmode.lua): one is while it has a window you floated (dragged out
+// by its title bar, SUPER + SHIFT + F, the title bar's float dot), tiled windows beside it or not. Nothing to set:
+// Hyprland works it out from the windows and tells it at each change as a custom event, "wsmode,<id>=float,...".
+// Shown by the glyph after the workspace dots (bar/items/WsModeSwitch.qml), whose click tiles them all again, as
+// SUPER + CTRL + F does.
 Singleton {
     id: root
 
-    property var modes: ({})               // id -> "float"; a workspace that isn't there is tiled
+    property var floating: ({})            // id -> true; a workspace that isn't there is tiled
 
-    readonly property var options: [
-        {
-            mode: "tile",
-            label: "Main and stack",
-            icon: Icons.wsTile,
-            key: "1"
-        },
-        {
-            mode: "float",
-            label: "Floating",
-            icon: Icons.wsFloat,
-            key: "2"
-        }
-    ]
-
-    function mode(id) {
-        return modes[id] ?? "tile";
+    function isFloating(id) {
+        return floating[id] === true;
     }
-    function option(id) {
-        return options.find(o => o.mode === mode(id));
-    }
-    function set(id, mode) {
-        Hypr.call("wsmode", `set(${id}, "${mode}")`);
-    }
-
-    // ---------- the menu ----------
-
-    readonly property bool open: Panels.isOpen("wsmode")
-    property int menuWs: -1                // the workspace the menu was opened for
-
-    function toggleMenu(id) {
-        menuWs = id;
-        Panels.toggle("wsmode");
-    }
-    function choose(mode) {
-        Panels.hide("wsmode");
-        set(menuWs, mode);
+    // every window you floated on workspace `id` tiled again
+    function tileAll(id) {
+        Hypr.call("wsmode", `tile_all(${id})`);
     }
 
     Component.onCompleted: Hypr.call("wsmode", "announce()")
@@ -60,17 +28,17 @@ Singleton {
         target: Hyprland
 
         function onRawEvent(event) {
-            // a reload of Hyprland's config loads them again from its state file: asked for again
+            // a reload of Hyprland's config starts its Lua again: asked for again
             if (event.name === "configreloaded")
                 Hypr.call("wsmode", "announce()");
             else if (event.name === "custom" && event.data.startsWith("wsmode,")) {
                 const next = {};
                 for (const pair of event.data.split(",").slice(1)) {
                     const [id, mode] = pair.split("=");
-                    if (id !== "" && mode)
-                        next[Number(id)] = mode;
+                    if (id !== "" && mode === "float")
+                        next[Number(id)] = true;
                 }
-                root.modes = next;
+                root.floating = next;
             }
         }
     }

@@ -17,4 +17,10 @@ hl.config({
 		new_status = "slave", -- a new window joins the stack, the main window stays
 		new_on_top = false, -- at its bottom
 	},
+
+	binds = {
+		-- a tiled window dragged out of the layout stays where it was grabbed, not centred on the cursor: held by its
+		-- title bar, it stays held there (actions/snap.lua floats it once let go)
+		drag_center_window = false,
+	},
 })
