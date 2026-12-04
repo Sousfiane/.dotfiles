@@ -461,6 +461,7 @@ hl = {
 			["general.gaps_in"] = { top = 4, right = 4, bottom = 4, left = 4 },
 			["general.gaps_out"] = { top = 8, right = 8, bottom = 8, left = 8 },
 			["general.border_size"] = 1,
+			["plugin.hyprbars.bar_height"] = 26,
 			["master.mfact"] = mfact,
 		}
 		return values[key]
@@ -835,7 +836,14 @@ require("actions.floating").toggle(placed)
 tiles(placed, 9)
 wsmode.remember(placed, { at = { x = 1500, y = 100 }, size = { x = 800, y = 600 } })
 require("actions.floating").toggle(placed)
-same(box(placed), "1120 100 800 600", "partly past the screen's edge: moved in, at its size")
+same(box(placed), "1119 100 800 600", "partly past the screen's edge: moved in, its border too, at its size")
+
+-- its title bar under the bar: moved down so it shows (the room from y 32, the title bar 26 px, the border 1)
+require("actions.floating").toggle(placed)
+tiles(placed, 9)
+wsmode.remember(placed, { at = { x = 200, y = 40 }, size = { x = 800, y = 600 } })
+require("actions.floating").toggle(placed)
+same(box(placed), "200 59 800 600", "its title bar under the bar: moved down, all of it in sight")
 
 -- bigger than the screen: the floating size, centred
 require("actions.floating").toggle(placed)

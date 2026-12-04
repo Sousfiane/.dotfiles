@@ -69,6 +69,30 @@ function M.fraction(w, f)
 	return s and M.part(s, f)
 end
 
+-- px a window's frame takes outside its box: its border each side, and its title bar on top (hyprbars, when loaded)
+function M.frame()
+	local border = tonumber(hl.get_config("general.border_size")) or 0
+	local ok, bar = pcall(hl.get_config, "plugin.hyprbars.bar_height")
+	return border, border + (ok and tonumber(bar) or 0)
+end
+
+-- the top left corner `at` moved so a window of size `wh` there is in screen `s`'s room, its frame too: not under
+-- the bar or the dock, nor past an edge. One too big for it keeps its title bar and left side in
+function M.fit(s, at, wh)
+	local r = s.room
+	local side, top = M.frame()
+	return {
+		x = math.max(r.x + side, math.min(at.x, r.x + r.w - side - wh.x)),
+		y = math.max(r.y + top, math.min(at.y, r.y + r.h - side - wh.y)),
+	}
+end
+
+-- whether a window of size `wh` fits in screen `s`'s room, its frame too
+function M.fits(s, wh)
+	local side, top = M.frame()
+	return wh.x <= s.room.w - 2 * side and wh.y <= s.room.h - top - side
+end
+
 -- floating `w` at size `wh`, its top left corner at `at`. (A resize keeps the middle of the window: moved after)
 function M.place(w, at, wh)
 	hl.dispatch(hl.dsp.window.resize({ x = wh.x, y = wh.y, window = w }))

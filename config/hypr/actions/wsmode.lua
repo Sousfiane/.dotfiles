@@ -220,24 +220,14 @@ function M.remember(w, box)
 	boxes.save()
 end
 
-local function clamp(v, low, high)
-	return math.max(low, math.min(v, high))
-end
-
--- where `w` last floated, put on screen `s`: the same place from its top left corner, moved in so it's all on it.
--- Nil when there's none, or it's bigger than the screen
+-- where `w` last floated, put on screen `s`: the same place from its top left corner, moved in so it's all in its
+-- room, title bar and border too (screen.fit). Nil when there's none, or it doesn't fit there
 function M.recall(w, s)
-	local b, box = boxes.get()[w.address], s.box
-	if b == nil or b.size.x > box.w or b.size.y > box.h then
+	local b = boxes.get()[w.address]
+	if b == nil or not screen.fits(s, b.size) then
 		return nil
 	end
-	return {
-		at = {
-			x = clamp(box.x + b.at.x, box.x, box.x + box.w - b.size.x),
-			y = clamp(box.y + b.at.y, box.y, box.y + box.h - b.size.y),
-		},
-		size = b.size,
-	}
+	return { at = screen.fit(s, { x = s.box.x + b.at.x, y = s.box.y + b.at.y }, b.size), size = b.size }
 end
 
 local function forget(address)
@@ -301,8 +291,13 @@ function M.mark(w, on)
 	end
 end
 
--- `w` floating at `size`, its top left corner at `at`: one you floated
+-- `w` floating at `size`, its top left corner at `at`: one you floated. Moved in so its title bar isn't under the
+-- bar or the dock, nor past an edge of its screen (the one `at` is on)
 function M.float(w, at, size)
+	local s = screen.under({ x = at.x + size.x / 2, y = at.y + size.y / 2 }) or screen.around(w)
+	if s ~= nil then
+		at = screen.fit(s, at, size)
+	end
 	hushed(function()
 		hl.dispatch(hl.dsp.window.float({ window = w, action = "enable" }))
 		screen.place(w, at, size)
