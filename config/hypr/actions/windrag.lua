@@ -5,9 +5,10 @@
 --   windrag,end,X,Y    let go
 --   windrag,cancel     the window closed
 -- drop(), below, is what Quickshell then runs. The drag is told to actions/snap.lua too, which floats a tiled window
--- dragged by its title bar and snaps a floating one to an edge of the screen. For it, the drag also notes whether the
--- window was tiled (Hyprland floats it for the drag: a state change right after the drag's focus) and whether SUPER
--- was held as it began (SUPER + left click drags a window by its body, and keeps a tiled one tiled).
+-- dragged by its title bar and let go in the middle, and puts any window let go on an edge into the tiled layout.
+-- For it, the drag also notes whether the window was tiled (Hyprland floats it for the drag: a state change right
+-- after the drag's focus) and whether SUPER was held as it began (SUPER + left click drags a window by its body,
+-- and keeps a tiled one tiled).
 --
 -- Hyprland focuses the window again, for this reason, as a drag starts and as it ends (DragController.cpp). It
 -- does so elsewhere too, so the start only counts once the window has moved along with the cursor, which a

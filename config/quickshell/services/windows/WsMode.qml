@@ -4,22 +4,22 @@ import Quickshell.Hyprland
 import QtQuick
 import qs.services.util
 
-// Which workspaces are floating (hypr/actions/wsmode.lua): one is while it has a window you floated (dragged out
-// by its title bar, SUPER + SHIFT + F, the title bar's float dot), tiled windows beside it or not. Nothing to set:
-// Hyprland works it out from the windows and tells it at each change as a custom event, "wsmode,<id>=float,...".
-// Shown by the glyph after the workspace dots (bar/items/WsModeSwitch.qml), whose click tiles them all again, as
-// SUPER + CTRL + F does.
+// Whether each workspace is tiled, floating or mixed (hypr/actions/wsmode.lua): it follows its windows, all tiled,
+// all floating (dragged out by the title bar, SUPER + SHIFT + F, the title bar's float dot) or some of each.
+// Hyprland tells it at each change as a custom event, "wsmode,<id>=float|mixed,...". Shown by the glyph after the
+// workspace dots (bar/items/WsModeSwitch.qml), whose click switches it, as SUPER + CTRL + F does: a tiled workspace
+// floats whole, the others tile whole.
 Singleton {
     id: root
 
-    property var floating: ({})            // id -> true; a workspace that isn't there is tiled
+    property var modes: ({})               // id -> "float" or "mixed"; a workspace that isn't there is tiled
 
-    function isFloating(id) {
-        return floating[id] === true;
+    function mode(id) {
+        return modes[id] ?? "tile";
     }
-    // every window you floated on workspace `id` tiled again
-    function tileAll(id) {
-        Hypr.call("wsmode", `tile_all(${id})`);
+    // workspace `id` floating whole, or tiled whole
+    function toggle(id) {
+        Hypr.call("wsmode", `toggle(${id})`);
     }
 
     Component.onCompleted: Hypr.call("wsmode", "announce()")
@@ -35,10 +35,10 @@ Singleton {
                 const next = {};
                 for (const pair of event.data.split(",").slice(1)) {
                     const [id, mode] = pair.split("=");
-                    if (id !== "" && mode === "float")
-                        next[Number(id)] = true;
+                    if (id !== "" && (mode === "float" || mode === "mixed"))
+                        next[Number(id)] = mode;
                 }
-                root.floating = next;
+                root.modes = next;
             }
         }
     }

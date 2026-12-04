@@ -10,13 +10,11 @@ hl.bind("SUPER + F", hl.dsp.window.fullscreen(), { description = "Toggle fullscr
 
 hl.bind("SUPER + SHIFT + F", require("actions.floating").toggle, { description = "Toggle floating and resize window" })
 
--- a window floats once dragged by its title bar, and snaps to the screen's edges (actions/snap.lua); these tile them
--- again
-hl.bind(
-	"SUPER + CTRL + F",
-	require("actions.wsmode").tile_all,
-	{ description = "Tile every floating window of the workspace" }
-)
+-- a window floats once dragged by its title bar and let go mid-screen, and tiles let go on an edge
+-- (actions/snap.lua); this floats the whole workspace, or tiles it whole when anything floats (actions/wsmode.lua)
+hl.bind("SUPER + CTRL + F", function()
+	require("actions.wsmode").toggle()
+end, { description = "Float the whole workspace, or tile it whole" })
 
 hl.bind("SUPER + P", require("actions.popout").toggle, { description = "Toggle picture-in-picture / popup mode" })
 

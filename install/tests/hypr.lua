@@ -414,30 +414,32 @@ windows[2].focus_history_id, windows[3].focus_history_id = 0, 1
 apps.focus_or_open("x-scheme-handler/https", "zen.desktop")()
 same(done, "a", "in front already: the next")
 
----------- dragging, snapping, floating workspaces ----------
+---------- dragging, the edges, floating workspaces ----------
 
-case("snapping")
--- a 1920 x 1080 screen right of another, a 32 px bar on top and a 73 px dock below
+case("dragging")
+-- two 1920 x 1080 screens side by side, a 32 px bar on top and a 73 px dock below; workspace 1 on the left one
 forget()
-local done, told = {}, {}
+local done, told, laid = {}, {}, {}
 local windows = {}
 local handlers = {}
+local function monitor(x, ws)
+	return {
+		x = x,
+		y = 0,
+		width = 1920,
+		height = 1080,
+		scale = 1,
+		transform = 0,
+		reserved = { top = 32, right = 0, bottom = 73, left = 0 },
+		active_workspace = { id = ws },
+	}
+end
 hl = {
 	on = function(name, f)
 		handlers[name] = f
 	end,
 	get_monitors = function()
-		return {
-			{
-				x = 1920,
-				y = 0,
-				width = 1920,
-				height = 1080,
-				scale = 1,
-				transform = 0,
-				reserved = { top = 32, right = 0, bottom = 73, left = 0 },
-			},
-		}
+		return { monitor(0, 1), monitor(1920, 2) }
 	end,
 	get_windows = function()
 		return windows
@@ -445,12 +447,15 @@ hl = {
 	get_workspace = function(id)
 		return { id = tonumber(id) }
 	end,
+	config = function(c)
+		done.warps = c.cursor.no_warps
+	end,
 	get_config = function(key)
 		local values = {
 			["general.gaps_in"] = { top = 4, right = 4, bottom = 4, left = 4 },
 			["general.gaps_out"] = { top = 8, right = 8, bottom = 8, left = 8 },
 			["general.border_size"] = 1,
-			["plugin.hyprbars.bar_height"] = 28,
+			["master.mfact"] = 0.5,
 		}
 		return values[key]
 	end,
@@ -461,6 +466,10 @@ hl = {
 				action.window.floating = action.on
 			elseif action.what == "tag" then
 				action.window.tags = action.tag == "+floated" and { "floated" } or {}
+			elseif action.what == "layout" then
+				laid[#laid + 1] = action.msg
+			elseif action.what == "at" and action.window ~= nil then
+				action.window.at = { x = action.x, y = action.y }
 			end
 		else
 			told[#told + 1] = action
@@ -470,12 +479,18 @@ hl = {
 		event = function(e)
 			return e
 		end,
+		layout = function(msg)
+			return { what = "layout", msg = msg }
+		end,
 		window = {
 			resize = function(r)
 				return { what = "size", x = r.x, y = r.y }
 			end,
 			move = function(m)
-				return { what = "at", x = m.x, y = m.y }
+				if m.workspace ~= nil then
+					return { what = "to", window = m.window, workspace = m.workspace }
+				end
+				return { what = "at", x = m.x, y = m.y, window = m.window }
 			end,
 			float = function(f)
 				return { what = "float", window = f.window, on = f.action == "enable" }
@@ -488,62 +503,118 @@ hl = {
 }
 local snap = require("actions.snap")
 local wsmode = require("actions.wsmode")
-local function box()
-	return ("%d %d %d %d"):format(done.at.x, done.at.y, done.size.x, done.size.y)
+local all = snap.screens()
+local function at(x, y)
+	return (snap.zone_at({ x = x, y = y }, all))
 end
-local room = { x = 1920, y = 32, w = 1920, h = 975 }
-same(snap.zone(room, { x = 1925, y = 500 }), "left", "the left edge")
-same(snap.zone(room, { x = 1925, y = 100 }), "topleft", "its top quarter")
-same(snap.zone(room, { x = 3835, y = 1000 }), "bottomright", "the right edge's bottom quarter")
-same(snap.zone(room, { x = 2500, y = 500 }), nil, "away from the edges")
-same(snap.zone(room, { x = 1925, y = 10 }), nil, "on the bar: it's the bar's")
-same(snap.zone(room, { x = 1925, y = 1050 }), nil, "on the dock")
+same(at(5, 500), "main", "the left screen's left edge: the main window")
+same(at(1900, 200), "first", "its right edge, upper half, 20 px in: the top of the stack (another screen there)")
+same(at(1850, 900), "last", "lower half, 70 px in: the bottom of the stack")
+same(at(1800, 500), nil, "120 px in: not the edge")
+same(at(1960, 500), "main", "the right screen's left edge, 40 px in: it touches the left one")
+same(at(3830, 500), "first", "its own right edge, 10 px in: the top of the stack")
+same(at(3780, 500), nil, "60 px in, nobody beside: not the edge")
+same(at(960, 0), "tile", "the top's middle, on the bar")
+same(at(960, 50), "tile", "just under the bar")
+same(at(100, 10), nil, "the bar's left end: the workspace dots")
 
-local win = { address = "0x1", floating = true, pinned = false, tags = {}, workspace = { id = 1 } }
-local drag = { tiled = false, super = false, box = { at = { x = 2400, y = 300 }, size = { x = 960, y = 540 } } }
-windows = { win }
-snap.drop(win, { x = 1921, y = 500 }, drag)
-same(box(), "1929 69 946 929", "a floating window to the left edge: the left half, inside gaps, border and title bar")
-done = {}
-snap.drop(win, { x = 3839, y = 40 }, drag)
-same(box(), "2885 69 946 446", "the right edge's top: its top quarter")
-done = {}
-snap.drop(win, { x = 2500, y = 500 }, drag)
-same(done.at, nil, "away from the edges: left where it is")
+-- where master would put it: workspace 1, the room 8..1912 x 40..999
+local function tiledwin(addr, x, y, w, h)
+	return {
+		address = addr,
+		floating = false,
+		pinned = false,
+		tags = {},
+		workspace = { id = 1 },
+		at = { x = x, y = y },
+		size = { x = w, y = h },
+	}
+end
+local function place(slot, list)
+	local p = snap.place(
+		all[1],
+		slot,
+		list,
+		0.5,
+		{ top = 4, right = 4, bottom = 4, left = 4 },
+		{ top = 8, right = 8, bottom = 8, left = 8 },
+		1
+	)
+	return ("%d %d %d %d"):format(p.x, p.y, p.w, p.h)
+end
+same(place("first", {}), "8 40 1904 959", "nothing tiled: the whole room")
+local main = tiledwin("0xa", 9, 69, 1902, 929)
+same(place("main", { main }), "8 40 948 959", "one tiled: the main window's half, by mfact")
+same(place("last", { main }), "964 40 948 959", "one tiled: the stack's half")
+main.size.x = 1262 -- the main window made wider: ⅔
+local stacked = tiledwin("0xb", 1281, 69, 630, 929)
+same(place("main", { main, stacked }), "8 40 1264 959", "the main window's width, as it is")
+same(place("first", { main, stacked }), "1280 40 632 476", "two tiled: the top of a stack of two")
+same(place("last", { main, stacked }), "1280 524 632 476", "and its bottom")
 
--- dragged again, still at its snapped size (the top right quarter, the last one), grabbed 900 px along its bar
-win.at, win.size, done = { x = 2885, y = 69 }, { x = 946, y = 446 }, {}
-snap.move(win, { x = 3785, y = 55 }, drag)
-same(box(), "2885 69 960 540", "a snapped window dragged away: its size before, from its top left corner")
-snap.move(win, { x = 1921, y = 500 }, drag)
-same(told[#told], "snap,1928,40,948,959", "the box, told to Quickshell during the drag")
-snap.cancel()
-same(told[#told], "snap,none", "and taken away")
+-- a floating window let go on the left edge: tiled, then made the main window
+local win = { address = "0x1", floating = true, pinned = false, tags = { "floated" }, workspace = { id = 1 } }
+win.at, win.size = { x = 600, y = 300 }, { x = 960, y = 540 }
+main.size.x, stacked.at.x, stacked.size.x = 946, 965, 946
+windows = { main, stacked, win }
+local drag = { tiled = false, super = false, box = { at = win.at, size = win.size } }
+snap.move(win, { x = 600, y = 500 }, drag)
+same(told[#told - 1]:match("^snapzones,0,32,32,975,"), "snapzones,0,32,32,975,", "the strips told as the drag starts")
+snap.move(win, { x = 5, y = 500 }, drag)
+same(told[#told], "snap,8,40,948,959", "the left edge: the main window's place shown")
+win.floating = true
+-- as Hyprland would tile it: the bottom of the stack
+local unfloat = hl.dispatch
+hl.dispatch = function(action)
+	unfloat(action)
+	if type(action) == "table" and action.what == "float" and not action.on then
+		win.at, win.size = { x = 965, y = 700 }, { x = 946, y = 300 }
+	end
+end
+snap.drop(win, { x = 5, y = 500 }, drag)
+same(win.floating, false, "tiled")
+same(table.concat(laid, " "), "swapwithmaster", "made the main window")
+same(told[#told], "snapzones,none", "the strips taken away")
+same(told[#told - 1], "snap,none", "and the place")
+same(done.warps, false, "the cursor left where it was let go, warps back on after")
+same(done.to, nil, "on its own workspace: not moved")
 
--- a tiled window dragged by its title bar: Hyprland tiled it back as the drag ended
-win = { address = "0x2", floating = false, pinned = false, tags = {}, workspace = { id = 1 } }
-windows = { win }
-drag = { tiled = true, super = false, box = { at = { x = 2400, y = 300 }, size = { x = 960, y = 540 } } }
-done = {}
-snap.drop(win, { x = 2500, y = 500 }, drag)
-same(win.floating, true, "a tiled window dragged by its title bar floats")
-same(box(), "2400 300 960 540", "where it was let go")
-same(wsmode.mode(1), "float", "its workspace is floating")
-same(told[#told], "wsmode,1=float", "told to the bar")
+-- the same window let go on the right edge's upper half, from the bottom of a stack of three
+laid, win.floating = {}, true
+local third = tiledwin("0xc", 965, 400, 946, 300)
+windows = { main, stacked, third, win }
+snap.drop(win, { x = 1900, y = 100 }, drag)
+same(table.concat(laid, " "), "swapprev noloop swapprev noloop", "walked up to the top of the stack")
 
-win.floating, win.tags, done = false, {}, {}
-drag.super = true
-snap.drop(win, { x = 2500, y = 500 }, drag)
-same(win.floating, false, "with SUPER held, it stays tiled")
-same(wsmode.mode(1), "tile", "and its workspace with it")
+-- let go on the right screen's inner edge while Hyprland gave it to the left one's workspace: moved there
+done, laid, win.floating = {}, {}, true
+win.workspace = { id = 1 }
+snap.drop(win, { x = 1960, y = 500 }, drag)
+same(done.to and done.to.workspace, 2, "moved to the strip's workspace")
 
-drag.super = false
-snap.drop(win, { x = 2500, y = 10 }, drag)
+-- a tiled window dragged out by its title bar and let go in the middle: floating where it was
+laid, done = {}, {}
+win.floating = false
+drag = { tiled = true, super = false, box = { at = { x = 600, y = 300 }, size = { x = 960, y = 540 } } }
+snap.drop(win, { x = 900, y = 500 }, drag)
+same(win.floating, true, "pulled out, let go in the middle: floats")
+same(("%d %d %d %d"):format(done.at.x, done.at.y, done.size.x, done.size.y), "600 300 960 540", "where it was let go")
+same(wsmode.mode(1), "mixed", "floating beside tiled windows: mixed")
+
+win.floating, win.tags = false, {}
+snap.drop(win, { x = 300, y = 10 }, drag)
 same(win.floating, false, "let go on the bar (to a workspace): tiled still")
+drag.super = true
+snap.drop(win, { x = 900, y = 500 }, drag)
+same(win.floating, false, "dragged with SUPER: Hyprland's, left tiled")
+drag.super, laid = false, {}
+snap.drop(win, { x = 5, y = 500 }, drag)
+same(win.floating, false, "pulled out and let go on an edge: tiled")
 
-snap.drop(win, { x = 3839, y = 500 }, drag)
-same(win.floating and box(), "2885 69 946 929", "pulled out to the right edge: floating, the right half")
-
+-- tiling again
+win.floating = true
+wsmode.mark(win, true)
+same(told[#told], "wsmode,1=mixed", "floated: the bar told")
 wsmode.tile_all(1)
 same(win.floating, false, "tile_all tiles it again")
 handlers["window.update_state"](win, { float = false })
@@ -552,6 +623,71 @@ same(told[#told], "wsmode,", "the bar told: no floating workspace")
 
 win.floating, win.pinned, win.tags = true, true, { "floated" }
 same(wsmode.mode(1), "tile", "the pinned popout doesn't count")
+win.pinned = false
+
+-- the switch: a tiled workspace floats whole, in a cascade centred on the screen
+hl.get_active_monitor = function()
+	return monitor(0, 1)
+end
+hl.dsp.window.center = function(c)
+	return { what = "centre", window = c.window }
+end
+local function counting(list, state)
+	local n = 0
+	for _, w in ipairs(list) do
+		n = n + ((w.floating == state) and 1 or 0)
+	end
+	return n
+end
+win.floating, win.tags = false, {}
+windows = { main, stacked, third, win }
+wsmode.toggle(1)
+same(counting(windows, true), 4, "toggled: every window floats")
+same(
+	("%d %d %d %d"):format(main.at.x, main.at.y, done.size.x, done.size.y),
+	"432 202 960 540",
+	"the main window at the back, top left"
+)
+same(("%d %d"):format(win.at.x, win.at.y), "528 298", "the last of the stack in front, 3 × 32 px on")
+same(wsmode.mode(1), "float", "all floating: floating")
+same(told[#told], "wsmode,1=float", "the bar told")
+
+-- a new window on a floating workspace floats, at the floating size, 32 px past the cascade's last
+done = {}
+local new = tiledwin("0xd", 0, 0, 100, 100)
+new.monitor = monitor(0, 1)
+windows[#windows + 1] = new
+handlers["window.open"](new)
+same(new.floating, true, "opened on a floating workspace: floats")
+same(("%d %d"):format(done.size.x, done.size.y), "960 540", "at the floating size")
+same(("%d %d"):format(new.at.x, new.at.y), "560 330", "past the last one")
+
+-- one snapped back in: mixed; the switch then tiles them all
+new.floating = false
+handlers["window.update_state"](new, { float = false })
+same(told[#told], "wsmode,1=mixed", "one tiled among floating ones: mixed")
+wsmode.toggle(1)
+same(counting(windows, false), 5, "toggled from mixed: every window tiles")
+for _, w in ipairs(windows) do
+	handlers["window.update_state"](w, { float = false })
+end
+same(told[#told], "wsmode,", "all tiled: tiled, the bar told")
+
+-- a new window on a tiled workspace tiles
+local other = tiledwin("0xe", 0, 0, 100, 100)
+windows[#windows + 1] = other
+handlers["window.open"](other)
+same(other.floating, false, "opened on a tiled workspace: tiles")
+
+-- an empty workspace switched to floating: its first window floats
+windows = {}
+wsmode.toggle(3)
+same(told[#told], "wsmode,3=float", "empty, switched: floating")
+local first = tiledwin("0xf", 0, 0, 100, 100)
+first.workspace = { id = 3 }
+windows = { first }
+handlers["window.open"](first)
+same(first.floating, true, "its first window floats")
 
 if failed > 0 then
 	print(("  %d of %d checks failed"):format(failed, count))

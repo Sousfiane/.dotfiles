@@ -100,6 +100,7 @@ Singleton {
     // a workspace tiled or floating (bar/items/WsModeSwitch.qml)
     readonly property string wsTile: glyph(0xEB56)      // cod-split_horizontal: a main window and the stack
     readonly property string wsFloat: glyph(0xEB23)     // cod-multiple_windows: windows floating
+    readonly property string wsMixed: glyph(0xEAE3)     // cod-editor_layout: tiled and floating windows
 
     // screenshot modes
     readonly property string shotRegion: glyph(0xF019E)
