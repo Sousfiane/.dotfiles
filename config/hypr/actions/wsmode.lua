@@ -6,9 +6,9 @@
 -- (config/rules.lua), so a file picker doesn't change a workspace. A tiled window Hyprland floats for a drag
 -- (actions/windrag.lua tells which) counts as tiled until it's let go.
 -- The switch, SUPER + CTRL + F and the glyph after the bar's workspace dots (quickshell/services/windows/WsMode.qml):
--- a tiled workspace floats whole, its windows at the floating size (SUPER + SHIFT + F's) in a cascade centred on the
--- screen, each OFFSET px right of and below the one before, the main window at the back; a floating or mixed one
--- tiles whole. Switched while empty, it's floating until a window opens there, or until it's gone (left empty).
+-- a tiled or mixed workspace (the bar shows both tiled) floats whole, its tiled windows at the floating size
+-- (SUPER + SHIFT + F's) in a cascade centred on the screen, each OFFSET px right of and below the one before, the main
+-- window at the back; a floating one tiles whole. Switched while empty, it's floating until a window opens there, or until it's gone (left empty).
 -- A new window joins its workspace: it floats on a floating one, at the floating size, OFFSET past the floating
 -- window furthest down the cascade (centred when there's none, or no room past it); it tiles otherwise.
 -- The bar is told at each change as a custom event, "wsmode,<id>=float|mixed,..." (a workspace not there is tiled).
@@ -220,14 +220,14 @@ function M.float_all(id)
 	end
 end
 
--- SUPER + CTRL + F and the bar's glyph: a tiled workspace floats, a floating or mixed one tiles
+-- SUPER + CTRL + F and the bar's glyph: a floating workspace tiles, a tiled or mixed one floats
 function M.toggle(id)
 	id = workspace(id)
 	if id ~= nil then
-		if M.mode(id) == "tile" then
-			M.float_all(id)
-		else
+		if M.mode(id) == "float" then
 			M.tile_all(id)
+		else
+			M.float_all(id)
 		end
 	end
 end

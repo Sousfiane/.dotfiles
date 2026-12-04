@@ -7,8 +7,8 @@ import qs.services.util
 // Whether each workspace is tiled, floating or mixed (hypr/actions/wsmode.lua): it follows its windows, all tiled,
 // all floating (dragged out by the title bar, SUPER + SHIFT + F, the title bar's float dot) or some of each.
 // Hyprland tells it at each change as a custom event, "wsmode,<id>=float|mixed,...". Shown by the glyph after the
-// workspace dots (bar/items/WsModeSwitch.qml), whose click switches it, as SUPER + CTRL + F does: a tiled workspace
-// floats whole, the others tile whole.
+// workspace dots (bar/items/WsModeSwitch.qml), whose click switches it, as SUPER + CTRL + F does: a tiled or mixed
+// workspace floats whole, a floating one tiles whole.
 Singleton {
     id: root
 

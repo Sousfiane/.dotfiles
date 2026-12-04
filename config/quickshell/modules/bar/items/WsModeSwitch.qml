@@ -6,7 +6,7 @@ import qs.services.windows
 
 // After the workspace dots: whether the workspace this monitor shows is tiled (three tiles: a pane beside two) or floating (stacked
 // windows), as services/windows/WsMode.qml has it. A mixed one, tiled windows with floating ones over them, shows as
-// tiled. A click switches it: a tiled one floats whole, the others (a mixed one too) tile whole.
+// tiled. A click switches what it shows: a tiled one (a mixed one too) floats whole, a floating one tiles whole.
 BarButton {
     id: root
     required property ShellScreen screen

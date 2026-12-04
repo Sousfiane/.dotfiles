@@ -665,7 +665,9 @@ new.floating = false
 handlers["window.update_state"](new, { float = false })
 same(told[#told], "wsmode,1=mixed", "one tiled among floating ones: mixed")
 wsmode.toggle(1)
-same(counting(windows, false), 5, "toggled from mixed: every window tiles")
+same(counting(windows, true), 5, "toggled from mixed (shown tiled): every window floats")
+wsmode.toggle(1)
+same(counting(windows, false), 5, "toggled from floating: every window tiles")
 for _, w in ipairs(windows) do
 	handlers["window.update_state"](w, { float = false })
 end
