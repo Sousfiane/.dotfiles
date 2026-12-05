@@ -247,16 +247,40 @@ local function rescuing(wanted)
 	return overdue
 end
 
+-- A screen gone keeps its room GRACE ms too, so the others don't move there and back as it blinks out (a DisplayPort
+-- screen waking, its link dropping): moving them has every app redraw while the screens come and go. Back by then, it
+-- comes back where it was. At once as Hyprland starts or reloads, nothing being held then.
+local room = {} -- output -> its width as last placed, while it's connected or held
+local away = {} -- output -> the timer that ends its room
+
+local function hold(here)
+	for output in pairs(room) do
+		if here[output] ~= nil then
+			if away[output] ~= nil then
+				away[output]:set_enabled(false)
+				away[output] = nil
+			end
+		elseif away[output] == nil then
+			away[output] = hl.timer(function()
+				away[output], room[output] = nil, nil
+				M.apply()
+			end, { timeout = GRACE, type = "oneshot" })
+		end
+	end
+end
+
 ---------- applying it ----------
 
 -- gives Hyprland the rules that changed
 function M.apply()
 	adopt()
-	local wanted = {}
+	local wanted, here = {}, {}
 	for _, s in ipairs(screens) do
 		wanted[s.output] = settings(s)
+		here[s.output] = live(s.output)
 	end
 	local rescue = rescuing(wanted)
+	hold(here)
 	local x, left = 0, true
 	local again = {}
 	for _, s in ipairs(screens) do
@@ -264,13 +288,15 @@ function M.apply()
 		if rescue then
 			set.disabled = false
 		end
-		local m = live(s.output)
+		local m = here[s.output]
+		local w = m ~= nil and width(set, m) or room[s.output]
+		room[s.output] = w
 		-- every field, each time: a rule leaves what it doesn't say as it was
 		local rule = {
 			output = s.output,
 			mode = set.mode,
-			-- not there: placed when it is (monitor.added)
-			position = m ~= nil and ("%dx0"):format(x) or "auto",
+			-- not there nor held: placed when it is (monitor.added)
+			position = w ~= nil and ("%dx0"):format(x) or "auto",
 			scale = set.scale,
 			transform = set.transform,
 			vrr = set.vrr,
@@ -279,9 +305,9 @@ function M.apply()
 			max_avg_luminance = -1 - set.vrr,
 			disabled = set.disabled,
 		}
-		if m ~= nil then
+		if w ~= nil then
 			if left or not set.disabled then
-				x = x + width(set, m)
+				x = x + w
 			end
 			left = left and set.disabled
 		end
