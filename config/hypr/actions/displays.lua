@@ -204,7 +204,11 @@ local function width(set, m)
 end
 
 -- Every connected screen is turned off (the one left on was unplugged): they come on after all, until there's
--- another.
+-- another. At once as Hyprland starts or reloads; after a screen went, not before GRACE: a DisplayPort screen waking
+-- from standby is unplugged a few seconds (8 seen), all of them together at times. A screen turned on then and off
+-- again as they come back cut the Wayland clients binding its output off (libwayland: "global wl_output is
+-- unavailable"): the apps, the portals and XWayland.
+local GRACE = 20000 -- ms
 local function stranded(wanted)
 	local any = false
 	for _, m in ipairs(connected()) do
@@ -218,6 +222,31 @@ local function stranded(wanted)
 	return any
 end
 
+-- whether the screens turned off come on: stranded, at once when no screen went (`lost`), else GRACE ms without one
+-- coming back. On, they stay on as screens go, till there's one that isn't turned off
+local overdue, waiting, lost = false, nil, false
+local function rescuing(wanted)
+	if not stranded(wanted) then
+		overdue, lost = false, false
+		if waiting ~= nil then
+			waiting:set_enabled(false)
+			waiting = nil
+		end
+		return false
+	end
+	if not lost then
+		overdue = true
+	end
+	if not overdue and waiting == nil then
+		waiting = hl.timer(function()
+			waiting = nil
+			overdue = true
+			M.apply()
+		end, { timeout = GRACE, type = "oneshot" })
+	end
+	return overdue
+end
+
 ---------- applying it ----------
 
 -- gives Hyprland the rules that changed
@@ -227,7 +256,7 @@ function M.apply()
 	for _, s in ipairs(screens) do
 		wanted[s.output] = settings(s)
 	end
-	local rescue = stranded(wanted)
+	local rescue = rescuing(wanted)
 	local x, left = 0, true
 	local again = {}
 	for _, s in ipairs(screens) do
@@ -512,6 +541,9 @@ end
 
 hl.on("hyprland.start", recheck)
 hl.on("monitor.added", recheck)
-hl.on("monitor.removed", recheck)
+hl.on("monitor.removed", function()
+	lost = true
+	recheck()
+end)
 
 return M

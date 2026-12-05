@@ -52,7 +52,7 @@ local IIYAMA = "desc:Acme Office 60"
 local TV = "desc:Acme Big TV"
 local STATE = HOME .. "/.local/state/hypr/"
 
-local monitors, rules, timers, events, commands
+local monitors, rules, timers, events, commands, handlers
 
 local function screen(name, output, on, modes)
 	local list = {}
@@ -73,7 +73,7 @@ end
 -- loads config/monitors.lua, as a start or a reload does
 local function load()
 	forget()
-	rules, timers, events, commands = {}, {}, {}, {}
+	rules, timers, events, commands, handlers = {}, {}, {}, {}, {}
 	hl = {
 		monitor = function(rule)
 			rules[rule.output] = rule
@@ -98,7 +98,10 @@ local function load()
 		config = function(c)
 			hl.configured = c
 		end,
-		on = function() end,
+		on = function(name, f)
+			handlers[name] = handlers[name] or {}
+			table.insert(handlers[name], f)
+		end,
 		dispatch = function() end,
 		exec_cmd = function(cmd)
 			commands[#commands + 1] = cmd
@@ -136,6 +139,14 @@ local function pass(ms)
 		t.on = false
 		t.f()
 	end
+end
+
+-- Hyprland's event `name`, and what it has displays.lua do 300 ms later
+local function emit(name)
+	for _, f in ipairs(handlers[name] or {}) do
+		f()
+	end
+	pass(300)
 end
 
 -- "1920x1080@165 1920x0 s1 t0 v0 on"
@@ -268,8 +279,48 @@ same(rule(ASUS):match("%a+$") .. rule(IIYAMA):match("%a+$"), "offoff", "the othe
 d.power(TV, false, true)
 same(rule(TV):match("%a+$"), "on", "never the last one")
 table.remove(monitors, 1)
-d.apply()
+emit("monitor.removed")
+same(rule(ASUS):match("%a+$") .. rule(IIYAMA):match("%a+$"), "offoff", "unplugged: not at once")
+pass(20000)
 same(rule(ASUS):match("%a+$") .. rule(IIYAMA):match("%a+$"), "onon", "unplugged: the others come back")
+
+case("screens waking from standby")
+d = fresh()
+local asus, iiyama = monitors[2], monitors[3]
+monitors[2], monitors[3] = nil, nil
+emit("monitor.removed")
+emit("monitor.removed")
+same(rule(TV):match("%a+$"), "off", "unplugged a moment: the TV stays off")
+monitors[2], monitors[3] = asus, iiyama
+emit("monitor.added")
+emit("monitor.added")
+pass(20000)
+same(rule(TV):match("%a+$"), "off", "back: still off")
+monitors[2], monitors[3] = nil, nil
+emit("monitor.removed")
+emit("monitor.removed")
+pass(20000)
+same(rule(TV):match("%a+$"), "on", "gone for good: on")
+monitors[2], monitors[3] = asus, iiyama
+emit("monitor.added")
+same(rule(TV):match("%a+$"), "off", "back: off again")
+
+case("starting with only screens turned off")
+os.remove(STATE .. "main")
+write(STATE .. "displays", SETUP)
+monitors = { screen("HDMI-A-1", TV, false, { { 3840, 2160, 60 } }) }
+d = load()
+emit("hyprland.start")
+same(rule(TV):match("%a+$"), "on", "on at once")
+monitors[2] = screen("DP-9", "desc:Acme Spare", false, { { 1920, 1080, 60 } })
+d.set("desc:Acme Spare", { disabled = true })
+d.keep()
+monitors[2] = nil
+emit("monitor.removed")
+same(rule(TV):match("%a+$"), "on", "a screen going doesn't turn it off")
+plug()
+emit("monitor.added")
+same(rule(TV):match("%a+$"), "off", "the others back: off")
 
 case("an off screen between two")
 d = fresh()
