@@ -98,3 +98,21 @@ The hub's Appearance page does the same.
 - `~/.local/state/theme/`, out of the repo: the palette and fonts picked, and `current.json` (`current.lua` for Hyprland), all of it merged by `config/theme/merge.py`. It's the one file every app reads
 
 A switch runs `config/theme/apply.py`: it merges, then runs each script in `config/theme/apps/`; one that fails is told in a notification and run again, alone, the next time; a script or template that changed is run again too (`theme apply`: all of them, at once). Nautilus, Spotify and Zen change as they run, through a script of ours in each (`local/share/nautilus-python`, `config/spicetify/Extensions/live-theme.js`, `install/zen` with `install.sh zen`); without it they take the theme the next time they open. A new app is a new script there; its header says what it writes and how the app takes the change. Quickshell, Neovim and zsh follow `current.json` by themselves. The files these scripts write aren't in the repo: change `theme.json`, the palette or the script instead.
+
+## Screens: apps cut off at wake
+
+**The bug.** Waking from screen-off, the DisplayPort screens drop their connection for a moment (NVIDIA and the monitors, not the config), sometimes all of them at once. `hypr/actions/displays.lua` then had no screen left on and lit the TV, which went off again as the DPs came back, all within a second. A screen that appears and disappears that fast kills the Wayland apps that are slow to answer: Hyprland deletes the screen as soon as no app holds it, and an app told of it but not yet holding it is disconnected (`wl_registry: error 0: global wl_output (76) is unavailable` in the journal). XWayland goes with it, so Discord, Zen, the portals and EasyEffects die, and an X11 app opened afterwards shows no window. The real fix belongs in Hyprland, which should keep a deleted screen a few seconds for late apps; reported upstream in discussion [#16211](https://github.com/hyprwm/Hyprland/discussions/16211).
+
+**The fix (config side).** After a screen goes, `displays.lua` waits 20 s (`GRACE`) before acting on it:
+
+- the TV, or any screen turned off, comes on only after 20 s with no screen back
+- the screens left keep their places 20 s, so they don't move there and back as one blinks out; one back by then comes back where it was
+
+**Where it gets in the way:**
+
+- unplugging or losing the last screen that's on (the TV turned off): 20 s of black before the TV comes on
+- a screen unplugged for good leaves its room empty for 20 s; between two screens that are on, the cursor can't cross that gap until the others close up
+- start and reload (`theme apply`, input settings) don't wait: a reload while every DP is asleep and unplugged lights the TV at once
+- a DP taking just over 20 s to come back (the longest seen is 8 s) lights the TV just before it, and the crash can happen again
+
+**Not covered.** A single DP flapping on its own (DP-2 drops its link for ~1.5 s when it wakes or is replugged), and Hyprland's own `FALLBACK` screen, made when none is left and removed ~0.4 s later, are the same appear-and-disappear; the config can't stop either. Apps cut off again with no TV in the logs means one of these: the fix is then a Hyprland patch or plugin. A monitor setting like "DP deep sleep" off, where a monitor has one, may keep its link up while it sleeps.
