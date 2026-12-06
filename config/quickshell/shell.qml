@@ -38,7 +38,6 @@ ShellRoot {
     PowerPanel {}
     WsPanel {}
     WsDragChip {}
-    SnapPreview {}
     HubPanel {}
     PagePanels {}
     SharePanel {}

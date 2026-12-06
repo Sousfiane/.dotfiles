@@ -1,7 +1,7 @@
 -- The screens: no screen is named in the config. Each is set up in Quickshell, its displays panel (SUPER + O) or the
 -- hub's settings, and kept in ~/.local/state/hypr/displays, one screen a line, left to right: its output (how a rule
 -- names it, "desc:" and its make, model and serial when that's unique, else its port), then key=value, by tabs:
---   mode, scale, transform, vrr, disabled   as in hl.monitor(); without them, its preferred mode at Hyprland's scale,
+--   mode, scale, transform, vrr, disabled   as in hl.monitor(); without them, its preferred mode at Hyprland's scale, on
 -- A screen the file doesn't name is put right of those it names, by port. So any machine, any screen, works as it
 -- comes, and a cable moved to another port keeps its screen's settings.
 --

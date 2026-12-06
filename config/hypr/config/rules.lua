@@ -1,4 +1,5 @@
 local theme = require("lib.theme")
+local floating = require("actions.floating")
 local popout = require("actions.popout")
 
 hl.window_rule({
@@ -24,27 +25,18 @@ hl.window_rule({
 	no_focus = true,
 })
 
--- small utilities that always float: half the screen each way, smaller than a window floated by hand (two thirds,
--- actions/wsmode.lua's FRACTION), which they don't need
-local UTILITY = 0.5
 hl.window_rule({
 	name = "floating-windows",
 	match = {
-		class = "^(" .. table.concat({
-			"org.localsend.localsend_app",
-			"FloatingTerm",
-			"nm-connection-editor",
-			"org.gnome.NautilusPreviewer",
-			"hyprland-share-picker",
-		}, "|") .. ")$",
+		class = "^(org.localsend.localsend_app|FloatingTerm|nm-connection-editor|org.gnome.NautilusPreviewer|hyprland-share-picker)$",
 	},
 	float = true,
 	center = true,
-	size = { "monitor_w*" .. UTILITY, "monitor_h*" .. UTILITY },
+	size = { "monitor_w*" .. floating.fraction, "monitor_h*" .. floating.fraction }, -- the same as SUPER + SHIFT + F
 })
 
 -- Each workspace has its theme: an app's windows open on its workspace, shown as they do. 1 terminal, 2 browser,
--- 3 chat, 4 games, 5 media, 6 creation. Anything else opens where you are, at the bottom of the stack.
+-- 3 chat, 4 games, 5 media, 6 creation. Anything else opens where you are, next to the focused window in the strip.
 -- Only where a window opens: it can be moved anywhere after. They're on no screen in particular.
 
 -- the floating terminal (FloatingTerm) is another class: it stays where you are

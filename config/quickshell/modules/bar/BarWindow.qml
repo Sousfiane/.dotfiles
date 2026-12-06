@@ -151,9 +151,8 @@ PanelWindow {
             }
         }
 
-        // the mode of the workspace shown (full width, half width, floating) and its menu, right after the dots
-        WsModeSwitch {
-            id: modeSwitch
+        // the scrolling layout's columns, right after the dots
+        StripMap {
             screen: win.screen
             anchors {
                 left: wsIcons.right
