@@ -4,7 +4,9 @@
     const link = document.querySelector('link.userCSS[href*="colors.css"]');
     if (!link)
         return;
-    const style = document.body.appendChild(document.createElement("style"));
+    // right after it, not at the end: user.css stays later, so the theme's own overrides of the colors still win
+    const style = document.createElement("style");
+    link.after(style);
 
     async function follow() {
         try {
