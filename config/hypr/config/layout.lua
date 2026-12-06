@@ -11,9 +11,7 @@ hl.config({
 	},
 
 	scrolling = {
-		-- a new column takes ⅔ of the screen: one of the widths SUPER + R steps through (explicit_column_widths)
-		column_width = 0.667,
-		-- the focused column is brought to the middle of the screen, not just far enough to be seen
-		focus_fit_method = 0,
+		-- a new column takes half of the screen: one of the widths SUPER + R steps through (explicit_column_widths)
+		column_width = 0.5,
 	},
 })
