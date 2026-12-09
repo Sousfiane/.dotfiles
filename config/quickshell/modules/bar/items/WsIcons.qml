@@ -1,7 +1,6 @@
 import Quickshell
 import Quickshell.Hyprland
 import QtQuick
-import QtQuick.Layouts
 import qs.config
 import qs.services.shell
 import qs.services.util
@@ -65,8 +64,11 @@ Item {
     implicitWidth: row.implicitWidth
     implicitHeight: Theme.barHeight
 
-    // cells touch, so the whole strip is clickable; the gap between dots is inside each cell
-    RowLayout {
+    // cells touch, so the whole strip is clickable; the gap between dots is inside each cell.
+    // A Row, not a RowLayout: the layout rounds each cell's width on its own, so while the pill
+    // squashes across, the shrinking and growing cells stop adding up and everything after them
+    // twitches a pixel.
+    Row {
         id: row
         anchors.verticalCenter: parent.verticalCenter
         spacing: 0
@@ -106,6 +108,7 @@ Item {
                     id: dot
 
                     anchors.centerIn: parent
+                    anchors.alignWhenCentered: false   // rounding would make the pill's edges jitter as it resizes
                     width: root.taking ? root.targetWidth : workspace.born ? (workspace.shown ? root.pillWidth : root.dotSize) : 0
                     height: root.taking ? root.targetHeight : root.dotSize
                     radius: height / 2
