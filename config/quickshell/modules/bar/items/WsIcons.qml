@@ -105,12 +105,12 @@ Item {
                 Rectangle {
                     id: dot
 
-                    readonly property real grow: mouse.containsMouse && !workspace.shown ? 2 : 0
-
                     anchors.centerIn: parent
-                    width: root.taking ? root.targetWidth : workspace.born ? (workspace.shown ? root.pillWidth : root.dotSize) + dot.grow : 0
-                    height: root.taking ? root.targetHeight : root.dotSize + dot.grow
+                    width: root.taking ? root.targetWidth : workspace.born ? (workspace.shown ? root.pillWidth : root.dotSize) : 0
+                    height: root.taking ? root.targetHeight : root.dotSize
                     radius: height / 2
+                    // a hovered dot grows by scaling, so its cell keeps its width and the others stay put
+                    scale: mouse.containsMouse && !workspace.shown && !root.taking ? (root.dotSize + 2) / root.dotSize : 1
 
                     color: root.taking ? (workspace.aimed ? Theme.accent : Theme.withAlpha(workspace.shown ? Theme.accent : Theme.fg, workspace.shown ? 0.28 : 0.12)) : workspace.modelData.urgent ? Theme.urgent : workspace.cardOpen || workspace.shown || workspace.ghost ? Theme.accent : Theme.dim
                     // the shown pill dims when another monitor has focus; a dragged dot fades while
@@ -121,6 +121,11 @@ Item {
                         Anim {}
                     }
                     Behavior on height {
+                        Anim {
+                            duration: Motion.fast
+                        }
+                    }
+                    Behavior on scale {
                         Anim {
                             duration: Motion.fast
                         }
