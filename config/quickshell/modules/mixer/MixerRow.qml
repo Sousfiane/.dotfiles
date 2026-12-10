@@ -3,6 +3,7 @@ import QtQuick
 import QtQuick.Layouts
 import qs.config
 import qs.services.hardware
+import qs.services.windows
 import qs.components.ui
 
 // A stream or device in the mixer: name, volume slider and mute, and for a stream the device it plays to
@@ -30,7 +31,10 @@ SelectableCard {
     readonly property string appName: props["application.name"] || props["application.process.binary"] || ""
     readonly property string title: device ? (node.description || node.nickname || node.name) : (appName || node.description || node.name)
     readonly property string subtitle: device ? "" : (props["media.name"] || "")
-    readonly property string iconName: props["application.icon-name"] || appName.toLowerCase()
+    // the icon the app names, else its desktop entry's, as the dock finds it (Zen names none, and its icon isn't "zen"
+    // but its entry's "zen-browser"), else one named after it
+    readonly property var entry: device ? null : (Apps.entryFor(props["application.name"]) ?? Apps.entryFor(props["application.process.binary"]) ?? Apps.entryFor(node?.name))
+    readonly property string iconName: props["application.icon-name"] || entry?.icon || appName.toLowerCase()
 
     implicitHeight: body.implicitHeight + 20
 
