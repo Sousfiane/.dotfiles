@@ -1,7 +1,7 @@
 -- The screens: no screen is named in the config. Each is set up in Quickshell, its displays panel (SUPER + O) or the
 -- hub's settings, and kept in ~/.local/state/hypr/displays, one screen a line, left to right: its output (how a rule
 -- names it, "desc:" and its make, model and serial when that's unique, else its port), then key=value, by tabs:
---   mode, scale, transform, vrr, disabled   as in hl.monitor(); without them, its preferred mode at Hyprland's scale, on
+--   mode, scale, transform, vrr, disabled   as in hl.monitor(); without them, its preferred mode at Hyprland's scale, turned on
 -- A screen the file doesn't name is put right of those it names, by port. So any machine, any screen, works as it
 -- comes, and a cable moved to another port keeps its screen's settings.
 --
@@ -24,6 +24,8 @@ local M = {}
 local state = require("lib.state")
 
 local TRIAL = 15
+-- ms: screens turned off stay off this long after a screen went, and a screen gone keeps its room (rescuing, hold)
+local GRACE = 20000
 
 local greeter = os.getenv("QS_GREETER_HOME") ~= nil
 local DIR = greeter and os.getenv("QS_GREETER_HOME") .. "/.local/state/hypr/" or state.DIR
@@ -31,6 +33,19 @@ local DIR = greeter and os.getenv("QS_GREETER_HOME") .. "/.local/state/hypr/" or
 local screens = {} -- in order, left to right: { output, want = { mode, scale, transform, vrr, disabled }, kept }
 local trial = nil -- { output, want }, what's tried instead of its saved changes
 local sent = {} -- output -> its rule as last given to Hyprland: { text, vrr }
+local trial_timer = nil -- counts the trial down (try)
+local overdue, waiting, lost = false, nil, false -- the screens turned off coming on (rescuing)
+local room = {} -- output -> its width as last placed, while it's connected or held (hold)
+local away = {} -- output -> the timer that ends its room
+local telling = nil -- the timer that tells X11 its primary (set_main)
+
+-- stops the timer `t`, if there is one; nil, for the variable that held it
+local function cancel(t)
+	if t ~= nil then
+		t:set_enabled(false)
+	end
+	return nil
+end
 
 ---------- the file ----------
 
@@ -208,7 +223,6 @@ end
 -- from standby is unplugged a few seconds (8 seen), all of them together at times. A screen turned on then and off
 -- again as they come back cut the Wayland clients binding its output off (libwayland: "global wl_output is
 -- unavailable"): the apps, the portals and XWayland.
-local GRACE = 20000 -- ms
 local function stranded(wanted)
 	local any = false
 	for _, m in ipairs(connected()) do
@@ -224,14 +238,9 @@ end
 
 -- whether the screens turned off come on: stranded, at once when no screen went (`lost`), else GRACE ms without one
 -- coming back. On, they stay on as screens go, till there's one that isn't turned off
-local overdue, waiting, lost = false, nil, false
 local function rescuing(wanted)
 	if not stranded(wanted) then
-		overdue, lost = false, false
-		if waiting ~= nil then
-			waiting:set_enabled(false)
-			waiting = nil
-		end
+		overdue, lost, waiting = false, false, cancel(waiting)
 		return false
 	end
 	if not lost then
@@ -250,16 +259,10 @@ end
 -- A screen gone keeps its room GRACE ms too, so the others don't move there and back as it blinks out (a DisplayPort
 -- screen waking, its link dropping): moving them has every app redraw while the screens come and go. Back by then, it
 -- comes back where it was. At once as Hyprland starts or reloads, nothing being held then.
-local room = {} -- output -> its width as last placed, while it's connected or held
-local away = {} -- output -> the timer that ends its room
-
 local function hold(here)
 	for output in pairs(room) do
 		if here[output] ~= nil then
-			if away[output] ~= nil then
-				away[output]:set_enabled(false)
-				away[output] = nil
-			end
+			away[output] = cancel(away[output])
 		elseif away[output] == nil then
 			away[output] = hl.timer(function()
 				away[output], room[output] = nil, nil
@@ -347,9 +350,9 @@ local function main()
 end
 
 -- the one X11 is told: the main one, or while it's off the first that's on, left to right
-local function primary(wanted)
+local function primary(chosen)
 	local on = hl.get_monitors()
-	local order = { wanted }
+	local order = { chosen }
 	for _, s in ipairs(screens) do
 		order[#order + 1] = s.output
 	end
@@ -364,20 +367,17 @@ end
 
 -- XWayland forgets its primary as that screen goes, so it's told again at every change; only when it isn't already.
 -- Not at the login screen, which has no X11 app.
-local telling = nil
 local function set_main()
-	local wanted = main()
-	hl.config({ cursor = { default_monitor = wanted or "" } })
-	if wanted == nil or greeter then
+	local chosen = main()
+	hl.config({ cursor = { default_monitor = chosen or "" } })
+	if chosen == nil or greeter then
 		return
 	end
-	if telling ~= nil then
-		telling:set_enabled(false)
-	end
+	telling = cancel(telling)
 	-- once XWayland has the screens as they are now
 	telling = hl.timer(function()
 		telling = nil
-		local name = primary(wanted)
+		local name = primary(chosen)
 		if name ~= nil then
 			hl.exec_cmd(
 				("xrandr --query | grep -q '^%s connected primary' || xrandr --output '%s' --primary"):format(
@@ -403,14 +403,8 @@ end
 
 ---------- what the panel calls ----------
 
-local timer = nil
-
 local function stop()
-	trial = nil
-	if timer ~= nil then
-		timer:set_enabled(false)
-		timer = nil
-	end
+	trial, trial_timer = nil, cancel(trial_timer)
 end
 
 function M.revert()
@@ -466,8 +460,8 @@ local function try(output, want)
 	trial = { output = output, want = want }
 	M.apply()
 	-- counted once the change is made: it can freeze everything for seconds (NVIDIA's flip timeouts)
-	timer = hl.timer(function()
-		timer = hl.timer(M.revert, { timeout = TRIAL * 1000, type = "oneshot" })
+	trial_timer = hl.timer(function()
+		trial_timer = hl.timer(M.revert, { timeout = TRIAL * 1000, type = "oneshot" })
 		tell("trial," .. TRIAL)
 	end, { timeout = 200, type = "oneshot" })
 end
@@ -514,7 +508,9 @@ end
 
 -- the main screen, at once
 function M.main(output)
-	state.write("main", output .. "\n")
+	if not greeter then -- the login screen never writes the user's files
+		state.write("main", output .. "\n")
+	end
 	set_main()
 	tell("done")
 end
