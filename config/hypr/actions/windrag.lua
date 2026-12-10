@@ -11,6 +11,8 @@
 -- resize and a click never do.
 local M = {}
 
+local strip = require("actions.strip")
+
 local STATE_CHANGE = 128 -- Desktop::FOCUS_REASON_DESKTOP_STATE_CHANGE (FocusState.hpp)
 local START = 8 -- px along with the cursor before it's a drag
 local SLACK = 4 -- px the window may be off by (rounding)
@@ -75,6 +77,8 @@ hl.on("window.active", function(w, reason)
 	if reason ~= STATE_CHANGE or w == nil then
 		return
 	end
+	-- every drag starts and ends here, a resize too: the columns may have changed (the minimap)
+	strip.tell()
 	if dragging and watch ~= nil and w.address == watch.window.address then
 		dragging, last, watch = false, watch, nil
 		tell("end", hl.get_cursor_pos())

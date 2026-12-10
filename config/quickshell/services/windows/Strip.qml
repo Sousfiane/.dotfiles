@@ -11,8 +11,9 @@ import qs.services.util
 // scrolled out of view lying outside their monitor.
 //
 // The positions come from Hyprland's window list, refreshed on the events that move windows (focus, a
-// window opening, closing or moving, a workspace switching). Resizing a column (SUPER + R, dragging an
-// edge) sends no event, so while a monitor shows two windows or more the list is also read twice a second.
+// window opening, closing or moving, a workspace switching). Resizing or swapping columns (SUPER + R,
+// dragging an edge, SUPER + SHIFT + H/L) sends none: the Hyprland config sends "strip" then
+// (hypr/actions/strip.lua).
 Singleton {
     id: root
 
@@ -76,26 +77,9 @@ Singleton {
 
     // ---------- keeping the positions fresh ----------
 
-    // a monitor shows two windows or more: only then can a column change size or scroll out of view
-    readonly property bool busy: Hyprland.monitors.values.filter(m => {
-        const ws = m.activeWorkspace?.id;
-        let n = 0;
-        for (const t of Hyprland.toplevels.values)
-            if (t.workspace?.id === ws && ++n > 1)
-                return true;
-        return false;
-    }).length > 0
-
     Timer {
         id: soon
         interval: 50                 // a burst of events (a switch sends several) is read once
-        onTriggered: Hyprland.refreshToplevels()
-    }
-
-    Timer {
-        running: root.busy
-        interval: 500
-        repeat: true
         onTriggered: Hyprland.refreshToplevels()
     }
 
@@ -120,7 +104,12 @@ Singleton {
             case "fullscreen":
             case "workspacev2":
             case "moveworkspacev2":
+            case "configreloaded":
                 soon.restart();
+                break;
+            case "custom":
+                if (event.data === "strip")
+                    soon.restart();
             }
         }
     }

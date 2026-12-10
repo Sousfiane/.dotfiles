@@ -1,5 +1,8 @@
 -- Windows: closing, fullscreen, floating, focus, moving them along the strip, the mouse.
 
+-- the columns swapped or resized: no event says so, the bar's minimap is told (actions/strip.lua)
+local strip = require("actions.strip").after
+
 --------------------------------------------------
 -- 🪟 Window management
 --------------------------------------------------
@@ -25,8 +28,8 @@ hl.bind("SUPER + L", hl.dsp.layout("focus r"), { description = "Focus window rig
 -- 🔄 Swap windows
 --------------------------------------------------
 
-hl.bind("SUPER + SHIFT + H", hl.dsp.layout("swapcol l"), { description = "Swap column left" })
-hl.bind("SUPER + SHIFT + L", hl.dsp.layout("swapcol r"), { description = "Swap column right" })
+hl.bind("SUPER + SHIFT + H", strip(hl.dsp.layout("swapcol l")), { description = "Swap column left" })
+hl.bind("SUPER + SHIFT + L", strip(hl.dsp.layout("swapcol r")), { description = "Swap column right" })
 
 --------------------------------------------------
 -- 🖱️ The strip (scrolling layout), as on a trackpad
@@ -41,10 +44,14 @@ hl.bind("SUPER + SHIFT + mouse_up", hl.dsp.focus({ workspace = "m-1" }), { descr
 -- the column's width, through the layout's widths (⅓, ½, ⅔, full: scrolling:explicit_column_widths), as
 -- macOS tiles a window to halves and thirds
 -- (CTRL: SUPER + ALT + a letter is OBS's)
-hl.bind("SUPER + R", hl.dsp.layout("colresize +conf"), { description = "Column wider (⅓ ½ ⅔ full)" })
-hl.bind("SUPER + CTRL + R", hl.dsp.layout("colresize -conf"), { description = "Column narrower" })
-hl.bind("SUPER + CTRL + mouse_up", hl.dsp.layout("colresize +conf"), { description = "Column wider (wheel)" })
-hl.bind("SUPER + CTRL + mouse_down", hl.dsp.layout("colresize -conf"), { description = "Column narrower (wheel)" })
+hl.bind("SUPER + R", strip(hl.dsp.layout("colresize +conf")), { description = "Column wider (⅓ ½ ⅔ full)" })
+hl.bind("SUPER + CTRL + R", strip(hl.dsp.layout("colresize -conf")), { description = "Column narrower" })
+hl.bind("SUPER + CTRL + mouse_up", strip(hl.dsp.layout("colresize +conf")), { description = "Column wider (wheel)" })
+hl.bind(
+	"SUPER + CTRL + mouse_down",
+	strip(hl.dsp.layout("colresize -conf")),
+	{ description = "Column narrower (wheel)" }
+)
 
 --------------------------------------------------
 -- 🖱️ Mouse actions
