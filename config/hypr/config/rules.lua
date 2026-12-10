@@ -87,10 +87,11 @@ hl.window_rule({
 	workspace = "5",
 })
 
--- OBS, GIMP, REAPER, Vegas (Wine's class is its .exe)
+-- OBS, GIMP, REAPER, Vegas (Wine's class is its .exe). OBS's class is "obs", as its desktop file says: the same
+-- here, below and in its global shortcuts (config/binds/apps.lua)
 hl.window_rule({
 	name = "creation-on-ws6",
-	match = { class = "(?i)^(obs|com\\.obsproject\\.studio|gimp.*|reaper|vegas130\\.exe)$" },
+	match = { class = "(?i)^(obs|gimp.*|reaper|vegas130\\.exe)$" },
 	workspace = "6",
 })
 

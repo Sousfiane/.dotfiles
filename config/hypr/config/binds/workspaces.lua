@@ -4,8 +4,8 @@
 -- 📑 Workspaces
 --------------------------------------------------
 
--- by keycode (1 is 10, 9 is 18): the number row, whatever it types
-for i = 1, 9 do
+-- by keycode (1 is 10, 0 is 19 for workspace 10): the number row, whatever it types
+for i = 1, 10 do
 	local code = 9 + i
 	hl.bind("SUPER + code:" .. code, hl.dsp.focus({ workspace = i }), { description = "Switch to workspace " .. i })
 	hl.bind(

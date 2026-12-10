@@ -12,4 +12,14 @@ local function fraction(w, f)
 	return { x = math.floor(x * f + 0.5), y = math.floor(y * f + 0.5) }
 end
 
-return { fraction = fraction }
+-- floats `w` (it may already), sized `f` of its screen each way, and centres it
+local function place(w, f)
+	hl.dispatch(hl.dsp.window.float({ window = w, action = "enable" }))
+	local size = fraction(w, f)
+	if size then
+		hl.dispatch(hl.dsp.window.resize({ x = size.x, y = size.y, window = w }))
+	end
+	hl.dispatch(hl.dsp.window.center({ window = w }))
+end
+
+return { fraction = fraction, place = place }
