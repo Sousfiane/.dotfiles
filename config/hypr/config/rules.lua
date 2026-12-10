@@ -81,6 +81,17 @@ hl.window_rule({
 	workspace = "4",
 })
 
+-- The games themselves (not their launchers) show each frame as soon as it's drawn, tearing rather than waiting for
+-- the screen's refresh: less input lag. Only while the game is fullscreen; `hyprctl monitors` says
+-- "activelyTearing" then.
+hl.config({ general = { allow_tearing = true } })
+
+hl.window_rule({
+	name = "games-tearing",
+	match = { class = "(?i)^(steam_app_.*|gamescope|cs2|minecraft.*)$" },
+	immediate = true,
+})
+
 hl.window_rule({
 	name = "media-on-ws5",
 	match = { class = "(?i)^(spotify|vlc)$" },
