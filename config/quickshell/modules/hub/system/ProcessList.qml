@@ -6,17 +6,22 @@ import qs.services.system
 import qs.components.ui
 
 // A process list of the hub's System tab (SystemOverview.qml, SystemGpu.qml): every process, or with `gpu` those
-// using the GPU, busiest first (services/system/Processes.qml), scrolling, each one can be ended. The rows hold still
-// under the pointer.
+// using the GPU, busiest first unless a column header was clicked (services/system/Processes.qml), scrolling, each
+// one can be ended. The rows hold still under the pointer.
 //
 // Keys (HubView passes them on through HubSystem and its tab): j k / arrows, PgUp PgDn, Home End select a process,
-// x or Delete asks it to quit (TERM), Shift + X or Shift + Delete kills it (KILL), Esc unselects. The pointer
-// on a row shows its ×, the same as x.
+// x or Delete asks it to quit (TERM), Shift + X or Shift + Delete kills it (KILL), Esc unselects, s orders by the
+// next column, Shift + S the other way round. A click on a column's name orders by it, again the other way round.
+// The pointer on a row shows its ×, the same as x.
 Rectangle {
     id: procBox
 
     property bool gpu: false
     readonly property var list: gpu ? Processes.gpuProcesses : Processes.processes
+
+    // the columns it can be ordered by, in the header's order, and how it is
+    readonly property var sortKeys: gpu ? ["name", "type", "pid", "gpu", "enc", "dec", "vram", "cpu", "rss"] : ["name", "user", "pid", "cpu", "rss"]
+    readonly property var sort: gpu ? Processes.gpuSort : Processes.sort  // also read by each header cell (ProcessCell)
 
     // the selected process, by pid: it stays selected while the list reorders under it
     property int selectedPid: -1
@@ -52,6 +57,13 @@ Rectangle {
                 return false;
             const p = list.get(i);
             Processes.kill(p.pid, p.name, (event.modifiers & Qt.ShiftModifier) !== 0);
+            return true;
+        }
+        if (event.key === Qt.Key_S) {
+            if (event.modifiers & Qt.ShiftModifier)
+                Processes.setSort(gpu, sort.key, !sort.desc);
+            else
+                Processes.setSort(gpu, sortKeys[(sortKeys.indexOf(sort.key) + 1) % sortKeys.length]);
             return true;
         }
         if (event.key === Qt.Key_Escape && selectedPid >= 0) {
@@ -93,24 +105,30 @@ Rectangle {
         spacing: procBox.gpu ? 8 : 10
 
         ProcessCell {
+            header: cols.header
+            gpu: procBox.gpu
+            sortKey: "name"
             Layout.fillWidth: true
             horizontalAlignment: Text.AlignLeft
             variant: cols.header ? "small" : "row"
-            header: cols.header
             text: cols.name
         }
 
         ProcessCell {
+            header: cols.header
+            gpu: procBox.gpu
+            sortKey: procBox.gpu ? "type" : "user"
             Layout.preferredWidth: procBox.gpu ? 58 : 76
             horizontalAlignment: Text.AlignLeft
-            header: cols.header
             ink: Theme.dim
             text: cols.kind
         }
 
         ProcessCell {
-            Layout.preferredWidth: 56
             header: cols.header
+            gpu: procBox.gpu
+            sortKey: "pid"
+            Layout.preferredWidth: 56
             ink: Theme.dim
             text: cols.pid
         }
@@ -127,42 +145,54 @@ Rectangle {
         }
 
         ProcessCell {
+            header: cols.header
+            gpu: procBox.gpu
+            sortKey: "gpu"
             visible: procBox.gpu
             Layout.preferredWidth: 34
-            header: cols.header
             text: cols.gpu
         }
 
         ProcessCell {
+            header: cols.header
+            gpu: procBox.gpu
+            sortKey: "enc"
             visible: procBox.gpu
             Layout.preferredWidth: 34
-            header: cols.header
             text: cols.enc
         }
 
         ProcessCell {
+            header: cols.header
+            gpu: procBox.gpu
+            sortKey: "dec"
             visible: procBox.gpu
             Layout.preferredWidth: 34
-            header: cols.header
             text: cols.dec
         }
 
         ProcessCell {
+            header: cols.header
+            gpu: procBox.gpu
+            sortKey: "vram"
             visible: procBox.gpu
             Layout.preferredWidth: 60
-            header: cols.header
             text: cols.vram
         }
 
         ProcessCell {
-            Layout.preferredWidth: 48
             header: cols.header
+            gpu: procBox.gpu
+            sortKey: "cpu"
+            Layout.preferredWidth: 48
             text: cols.cpu
         }
 
         ProcessCell {
-            Layout.preferredWidth: 60
             header: cols.header
+            gpu: procBox.gpu
+            sortKey: "rss"
+            Layout.preferredWidth: 60
             text: cols.mem
         }
     }

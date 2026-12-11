@@ -4,7 +4,7 @@ import qs.config
 import qs.services.system
 
 // The System tab's GPU view (HubSystem.qml), nvtop-like: the GPU (graph, power, fan, video encoder and decoder)
-// and its memory (graph, used, how busy), then the processes using it, busiest first.
+// and its memory (graph, used, how busy), then the processes using it, busiest first unless told.
 ColumnLayout {
     spacing: 10
 

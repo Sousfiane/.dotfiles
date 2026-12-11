@@ -8,7 +8,7 @@ import qs.components.ui
 // The System tab's overview (HubSystem.qml): an even grid of CPU (graph, load, temperature, power, clock, each thread
 // and its temperature),
 // memory (graph, used, cache, swap), disks (read and write graph, how full each is) and network (down and up
-// graph, the connection), then every process, busiest first.
+// graph, the connection), then every process, busiest first unless told.
 ColumnLayout {
     spacing: 10
 
