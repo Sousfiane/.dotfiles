@@ -53,8 +53,7 @@ Singleton {
                 buttons: [
                     { color: "love", action: "close" },
                     { color: "gold", action: "fullscreen" },
-                    { color: "foam", action: "float" },
-                    { color: "iris", action: "popout" }
+                    { color: "foam", action: "float" }
                 ]
             }
         })

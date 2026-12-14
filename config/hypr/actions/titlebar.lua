@@ -2,7 +2,6 @@
 -- (config/plugins.lua) and by Quickshell's stand-in for it over a fullscreen window (FullscreenTitleBar.qml).
 -- Both also run "fullscreen" when double-clicked.
 local floating = require("actions.floating")
-local popout = require("actions.popout")
 
 local M = {}
 
@@ -14,7 +13,6 @@ local actions = {
 		hl.dispatch(hl.dsp.window.fullscreen({ window = w }))
 	end,
 	float = floating.toggle,
-	popout = popout.toggle,
 }
 
 -- runs `name` on `w` (the active window without one)
