@@ -45,6 +45,16 @@ Singleton {
     readonly property var outputs: allNodes.filter(n => !n.isStream && n.isSink)
     readonly property var inputs: allNodes.filter(n => !n.isStream && !n.isSink)
 
+    // the playback streams of a media player (the hub's now playing): those of its process, and of them those named
+    // after its track when there are (a browser's tab: Zen's notifications are a stream of their own)
+    function streamsOf(pid, title) {
+        if (pid < 0)
+            return [];
+        const own = playback.filter(n => (n.properties ?? {})["application.process.id"] === String(pid));
+        const named = title ? own.filter(n => ((n.properties ?? {})["media.name"] || "").includes(title)) : [];
+        return named.length > 0 ? named : own;
+    }
+
     function listFor(i) {
         return [playback, recording, outputs, inputs, cards][i];
     }

@@ -134,56 +134,14 @@ SelectableCard {
         }
 
         // volume slider: click or drag, wheel adjusts by 5%
-        Item {
+        VolumeSlider {
             Layout.fillWidth: true
-            implicitHeight: 18
-
-            Rectangle {
-                anchors.verticalCenter: parent.verticalCenter
-                width: parent.width
-                height: 8
-                radius: height / 2
-                color: Theme.surface
-
-                Rectangle {
-                    width: parent.width * Math.min(root.vol / Mixer.maxVolume, 1)
-                    height: parent.height
-                    radius: height / 2
-                    color: root.muted ? Theme.dim : (root.vol > 1 ? Theme.urgent : Theme.accent)
-                }
-
-                // 100% marker
-                Rectangle {
-                    x: parent.width / Mixer.maxVolume - 1
-                    y: -2
-                    width: 2
-                    height: parent.height + 4
-                    color: Theme.dim
-                    opacity: 0.6
-                }
-            }
-
-            MouseArea {
-                anchors.fill: parent
-                cursorShape: Qt.PointingHandCursor
-                // keep the drag until release, even when the pointer leaves the slider:
-                // otherwise the ListView takes it over as a flick once the pointer drifts vertically
-                preventStealing: true
-
-                function setFrom(x) {
-                    Mixer.setVolume(root.node, Math.max(0, Math.min(1, x / width)) * Mixer.maxVolume);
-                }
-
-                onPressed: mouse => {
-                    root.selectRequested();
-                    setFrom(mouse.x);
-                }
-                onPositionChanged: mouse => {
-                    if (pressed)
-                        setFrom(mouse.x);
-                }
-                onWheel: wheel => Mixer.adjust(root.node, wheel.angleDelta.y > 0 ? 0.05 : -0.05)
-            }
+            value: root.vol
+            max: Mixer.maxVolume
+            muted: root.muted
+            onPressed: root.selectRequested()
+            onMoved: v => Mixer.setVolume(root.node, v)
+            onStepped: d => Mixer.adjust(root.node, d)
         }
 
         // device chooser, expands under the slider

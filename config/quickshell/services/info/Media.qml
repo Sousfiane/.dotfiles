@@ -1,5 +1,6 @@
 pragma Singleton
 import Quickshell
+import Quickshell.Io
 import Quickshell.Services.Mpris
 import QtQuick
 import qs.services.util
@@ -18,6 +19,31 @@ Singleton {
         if (player?.isPlaying)
             lastActive = player;
         rememberLength();
+        findPid();
+    }
+
+    // the process behind the player, from D-Bus: its audio streams carry it (Mixer.streamsOf); -1 until known
+    property int playerPid: -1
+    Component.onCompleted: findPid()
+
+    function findPid() {
+        playerPid = -1;
+        pidProcess.running = false;
+        if (player?.dbusName) {
+            pidProcess.command = ["busctl", "--user", "call", "org.freedesktop.DBus", "/org/freedesktop/DBus", "org.freedesktop.DBus", "GetConnectionUnixProcessID", "s", player.dbusName];
+            pidProcess.running = true;
+        }
+    }
+
+    Process {
+        id: pidProcess
+        // "u 1245"
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const m = this.text.match(/^u (\d+)/);
+                root.playerPid = m ? Number(m[1]) : -1;
+            }
+        }
     }
 
     // The track's length in seconds, 0 if unknown. Firefox re-sends its metadata without mpris:length after
