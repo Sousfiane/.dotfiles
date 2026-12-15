@@ -4,7 +4,8 @@ import qs.config
 
 // A page of settings: rows of choices (OptionRow), in titled groups, with the keyboard as everywhere: j k the rows, h l
 // the choices. Picking one is applied at once.
-//   groups   [{ title, rows: [{ key, label, value, options: [{ label, value }] }] }]
+//   groups   [{ title, rows: [{ key, label, value, options: [{ label, value }], toggle }] }]
+//   toggle   a switch for false and true (options then optional)
 ColumnLayout {
     id: root
 
@@ -24,8 +25,9 @@ ColumnLayout {
         const row = rows[nav.index];
         if (!row)
             return;
-        const i = row.options.findIndex(o => o.value === row.value);
-        const next = row.options[Math.max(0, Math.min(row.options.length - 1, i + d))];
+        const options = row.toggle ? [{ value: false }, { value: true }] : row.options;
+        const i = options.findIndex(o => o.value === row.value);
+        const next = options[Math.max(0, Math.min(options.length - 1, i + d))];
         if (next && next.value !== row.value)
             picked(row.key, next.value);
     }
@@ -72,6 +74,7 @@ ColumnLayout {
                     labelWidth: root.labelWidth
                     label: row?.label ?? ""
                     options: row?.options ?? []
+                    toggle: row?.toggle ?? false
                     value: row?.value
                     selected: nav.index === group.first + index
                     onSelectRequested: nav.select(group.first + index)

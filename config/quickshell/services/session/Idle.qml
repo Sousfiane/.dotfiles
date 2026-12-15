@@ -3,10 +3,11 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
 import QtQuick
+import qs.services.software
 import qs.services.util
 
-// The screens going off and the session locking when idle, with the times of the hub's Power page (kept
-// with the shell's state). Not while kept awake, nor while something asks for it: over Wayland
+// The screens going off, the session locking a while after them (GNOME's and macOS's grace: woken within it, no
+// password) and suspending when idle, with the times of the hub's Power page (kept with the shell's state). Not while kept awake, nor while something asks for it: over Wayland
 // (Hyprland doesn't count the time then), or over D-Bus (local/bin/session-guard, which also locks before sleep).
 Singleton {
     id: root
@@ -15,7 +16,10 @@ Singleton {
 
     // seconds
     property int screensOff: 600
-    property int lockAfter: never
+    property int suspendAfter: never
+    // after the screens went off for being idle: 0 at once, lockNever not at all (nor without the screens going off)
+    readonly property int lockNever: -1
+    property int lockDelay: 0
 
     // the hub's toggle: the screens stay on and nothing locks. Doesn't survive a restart of the shell
     property bool keepAwake: false
@@ -55,14 +59,28 @@ Singleton {
     IdleMonitor {
         property bool changing: false
 
-        enabled: !changing && root.lockAfter !== root.never && !root.inhibited
-        timeout: Math.max(1, root.lockAfter)
+        enabled: !changing && root.screensOff !== root.never && root.lockDelay !== root.lockNever && !root.inhibited
+        timeout: Math.max(1, root.screensOff + root.lockDelay)
         onTimeoutChanged: {
             changing = true;
             changing = false;
         }
         onIsIdleChanged: if (isIdle)
             Lock.lock()
+    }
+
+    IdleMonitor {
+        property bool changing: false
+
+        enabled: !changing && root.suspendAfter !== root.never && !root.inhibited
+        timeout: Math.max(1, root.suspendAfter)
+        onTimeoutChanged: {
+            changing = true;
+            changing = false;
+        }
+        // the session guard locks before it sleeps; not in the middle of an update
+        onIsIdleChanged: if (isIdle && !Updates.updating)
+            Quickshell.execDetached(["systemctl", "suspend"])
     }
 
     // ---------- the times ----------
@@ -76,14 +94,20 @@ Singleton {
         const times = file.load({}) ?? {};
         const seconds = (value, or) => Number.isInteger(value) && value >= 0 ? value : or;
         screensOff = seconds(times.screensOff, screensOff);
-        lockAfter = seconds(times.lockAfter, lockAfter);
+        suspendAfter = seconds(times.suspendAfter, suspendAfter);
+        if (Number.isInteger(times.lockDelay) && times.lockDelay >= lockNever)
+            lockDelay = times.lockDelay;
+        // before the delay, a time of its own: what's left of it after the screens
+        else if (Number.isInteger(times.lockAfter))
+            lockDelay = times.lockAfter > 0 ? Math.max(0, times.lockAfter - screensOff) : lockNever;
     }
 
-    function set(what, seconds) {
-        root[what] = seconds;
+    function set(what, value) {
+        root[what] = value;
         file.save({
             screensOff: screensOff,
-            lockAfter: lockAfter
+            suspendAfter: suspendAfter,
+            lockDelay: lockDelay
         });
     }
 

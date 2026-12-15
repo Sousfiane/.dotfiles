@@ -2,7 +2,8 @@ import QtQuick
 import QtQuick.Layouts
 import qs.config
 
-// One setting: its name and its choices as pills, the chosen one filled (the displays panel, the settings' pages).
+// One setting: its name and its choices as pills, the chosen one filled (the displays panel, the settings' pages), or
+// with `toggle` a switch (its options Off and On, false and true, which h and l still step through).
 SelectableCard {
     id: root
 
@@ -10,6 +11,7 @@ SelectableCard {
     property var options: []        // [{ label, value }]
     property var value
     property int labelWidth: 94
+    property bool toggle: false
 
     signal picked(var value)
 
@@ -42,8 +44,18 @@ SelectableCard {
         }
         spacing: 6
 
+        Toggle {
+            visible: root.toggle
+            y: 1
+            checked: root.value === true
+            onToggled: {
+                root.selectRequested();
+                root.picked(!checked);
+            }
+        }
+
         Repeater {
-            model: root.options
+            model: root.toggle ? [] : root.options
 
             delegate: Pill {
                 required property var modelData
