@@ -32,6 +32,10 @@ PROG = os.path.basename(sys.argv[0])
 COLORS = ("base", "surface", "overlay", "muted", "subtle", "text", "love", "gold", "rose", "pine", "foam", "iris",
           "highlightLow", "highlightMed", "highlightHigh")
 TERMINAL = ("black", "red", "green", "yellow", "blue", "magenta", "cyan", "white")
+# the motion shared by Hyprland (hypr/config/animations.lua) and the shell (quickshell/config/Motion.qml): cubic béziers
+# [x1, y1, x2, y2], durations in milliseconds
+MOTION_CURVES = ("move", "enter", "exit", "spring")
+MOTION_DURATIONS = ("fast", "normal", "out", "resize", "slow", "barIn", "barOut", "spring")
 
 
 # ---------- JSON ----------
@@ -119,6 +123,9 @@ def _missing(t):
                                     "titleBar.height", "titleBar.textSize", "titleBar.textWeight", "titleBar.padding",
                                     "titleBar.dotSize", "titleBar.dotGap", "titleBar.inactiveDotAlpha")]
     rules.append(("titleBar.buttons", buttons))
+    rules += [(f"motion.curves.{c}", lambda v: isinstance(v, list) and len(v) == 4 and all(number(n) for n in v))
+              for c in MOTION_CURVES]
+    rules += [(f"motion.durations.{d}", number) for d in MOTION_DURATIONS]
     rules += [(f"terminal.{n}", color_name) for c in TERMINAL for n in (c, f"bright{c.capitalize()}")]
     return [path for path, ok in rules if not ok(get(t, path.split(".")))]
 

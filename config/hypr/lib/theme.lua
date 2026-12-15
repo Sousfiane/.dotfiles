@@ -7,6 +7,7 @@
 --   theme.rgb("muted")              "rgb(6e6a86)"
 --   theme.rgba("base", 0.8)         "rgba(191724cc)"
 --   theme.radius.medium, theme.font.mono, theme.opacity.terminal
+--   theme.motion.curves.enter       { 0.16, 1, 0.3, 1 }   theme.motion.durations.normal   200 (ms)
 
 local made, theme = pcall(dofile, os.getenv("HOME") .. "/.local/state/theme/current.lua")
 if not made then
@@ -18,6 +19,18 @@ if not made then
 		font = { mono = "monospace" },
 	}
 end
+
+-- theme.json's motion, also where a merged theme from before it has none
+theme.motion = theme.motion
+	or {
+		curves = {
+			move = { 0.77, 0, 0.175, 1 },
+			enter = { 0.16, 1, 0.3, 1 },
+			exit = { 0.7, 0, 0.84, 0 },
+			spring = { 0.32, 1.2, 0.5, 1 },
+		},
+		durations = { fast = 120, normal = 200, out = 150, resize = 150, slow = 350, barIn = 140, barOut = 100, spring = 300 },
+	}
 
 -- a palette colour's hex digits, without the "#"
 local function hex(name)
