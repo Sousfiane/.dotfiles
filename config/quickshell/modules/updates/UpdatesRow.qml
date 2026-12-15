@@ -33,31 +33,9 @@ ListRow {
     implicitHeight: 44
     opacity: held ? 0.5 : 1
 
-    Rectangle {
-        Layout.preferredWidth: 14
-        Layout.preferredHeight: 14
-        radius: Theme.radiusSmall
-        color: "transparent"
-        border.width: 1
-        border.color: holdMouse.containsMouse ? Theme.accent : row.held ? Theme.line : Theme.foam
-
-        Rectangle {
-            visible: !row.held
-            anchors.centerIn: parent
-            width: 8
-            height: 8
-            radius: 1
-            color: Theme.foam
-        }
-
-        MouseArea {
-            id: holdMouse
-            anchors.fill: parent
-            anchors.margins: -6
-            hoverEnabled: true
-            cursorShape: Qt.PointingHandCursor
-            onClicked: row.holdClicked()
-        }
+    CheckBox {
+        checked: !row.held
+        onToggled: row.holdClicked()
     }
 
     Item {

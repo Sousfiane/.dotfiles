@@ -11,7 +11,7 @@ DropdownPanel {
     edge: "right"
 
     ColumnLayout {
-        spacing: 12
+        spacing: Theme.sectionGap
 
         Selection {
             id: nav

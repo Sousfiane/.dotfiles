@@ -10,7 +10,7 @@ import qs.components.ui
 // Shown in its own panel and as a page of the hub's settings.
 ColumnLayout {
     id: mixer
-    spacing: 12
+    spacing: Theme.sectionGap
 
     // keyboard selection (a node on tabs 1-4, a card on the Config tab)
     Selection {

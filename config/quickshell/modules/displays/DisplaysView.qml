@@ -11,7 +11,7 @@ import qs.components.ui
 // Shown in its own panel and as a page of the hub's settings.
 ColumnLayout {
     id: view
-    spacing: 12
+    spacing: Theme.sectionGap
 
     // by output, so it stays the same screen when the list is read again
     property string selected: ""

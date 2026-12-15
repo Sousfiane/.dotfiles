@@ -14,11 +14,8 @@ ColumnLayout {
     Layout.fillWidth: true
     spacing: 6
 
-    Txt {
+    SectionLabel {
         visible: root.title !== ""
-        Layout.leftMargin: 8
-        variant: "dim"
-        font.bold: true
         text: root.title
     }
 

@@ -15,7 +15,7 @@ DropdownPanel {
 
     ColumnLayout {
         id: menu
-        spacing: 10
+        spacing: Theme.sectionGap
 
         // the submenus walked into: [{ handle, title }]; empty = the app's own menu
         property var stack: []
@@ -94,35 +94,11 @@ DropdownPanel {
 
         // ---------- header: the app, and where we are in its menu ----------
 
-        RowLayout {
-            Layout.fillWidth: true
-            spacing: 10
-
-            AppIcon {
-                implicitSize: 22
-                source: Tray.menuItem?.icon ?? ""
-            }
-
-            ColumnLayout {
-                Layout.fillWidth: true
-                spacing: 0
-
-                Txt {
-                    Layout.fillWidth: true
-                    variant: "title"
-                    text: Tray.name(Tray.menuItem)
-                    elide: Text.ElideRight
-                }
-
-                Txt {
-                    Layout.fillWidth: true
-                    visible: menu.stack.length > 0
-                    variant: "small"
-                    color: Theme.dim
-                    text: menu.stack.map(s => s.title).join("  ›  ")
-                    elide: Text.ElideLeft
-                }
-            }
+        PanelHeader {
+            iconSource: Tray.menuItem?.icon ?? ""
+            title: Tray.name(Tray.menuItem)
+            subtitle: menu.stack.map(s => s.title).join("  ›  ")
+            subtitleElide: Text.ElideLeft
 
             IconButton {
                 visible: menu.stack.length > 0
@@ -132,8 +108,6 @@ DropdownPanel {
                 onClicked: menu.back()
             }
         }
-
-        Divider {}
 
         // ---------- the entries ----------
 

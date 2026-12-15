@@ -9,7 +9,7 @@ import qs.components.ui
 // Shown in its own panel and as a page of the hub's settings.
 ColumnLayout {
     id: menu
-    spacing: 12
+    spacing: Theme.sectionGap
     focus: true
 
     Selection {
@@ -114,16 +114,9 @@ ColumnLayout {
     }
 
     // ---------- the active connection: details, and NetworkManager's editor for the rest ----------
-    RowLayout {
+    SectionLabel {
         visible: Net.devices.length > 0
-        Layout.fillWidth: true
-        spacing: 8
-
-        Txt {
-            Layout.fillWidth: true
-            variant: "dim"
-            text: Net.activeDevice ? "Connection details" : "Connections"
-        }
+        text: Net.activeDevice ? "Connection details" : "Connections"
 
         Pill {
             text: "Edit"
@@ -184,15 +177,9 @@ ColumnLayout {
     }
 
     // when wired, the Wi-Fi list stays out of the way until asked for
-    RowLayout {
+    SectionLabel {
         visible: Net.kind === "wired" && Net.wifiDevice !== null && Net.wifiOn
-        Layout.fillWidth: true
-
-        Txt {
-            Layout.fillWidth: true
-            variant: "dim"
-            text: "Wi-Fi networks"
-        }
+        text: "Wi-Fi networks"
 
         Pill {
             text: Net.wifiExpanded ? "Hide" : "Show"

@@ -19,31 +19,10 @@ ListRow {
     signal nameClicked                      // the path: its diff
 
     // staged box: full when all of the file is staged, half when part of it is
-    Rectangle {
-        Layout.preferredWidth: 14
-        Layout.preferredHeight: 14
-        radius: Theme.radiusSmall
-        color: "transparent"
-        border.width: 1
-        border.color: stageMouse.containsMouse ? Theme.accent : row.file?.staged ? Theme.foam : Theme.line
-
-        Rectangle {
-            visible: !!row.file?.staged
-            anchors.centerIn: parent
-            width: row.file?.unstaged ? 6 : 8
-            height: row.file?.unstaged ? 2 : 8
-            radius: 1
-            color: Theme.foam
-        }
-
-        MouseArea {
-            id: stageMouse
-            anchors.fill: parent
-            anchors.margins: -6
-            hoverEnabled: true
-            cursorShape: Qt.PointingHandCursor
-            onClicked: row.stageClicked()
-        }
+    CheckBox {
+        checked: !!row.file?.staged
+        partial: !!row.file?.unstaged
+        onToggled: row.stageClicked()
     }
 
     // git's two letters: the index (staged) in foam, the work tree in gold

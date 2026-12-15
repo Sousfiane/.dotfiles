@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
+import qs.config
 
 // A page of settings: rows of choices (OptionRow), in titled groups, with the keyboard as everywhere: j k the rows, h l
 // the choices. Picking one is applied at once.
@@ -15,7 +16,7 @@ ColumnLayout {
 
     signal picked(string key, var value)
 
-    spacing: 14
+    spacing: Theme.sectionGap
 
     readonly property var rows: [].concat(...groups.map(g => g.rows))
 

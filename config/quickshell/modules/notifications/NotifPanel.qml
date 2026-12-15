@@ -14,7 +14,7 @@ DropdownPanel {
     animateHeight: false          // the history list animates its own height, the card follows it
 
     ColumnLayout {
-        spacing: 10
+        spacing: Theme.sectionGap
 
         Selection {
             id: nav

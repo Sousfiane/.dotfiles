@@ -41,11 +41,9 @@ Item {
         }
         spacing: 4
 
-        Txt {
+        SectionLabel {
             visible: root.header !== ""
             Layout.topMargin: root.header !== "" ? 6 : 0
-            variant: "small"
-            font.bold: true
             text: root.header
         }
 

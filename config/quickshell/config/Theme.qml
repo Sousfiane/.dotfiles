@@ -123,6 +123,7 @@ Singleton {
     readonly property int radius: theme.radius.medium
     readonly property int radiusSmall: theme.radius.small
     readonly property int barHeight: 32
+    readonly property int sectionGap: 12    // between a panel's parts: its header, sections, list and hint
     // every panel on the right edge, so going from one to another only changes the card's height (DropdownPanel)
     readonly property int sidePanelWidth: 480
     // a window's title bar, as hyprbars draws it: its measurements, and its buttons (the first is the rightmost)

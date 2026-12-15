@@ -10,7 +10,7 @@ import qs.components.ui
 // Shown in its own panel and as a page of the hub's settings.
 ColumnLayout {
     id: menu
-    spacing: 12
+    spacing: Theme.sectionGap
 
     Selection {
         id: nav

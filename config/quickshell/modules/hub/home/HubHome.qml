@@ -13,7 +13,7 @@ import qs.modules.weather
 // day's events side by side, taking the height that's left. HubView keeps it while another page shows (hidden, not removed), so the calendar keeps its month and day.
 ColumnLayout {
     id: root
-    spacing: 12
+    spacing: Theme.sectionGap
 
     // a toggle's page
     signal picked(string id)

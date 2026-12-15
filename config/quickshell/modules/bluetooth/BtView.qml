@@ -9,7 +9,7 @@ import qs.components.ui
 // as the mouse.
 // Shown in its own panel and as a page of the hub's settings.
 ColumnLayout {
-    spacing: 12
+    spacing: Theme.sectionGap
 
     Selection {
         id: nav

@@ -27,7 +27,7 @@ ColumnLayout {
         });
     }
 
-    spacing: 8
+    spacing: Theme.sectionGap
 
     PanelHeader {
         icon: Icons.keyboard
@@ -78,16 +78,22 @@ ColumnLayout {
 
             width: ListView.view.rowWidth
 
-            Txt {
+            // in a Column: its height holds the gap above it
+            Item {
                 visible: entry.firstOfSection
                 width: parent.width
-                topPadding: entry.index === 0 ? 2 : 12
-                bottomPadding: 4
-                leftPadding: 10
-                variant: "small"
-                font.bold: true
-                color: Theme.accent
-                text: entry.modelData.section.toUpperCase()
+                height: label.implicitHeight + (entry.index === 0 ? 2 : 12) + 4
+
+                SectionLabel {
+                    id: label
+                    anchors {
+                        left: parent.left
+                        right: parent.right
+                        bottom: parent.bottom
+                        bottomMargin: 4
+                    }
+                    text: entry.modelData.section
+                }
             }
 
             ListRow {

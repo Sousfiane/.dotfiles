@@ -1,6 +1,7 @@
 import Quickshell
 import QtQuick
 import QtQuick.Layouts
+import qs.config
 import qs.components.ui
 
 // What the Install and Remove pickers are: a search box over a list of packages, one picked with Enter or a
@@ -22,7 +23,7 @@ ColumnLayout {
     signal searched(string text)
     signal picked(var pkg)
 
-    spacing: 8
+    spacing: Theme.sectionGap
 
     PanelHeader {
         id: header

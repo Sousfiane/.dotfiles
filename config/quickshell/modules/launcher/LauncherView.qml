@@ -12,7 +12,7 @@ import qs.components.ui
 // Shown in its own panel and in the hub.
 ColumnLayout {
     id: view
-    spacing: 8
+    spacing: Theme.sectionGap
 
     SearchBox {
         placeholder: "Apps..."

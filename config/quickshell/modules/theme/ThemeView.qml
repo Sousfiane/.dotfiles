@@ -19,7 +19,7 @@ ColumnLayout {
     readonly property var fontChoices: fontRole === "mono" ? Themes.monoFonts : Themes.fonts
     Component.onCompleted: Themes.refresh()
 
-    spacing: 14
+    spacing: Theme.sectionGap
 
     readonly property int columns: Math.max(2, Math.min(4, Math.floor(width / 170)))
     readonly property int paletteCount: Themes.palettes.length
