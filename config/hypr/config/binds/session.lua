@@ -20,7 +20,7 @@ hl.bind("SUPER + SHIFT + Backspace", hl.dsp.exec_cmd("uwsm stop"), { description
 -- Quickshell is a user service (install/units/quickshell.service): restarted through it, so it stays one that
 -- always comes back (a `qs` killed and started by hand would run outside it)
 hl.bind(
-	"SUPER + SHIFT + R",
+	"SUPER + CTRL + SHIFT + R",
 	hl.dsp.exec_cmd("systemctl --user restart quickshell"),
 	{ description = "Restart Quickshell" }
 )
