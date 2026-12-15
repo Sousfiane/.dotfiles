@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Controls
 import QtQuick.Layouts
 import qs.config
 import qs.services.shell
@@ -207,10 +208,16 @@ RowLayout {
         boundsBehavior: Flickable.StopAtBounds
         interactive: contentHeight > height
 
+        // a page taller than the hub (Window Rules) scrolls with the lists' bar, beside it: a gutter while it can
+        readonly property real gutter: contentHeight > height ? pageBar.width + 6 : 0
+        ScrollBar.vertical: Scroller {
+            id: pageBar
+        }
+
         HubHome {
             id: home
             visible: root.onHome
-            width: flick.width
+            width: flick.width - flick.gutter
             height: Math.max(flick.height, implicitHeight)
             onPicked: id => root.show(id)
 
@@ -226,7 +233,7 @@ RowLayout {
 
         Loader {
             id: pane
-            width: flick.width
+            width: flick.width - flick.gutter
             height: root.page.fill ? flick.height : (item?.implicitHeight ?? 0)
             asynchronous: root.page.async ?? false
             sourceComponent: root.page.view ?? null
