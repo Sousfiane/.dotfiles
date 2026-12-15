@@ -324,7 +324,8 @@ Scope {
                         }
 
                         // the content takes its new size at once; the card reveals or trims it as it resizes,
-                        // the content staying where it will be once the card has grown or shrunk around it
+                        // the content staying where it will be once the card has grown or shrunk around it. Another
+                        // panel's content isn't trimmed: it shows only once the card has its size, fading in
                         Item {
                             anchors.fill: parent
                             clip: card.height !== card.targetHeight || card.width !== card.targetWidth
@@ -339,6 +340,29 @@ Scope {
                                 width: card.targetWidth - 2 * card.padding
                                 height: card.targetHeight - 2 * card.padding
                                 sourceComponent: root.panel?.content ?? null
+
+                                // another panel while open: its content out of sight at once (before a frame is
+                                // drawn), and fading in once the card nearly has its size, rather than trimmed by it
+                                readonly property var forPanel: root.panel
+                                onForPanelChanged: fadeIn.restart()
+
+                                SequentialAnimation {
+                                    id: fadeIn
+                                    PropertyAction {
+                                        target: loader
+                                        property: "opacity"
+                                        value: 0
+                                    }
+                                    PauseAnimation {
+                                        duration: Motion.resize * 2 / 3
+                                    }
+                                    Anim {
+                                        target: loader
+                                        property: "opacity"
+                                        to: 1
+                                        duration: Motion.fast
+                                    }
+                                }
                                 // another panel's content: the keyboard comes back to it
                                 onLoaded: shell.takeFocus()
                             }

@@ -9,7 +9,6 @@ import qs.components.ui
 DropdownPanel {
     name: "power"
     edge: "right"
-    cardWidth: 300
 
     ColumnLayout {
         spacing: 12

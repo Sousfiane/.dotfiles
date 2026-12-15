@@ -1,5 +1,6 @@
 import Quickshell
 import QtQuick
+import qs.config
 import qs.services.shell
 import qs.services.util
 
@@ -15,7 +16,8 @@ Scope {
     required property string name             // key in Panels.current, and the IPC target
     property bool open: Panels.isOpen(name)   // hover panels override this
     property string edge: "center"            // "left" | "right" | "center"
-    property real cardWidth: 460
+    // on the right edge, the one width they all share (Theme.sidePanelWidth)
+    property real cardWidth: edge === "right" ? Theme.sidePanelWidth : 460
     property real cardHeight: 0               // 0 = fit the content
     property real padding: 16
     property string namespace: "qs-" + name   // what Hyprland layer rules match on

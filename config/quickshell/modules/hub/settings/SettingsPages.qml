@@ -21,7 +21,7 @@ import qs.modules.hub.system
 //   fill                     as tall as the window (a list or a grid that scrolls), not its content
 //   ownFocus                 it has a search box, which takes the keyboard itself
 //   badge                    a count on its row, 0 = none
-//   panelWidth               it's also a panel on the right edge (PagePanels), this wide
+//   panel                    it's also a panel on the right edge (PagePanels), Theme.sidePanelWidth wide
 Singleton {
     readonly property var groups: [
         [
@@ -33,7 +33,7 @@ Singleton {
                 words: "wifi wi-fi ethernet internet connection",
                 view: network,
                 fill: true,
-                panelWidth: 440
+                panel: true
             },
             {
                 id: "bluetooth",
@@ -43,7 +43,7 @@ Singleton {
                 words: "devices headphones pair",
                 view: bluetooth,
                 fill: true,
-                panelWidth: 460
+                panel: true
             }
         ],
         [
@@ -54,7 +54,7 @@ Singleton {
                 tint: Theme.foam,
                 words: "screens monitors resolution refresh rate hz scale rotation vrr tv",
                 view: displays,
-                panelWidth: 560
+                panel: true
             },
             {
                 id: "mixer",
@@ -64,7 +64,7 @@ Singleton {
                 words: "audio volume mixer output input microphone",
                 view: mixer,
                 fill: true,
-                panelWidth: 560
+                panel: true
             },
             {
                 id: "notifications",
@@ -126,7 +126,7 @@ Singleton {
                 words: "upgrade packages pacman yay aur software",
                 view: updates,
                 fill: true,
-                panelWidth: 560,
+                panel: true,
                 badge: Updates.count
             },
             picker("install", {
@@ -149,7 +149,7 @@ Singleton {
                 words: "git commit push config",
                 view: dotfiles,
                 fill: true,
-                panelWidth: 560,
+                panel: true,
                 badge: Dotfiles.count
             }
         ],
@@ -179,7 +179,7 @@ Singleton {
     readonly property var all: [].concat(...groups)
 
     // those with a panel of their own, by id: the pages themselves are made again when a badge changes
-    readonly property var panels: all.filter(p => p.panelWidth > 0).map(p => p.id)
+    readonly property var panels: all.filter(p => p.panel).map(p => p.id)
 
     function find(id) {
         return all.find(p => p.id === id) ?? null;

@@ -11,7 +11,6 @@ DropdownPanel {
     id: panel
     name: "notifs"
     edge: "right"
-    cardWidth: 380
     animateHeight: false          // the history list animates its own height, the card follows it
 
     ColumnLayout {

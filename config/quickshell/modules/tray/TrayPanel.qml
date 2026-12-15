@@ -12,7 +12,6 @@ import qs.components.ui
 DropdownPanel {
     name: "tray"
     edge: "right"
-    cardWidth: 300
 
     ColumnLayout {
         id: menu

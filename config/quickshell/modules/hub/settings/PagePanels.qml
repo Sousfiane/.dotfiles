@@ -12,7 +12,6 @@ Variants {
 
         name: modelData
         edge: "right"
-        cardWidth: page?.panelWidth ?? 0
         content: page?.view ?? null
     }
 }
