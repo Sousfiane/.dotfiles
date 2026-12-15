@@ -174,9 +174,17 @@ ColumnLayout {
                     }
                 }
 
+                // the digits centred on the disc by their ink, not their line box (which has room under the baseline)
+                TextMetrics {
+                    id: dayInk
+                    font: dayText.font
+                    text: dayText.text
+                }
+
                 Txt {
-                    anchors.centerIn: parent
-                    anchors.verticalCenterOffset: -3
+                    id: dayText
+                    x: Math.round((parent.width - dayInk.tightBoundingRect.width) / 2 - dayInk.tightBoundingRect.x)
+                    y: Math.round((parent.height - dayInk.tightBoundingRect.height) / 2 - baselineOffset - dayInk.tightBoundingRect.y)
                     font.pixelSize: Theme.fontSize + 1
                     text: dayCell.modelData.day
                     color: dayCell.isToday ? Theme.bgSolid : dayCell.inMonth ? Theme.fg : Theme.dim
