@@ -314,7 +314,7 @@ ColumnLayout {
         visible: root.logOpen
         implicitHeight: 380
         radius: Theme.radiusLarge
-        color: Theme.withAlpha(Theme.overlay, 0.35)
+        color: Theme.card
 
         ScrollList {
             id: log

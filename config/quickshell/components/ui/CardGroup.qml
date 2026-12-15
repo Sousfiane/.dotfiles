@@ -22,18 +22,13 @@ ColumnLayout {
         text: root.title
     }
 
-    Rectangle {
+    Card {
         Layout.fillWidth: true
-        implicitHeight: rows.implicitHeight + 2 * root.padding
-        radius: Theme.radiusLarge
-        color: Theme.withAlpha(Theme.overlay, 0.35)
+        padding: root.padding
 
         ColumnLayout {
             id: rows
-            anchors {
-                fill: parent
-                margins: root.padding
-            }
+            anchors.fill: parent
             spacing: 2
         }
     }

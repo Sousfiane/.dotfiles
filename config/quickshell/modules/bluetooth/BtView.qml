@@ -63,8 +63,6 @@ ColumnLayout {
         }
     }
 
-    Divider {}
-
     // ---------- devices ----------
     ScrollList {
         id: list

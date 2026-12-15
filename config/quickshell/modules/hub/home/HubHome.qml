@@ -57,7 +57,7 @@ ColumnLayout {
     }
 
     // ---------- time and date, weather next to them, on the accent's tint ----------
-    HomeCard {
+    Card {
         Layout.fillWidth: true
         padding: 16
         gradient: Gradient {
@@ -143,7 +143,7 @@ ColumnLayout {
     }
 
     // ---------- now playing (only while a player has a track), over its blurred cover ----------
-    HomeCard {
+    Card {
         id: media
         Layout.fillWidth: true
         visible: Media.active
@@ -201,7 +201,7 @@ ColumnLayout {
         Layout.fillHeight: true
         spacing: 12
 
-        HomeCard {
+        Card {
             Layout.fillWidth: true
             Layout.fillHeight: true
             padding: 12
@@ -212,7 +212,7 @@ ColumnLayout {
             }
         }
 
-        HomeCard {
+        Card {
             Layout.fillHeight: true
             Layout.preferredWidth: 220
 

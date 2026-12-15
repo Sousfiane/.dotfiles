@@ -193,8 +193,6 @@ ColumnLayout {
         }
     }
 
-    Divider {}
-
     // ---------- the file list ----------
     ScrollList {
         id: fileList

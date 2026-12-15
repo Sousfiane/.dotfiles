@@ -24,7 +24,7 @@ Rectangle {
     implicitHeight: 56
     radius: Theme.radiusLarge
     opacity: available ? 1 : 0.4
-    color: Theme.withAlpha(active ? Theme.accent : Theme.overlay, active ? (hovered ? 0.3 : 0.2) : (hovered ? 0.6 : 0.35))
+    color: active ? Theme.withAlpha(Theme.accent, hovered ? 0.3 : 0.2) : hovered ? Theme.surface : Theme.card
     Behavior on color {
         CAnim {}
     }

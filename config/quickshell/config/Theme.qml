@@ -94,6 +94,7 @@ Singleton {
     // Semantic names used by the modules
     readonly property color bg: withAlpha(base, alpha)
     readonly property color surface: withAlpha(overlay, surfaceAlpha)
+    readonly property color card: withAlpha(overlay, 0.35)          // a section's box (Card), the hub's sidebar
     readonly property color border: iris
     readonly property color fg: text
     readonly property color dim: subtle

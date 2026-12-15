@@ -183,8 +183,6 @@ ColumnLayout {
         }
     }
 
-    Divider {}
-
     // when wired, the Wi-Fi list stays out of the way until asked for
     RowLayout {
         visible: Net.kind === "wired" && Net.wifiDevice !== null && Net.wifiOn

@@ -322,10 +322,6 @@ ColumnLayout {
         }
     }
 
-    Divider {
-        visible: view.rows.length > 0
-    }
-
     // ---------- the selected one's settings ----------
     ColumnLayout {
         visible: view.rows.length > 0

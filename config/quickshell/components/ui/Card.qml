@@ -1,7 +1,7 @@
 import QtQuick
 import qs.config
 
-// A card of the hub's Home: a filled rounded box, the colour of the settings pages' groups (CardGroup), around one
+// A section's box, the same everywhere (Home, the settings' groups, System): filled, rounded, no outline, around one
 // item that fills it (anchors.fill: parent) and as tall as that item wants.
 Rectangle {
     id: root
@@ -13,7 +13,7 @@ Rectangle {
 
     implicitHeight: (body?.implicitHeight ?? 0) + 2 * padding
     radius: Theme.radiusLarge
-    color: Theme.withAlpha(Theme.overlay, 0.35)
+    color: Theme.card
 
     Item {
         id: inner

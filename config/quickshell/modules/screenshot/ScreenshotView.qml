@@ -35,8 +35,6 @@ ColumnLayout {
         subtitle: "Copied to the clipboard"
     }
 
-    Divider {}
-
     // ---------- capture modes, then each monitor by name ----------
     ColumnLayout {
         Layout.fillWidth: true

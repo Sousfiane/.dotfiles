@@ -81,10 +81,8 @@ Rectangle {
     Layout.fillWidth: true
     Layout.fillHeight: true
     Layout.minimumHeight: 20 + 26 + 3 * rowHeight
-    radius: Theme.radius
-    color: Theme.surfaceClear
-    border.width: 1
-    border.color: Theme.border
+    radius: Theme.radiusLarge
+    color: Theme.card
 
     // the columns, shared by the header and the rows
     component Cols: RowLayout {

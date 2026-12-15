@@ -39,8 +39,6 @@ DropdownPanel {
             title: "Power"
         }
 
-        Divider {}
-
         ColumnLayout {
             Layout.fillWidth: true
             spacing: 4

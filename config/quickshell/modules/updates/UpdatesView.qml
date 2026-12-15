@@ -169,10 +169,6 @@ ColumnLayout {
         }
     }
 
-    Divider {
-        visible: !menu.runOpen
-    }
-
     // ---------- the list ----------
     ScrollList {
         id: list

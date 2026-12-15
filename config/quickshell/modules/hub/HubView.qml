@@ -107,7 +107,7 @@ RowLayout {
         Layout.preferredWidth: 192
         Layout.fillHeight: true
         radius: Theme.radiusLarge
-        color: Theme.withAlpha(Theme.overlay, 0.35)
+        color: Theme.card
 
         ColumnLayout {
             anchors {

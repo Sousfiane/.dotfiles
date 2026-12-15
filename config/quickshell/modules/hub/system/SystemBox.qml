@@ -3,7 +3,7 @@ import QtQuick.Layouts
 import qs.config
 import qs.components.ui
 
-// A box of the hub's System tab: a title, a figure next to it and details on the right, then its content. Its
+// A box of the hub's System tab, in the cards' colour: a title, a figure next to it and details on the right, then its content. Its
 // graph takes the room left, so every box in a grid is the same size with its bars at the bottom.
 Rectangle {
     id: box
@@ -15,17 +15,15 @@ Rectangle {
 
     Layout.fillWidth: true
     Layout.fillHeight: true
-    implicitHeight: inner.implicitHeight + 20
-    radius: Theme.radius
-    color: Theme.surfaceClear
-    border.width: 1
-    border.color: Theme.border
+    implicitHeight: inner.implicitHeight + 24
+    radius: Theme.radiusLarge
+    color: Theme.card
 
     ColumnLayout {
         id: inner
         anchors {
             fill: parent
-            margins: 10
+            margins: 12
         }
         spacing: 6
 
