@@ -6,7 +6,7 @@ import qs.services.info
 import qs.components.ui
 
 // The hub's month calendar: the month's name with arrows (click it for today), the days in a grid as big as its place,
-// from Monday with a dot per event, the selected day outlined. Scroll over it to change month.
+// from Monday with a dot per event, today on a disc, the selected day outlined. Scroll over it to change month.
 // The keys are the hub's: it calls shiftMonth, moveDay and goToday.
 ColumnLayout {
     id: cal
@@ -137,7 +137,7 @@ ColumnLayout {
         Repeater {
             model: cal.cells
 
-            delegate: Rectangle {
+            delegate: Item {
                 id: dayCell
                 required property var modelData
 
@@ -150,15 +150,22 @@ ColumnLayout {
                 Layout.fillHeight: true
                 implicitWidth: 42
                 implicitHeight: 30
-                radius: Theme.radius
-                color: isToday ? Theme.accent : dayMouse.containsMouse ? Theme.surface : Theme.surfaceClear
-                border.width: 1
-                border.color: isSelected && !isToday ? Theme.accent : Theme.accentClear
-                Behavior on color {
-                    CAnim {}
-                }
-                Behavior on border.color {
-                    CAnim {}
+
+                // the day's disc: filled for today, outlined when selected, tinted under the mouse
+                Rectangle {
+                    anchors.centerIn: parent
+                    width: Math.min(parent.width, parent.height) - 2
+                    height: width
+                    radius: width / 2
+                    color: dayCell.isToday ? Theme.accent : dayMouse.containsMouse ? Theme.surface : Theme.surfaceClear
+                    border.width: 1.5
+                    border.color: dayCell.isSelected && !dayCell.isToday ? Theme.accent : Theme.accentClear
+                    Behavior on color {
+                        CAnim {}
+                    }
+                    Behavior on border.color {
+                        CAnim {}
+                    }
                 }
 
                 Txt {
@@ -176,7 +183,7 @@ ColumnLayout {
                     anchors {
                         horizontalCenter: parent.horizontalCenter
                         bottom: parent.bottom
-                        bottomMargin: Math.max(3, dayCell.height / 8)
+                        bottomMargin: Math.max(3, dayCell.height / 2 - Math.min(dayCell.width, dayCell.height) / 2 + Math.min(dayCell.width, dayCell.height) / 7)
                     }
                     spacing: 2
                     opacity: dayCell.inMonth || dayCell.isToday ? 1 : 0.5
