@@ -193,9 +193,15 @@ Scope {
             implicitHeight: root.compact ? card.windowHeight + card.pad + 40 : 0
             mask: root.compact ? cardRegion : null
 
+            // where the card rests once slid in, in the window's coordinates: not `item: card`, which follows the card's
+            // own geometry only, not the slide moving its holder, so it kept the region of a card still above the
+            // window: the pointer went through the card, which never counted as hovered (the workspaces' card closed)
             Region {
                 id: cardRegion
-                item: card
+                x: card.x
+                y: card.y
+                width: card.width
+                height: card.height
             }
 
             color: "transparent"

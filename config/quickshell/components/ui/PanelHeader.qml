@@ -10,6 +10,7 @@ RowLayout {
     property color iconColor: Theme.accent
     property string title: ""
     property string subtitle: ""
+    property string titleVariant: "title"   // a Txt variant, always bold: "body" in a small card
     property color subtitleColor: Theme.dim
 
     // children (pills, switches...) are placed on the right
@@ -33,7 +34,8 @@ RowLayout {
 
         Txt {
             text: root.title
-            variant: "title"
+            variant: root.titleVariant
+            font.bold: true
         }
 
         Txt {

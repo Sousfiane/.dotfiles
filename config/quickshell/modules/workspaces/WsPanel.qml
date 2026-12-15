@@ -2,13 +2,15 @@ import Quickshell
 import Quickshell.Hyprland
 import QtQuick
 import QtQuick.Layouts
+import qs.config
 import qs.services.shell
 import qs.services.windows
 import qs.components.panel
 import qs.components.ui
 
 // The card that drops under a workspace dot while the pointer is on it: the workspace's name and its
-// windows, each with its app icon and title.
+// windows, each with its app icon and title, as the other panels draw theirs (PanelHeader, ListRow). A click on a
+// window goes to it.
 Variants {
     model: Screens.real
 
@@ -36,32 +38,18 @@ Variants {
             // "Workspace 3" for numbered ones, the real name for named ones
             readonly property string title: workspace && String(workspace.name) !== String(workspace.id) ? workspace.name : "Workspace " + Ws.wsId
 
-            // header: name on the left, window count on the right
-            RowLayout {
-                Layout.fillWidth: true
-
-                Txt {
-                    Layout.fillWidth: true
-                    variant: "heading"
-                    text: ws.title
-                    elide: Text.ElideRight
-                }
-
-                Txt {
-                    variant: "dim"
-                    text: ws.windows.length === 0 ? "empty" : Fmt.plural(ws.windows.length, "window")
-                }
-            }
-
-            Divider {
-                visible: ws.windows.length > 0
+            PanelHeader {
+                icon: Icons.apps
+                title: ws.title
+                titleVariant: "body"
+                subtitle: ws.windows.length === 0 ? "empty" : Fmt.plural(ws.windows.length, "window")
             }
 
             // one row per window (first eight)
             Repeater {
                 model: ws.windows.slice(0, 8)
 
-                delegate: RowLayout {
+                delegate: ListRow {
                     id: line
 
                     required property var modelData
@@ -76,7 +64,10 @@ Variants {
                     readonly property var game: entry ? null : Games.gameFor(cls, modelData.title ?? "")
 
                     Layout.fillWidth: true
-                    spacing: 10
+                    implicitHeight: 40
+                    // the cursor stays where it is, as for a click in the dock
+                    clickable: true
+                    onClicked: Windows.focusStill(modelData)
 
                     AppIcon {
                         implicitSize: 22
