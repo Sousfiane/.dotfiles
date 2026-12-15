@@ -8,6 +8,26 @@ import qs.services.util
 // Hyprland windows: what app a window is, and acting on one (the dock, the workspace cards, the
 // notifications and the tray going to their app).
 Singleton {
+    id: root
+
+    // the windows by the last time they had the focus, most recent first (addresses), followed here as it changes:
+    // Hyprland's focusHistoryID is only as fresh as the shell's last refreshToplevels
+    property var focusOrder: []
+    Connections {
+        target: Hyprland
+        function onActiveToplevelChanged() {
+            const a = Hyprland.activeToplevel?.address;
+            if (a)
+                root.focusOrder = [a, ...root.focusOrder.filter(x => x !== a)].slice(0, 300);
+        }
+    }
+
+    // how long ago `w` had the focus, as a rank: those focused since the shell started first, then Hyprland's order
+    function recency(w) {
+        const i = focusOrder.indexOf(w.address);
+        return i >= 0 ? i : 1000 + (w.lastIpcObject?.focusHistoryID ?? 1e6);
+    }
+
     // a window's app id (Wayland) or class (XWayland), "" when unknown
     function windowClass(w) {
         return w.wayland?.appId || w.lastIpcObject?.class || "";
@@ -24,15 +44,19 @@ Singleton {
         return "0x" + String(w.address).replace(/^0x/, "");
     }
 
-    // the most recently focused window of the app going by one of `names`, or by its desktop entry's, or null
-    function windowFor(names, entry) {
+    // the windows of the app going by one of `names`, or by its desktop entry's, most recently focused first
+    function windowsFor(names, entry) {
         const all = [...names, entry?.id, entry?.startupClass].map(s => (s ?? "").toLowerCase()).filter(s => s !== "");
         const matches = Hyprland.toplevels.values.filter(w => {
             const cls = windowClass(w).toLowerCase();
             return cls !== "" && all.some(n => cls === n || cls.endsWith("." + n) || n.endsWith("." + cls));
         });
-        matches.sort((a, b) => (a.lastIpcObject?.focusHistoryID ?? 1e9) - (b.lastIpcObject?.focusHistoryID ?? 1e9));
-        return matches[0] ?? null;
+        return matches.sort((a, b) => recency(a) - recency(b));
+    }
+
+    // the most recently focused of them, or null
+    function windowFor(names, entry) {
+        return windowsFor(names, entry)[0] ?? null;
     }
 
     function focus(w) {

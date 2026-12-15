@@ -5,8 +5,9 @@
 --------------------------------------------------
 
 -- the terminal always opens a new one, on its workspace (actions/rules.lua); the floating one where you are, its class
--- floated by rules.lua; the others go to the default app when it's open (actions/apps.lua)
-local apps = require("actions.apps")
+-- floated by rules.lua; the others go to the default app's window, or open it (the shell's DefaultApps.focusOrOpen, by
+-- the type of file or link it opens, then the app when none is set)
+local shell = require("lib.shell")
 local theme = require("lib.theme")
 
 hl.bind("SUPER + Return", hl.dsp.exec_cmd("uwsm-app -- xdg-terminal-exec"), { description = "Open terminal" })
@@ -19,19 +20,19 @@ hl.bind(
 
 hl.bind(
 	"SUPER + E",
-	apps.focus_or_open("inode/directory", "org.gnome.Nautilus.desktop"),
+	shell("apps", "focusOrOpen", "inode/directory", "org.gnome.Nautilus.desktop"),
 	{ description = "Go to or open the file manager" }
 )
 
 hl.bind(
 	"SUPER + B",
-	apps.focus_or_open("x-scheme-handler/https", "zen.desktop"),
+	shell("apps", "focusOrOpen", "x-scheme-handler/https", "zen.desktop"),
 	{ description = "Go to or open the browser" }
 )
 
 hl.bind(
 	"SUPER + C",
-	apps.focus_or_open("x-scheme-handler/discord", "vesktop.desktop"),
+	shell("apps", "focusOrOpen", "x-scheme-handler/discord", "vesktop.desktop"),
 	{ description = "Go to or open chat" }
 )
 

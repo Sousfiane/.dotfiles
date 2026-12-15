@@ -2,10 +2,18 @@ pragma Singleton
 import Quickshell
 import Quickshell.Io
 import QtQuick
+import Quickshell.Hyprland
+import qs.config
+import qs.services.util
+import qs.services.windows
 
 // The apps that open each kind of file, for the hub's page: the ones recommended for it and the default, from `gio mime`,
-// which also sets it (in mimeapps.list). SUPER + B, E and C go to the browser, files and chat ones
-// (hypr/actions/apps.lua). The first type of a kind says what can open it; picking an app sets them all.
+// which also sets it (in mimeapps.list). The first type of a kind says what can open it; picking an app sets them all.
+//
+// And SUPER + B, E and C (hypr/config/binds/apps.lua: focusOrOpen, below), as clicking an app in macOS's Dock: to the
+// default browser's, file manager's or chat's most recently used window wherever it is (its workspace shown, the strip
+// scrolled to it), or the app opened when it isn't running (on its workspace if it has one: Window Rules). Pressed again
+// while it's in front, they go through its other windows.
 Singleton {
     id: root
 
@@ -109,6 +117,56 @@ Singleton {
                         out[k].apps.unshift(out[k].current);
                 root.found = out;
             }
+        }
+    }
+
+    // ---------- focus or open ----------
+
+    // mimeapps.list as it is now: read at each press, where `gio mime` would answer too late for a key
+    FileView {
+        id: mimeapps
+        path: (Quickshell.env("XDG_CONFIG_HOME") || Quickshell.env("HOME") + "/.config") + "/mimeapps.list"
+        blockLoading: true
+        printErrors: false
+        watchChanges: true
+        onFileChanged: reload()
+    }
+
+    // the desktop file of the default app for `type` ("zen.desktop"), or ""
+    function defaultFor(type) {
+        let inside = false;
+        for (const line of mimeapps.text().split("\n")) {
+            const header = line.match(/^\[(.*)\]\s*$/);
+            if (header)
+                inside = header[1] === "Default Applications";
+            else if (inside && line.startsWith(type + "="))
+                return (line.slice(type.length + 1).match(/^[^;]+\.desktop/) ?? [""])[0];
+        }
+        return "";
+    }
+
+    // the default app of `type`, `fallback` (a desktop file) without one: its window, else opened
+    function focusOrOpen(type, fallback) {
+        const desktop = defaultFor(type) || fallback;
+        const entry = DesktopEntries.byId(desktop.replace(/\.desktop$/, ""));
+        const windows = Windows.windowsFor([desktop.replace(/\.desktop$/, "")], entry);
+        if (windows.length === 0) {
+            if (entry)
+                Apps.run(entry);
+            else
+                Quickshell.execDetached(Config.app([desktop]));
+            return;
+        }
+        // in front already: the one used longest ago, so pressing again goes round them all
+        const target = windows[0] === Hyprland.activeToplevel && windows.length > 1 ? windows[windows.length - 1] : windows[0];
+        Windows.focus(target);
+    }
+
+    BindTarget {
+        target: "apps"
+
+        function focusOrOpen(type: string, fallback: string): void {
+            root.focusOrOpen(type, fallback);
         }
     }
 

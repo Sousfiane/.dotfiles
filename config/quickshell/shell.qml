@@ -17,14 +17,15 @@ import qs.modules.switcher
 import qs.services.capture
 import qs.services.info
 import qs.services.session
+import qs.services.software
 import qs.components.panel
 
 // The shell: the bar, the wallpaper, the dock, the toasts and every panel, each on the monitors it
 // needs.
 ShellRoot {
-    // singletons are created on first use: these must exist from the start (the media keys' and the
-    // screen sharing picker's IPC targets, the polkit agent, the idle times)
-    readonly property var startServices: [Media, Share, Polkit, Idle]
+    // singletons are created on first use: these must exist from the start (the media keys', the screen sharing
+    // picker's and SUPER + B, E, C's IPC targets, the polkit agent, the idle times)
+    readonly property var startServices: [Media, Share, Polkit, Idle, DefaultApps]
     // the first theme icon looked up here, on the main thread: KDE's i18n (through qt6ct-kde) starts watching for
     // language changes on the first lookup, which warns from the thread that loads images
     readonly property bool iconsReady: Quickshell.hasThemeIcon("application-x-executable")

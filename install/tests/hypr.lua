@@ -441,52 +441,6 @@ require("actions.input").set("kb_layout", "fr")
 same(read(STATE .. "input"):match("kb_layout"), nil, "the default isn't kept")
 same(input.kb_layout, "fr", "and is back")
 
----------- the default apps ----------
-
-case("default apps")
-write(
-	HOME .. "/.config/mimeapps.list",
-	"[Added Associations]\nx-scheme-handler/https=wrong.desktop;\n[Default Applications]\n"
-		.. "x-scheme-handler/https=org.mozilla.firefox.desktop;other.desktop\n"
-)
-write(
-	HOME .. "/share/applications/org.mozilla.firefox.desktop",
-	"[Desktop Action new]\nStartupWMClass=no\n[Desktop Entry]\nName=Firefox\nStartupWMClass=Firefox\n"
-)
-forget()
-local windows, done = {}, nil
-hl = {
-	get_windows = function()
-		return windows
-	end,
-	dispatch = function(action)
-		done = action
-	end,
-	exec_cmd = function(cmd)
-		done = cmd
-	end,
-	dsp = {
-		focus = function(f)
-			return f.window.title
-		end,
-	},
-}
-local apps = require("actions.apps")
-apps.focus_or_open("x-scheme-handler/https", "zen.desktop")()
-same(done, "uwsm-app -- 'org.mozilla.firefox.desktop'", "started when it isn't open")
-apps.focus_or_open("inode/directory", "org.gnome.Nautilus.desktop")()
-same(done, "uwsm-app -- 'org.gnome.Nautilus.desktop'", "without one, the fallback")
-windows = {
-	{ class = "firefox", title = "a", mapped = true, focus_history_id = 3 },
-	{ class = "Firefox", title = "b", mapped = true, focus_history_id = 1 },
-	{ class = "kitty", title = "c", mapped = true, focus_history_id = 0 },
-}
-apps.focus_or_open("x-scheme-handler/https", "zen.desktop")()
-same(done, "b", "its last window, by its class")
-windows[2].focus_history_id, windows[3].focus_history_id = 0, 1
-apps.focus_or_open("x-scheme-handler/https", "zen.desktop")()
-same(done, "a", "in front already: the next")
-
 if failed > 0 then
 	print(("  %d of %d checks failed"):format(failed, count))
 	os.exit(1)

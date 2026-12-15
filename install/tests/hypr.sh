@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Hyprland's Lua (config/hypr): the actions with something to lose, run by plain Lua against a stand-in for Hyprland
-# (hypr.lua), in a home of their own: the screens' settings and their trials, the input's, and the default apps. Skipped
+# (hypr.lua), in a home of their own: the screens' settings and their trials, and the input's. Skipped
 # without lua.
 
 set -uo pipefail
