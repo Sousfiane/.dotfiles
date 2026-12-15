@@ -3,7 +3,7 @@ import Quickshell
 import Quickshell.Io
 import QtQuick
 
-// The apps that open each kind of file, for the hub's page: the ones registered for it and the default, from `gio mime`,
+// The apps that open each kind of file, for the hub's page: the ones recommended for it and the default, from `gio mime`,
 // which also sets it (in mimeapps.list). SUPER + B, E and C go to the browser, files and chat ones
 // (hypr/actions/apps.lua). The first type of a kind says what can open it; picking an app sets them all.
 Singleton {
@@ -29,6 +29,21 @@ Singleton {
             key: "text",
             label: "Text",
             types: ["text/plain", "application/json", "application/xml", "text/x-shellscript", "text/markdown"]
+        },
+        {
+            key: "documents",
+            label: "Documents",
+            types: ["application/vnd.openxmlformats-officedocument.wordprocessingml.document", "application/vnd.oasis.opendocument.text", "application/msword", "application/rtf"]
+        },
+        {
+            key: "spreadsheets",
+            label: "Spreadsheets",
+            types: ["application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "application/vnd.oasis.opendocument.spreadsheet", "application/vnd.ms-excel", "text/csv"]
+        },
+        {
+            key: "presentations",
+            label: "Presentations",
+            types: ["application/vnd.openxmlformats-officedocument.presentationml.presentation", "application/vnd.oasis.opendocument.presentation", "application/vnd.ms-powerpoint"]
         },
         {
             key: "pdf",
@@ -69,6 +84,9 @@ Singleton {
             onStreamFinished: {
                 const out = {};
                 let kind = null;
+                // the recommended ones only: the registered ones also count apps of a parent type (a Word file is a zip,
+                // which the file manager opens)
+                let recommended = false;
                 for (const line of text.split("\n")) {
                     if (line.startsWith("@")) {
                         kind = root.kinds.find(k => k.types[0] === line.slice(1));
@@ -76,12 +94,19 @@ Singleton {
                             current: "",
                             apps: []
                         };
+                        recommended = false;
                     } else if (line.startsWith("Default application")) {
                         out[kind.key].current = line.slice(line.lastIndexOf(":") + 1).trim();
-                    } else if (/^\s+\S+\.desktop$/.test(line) && !out[kind.key].apps.includes(line.trim())) {
+                    } else if (/^\S/.test(line)) {
+                        recommended = line.startsWith("Recommended applications");
+                    } else if (recommended && /^\s+\S+\.desktop$/.test(line) && !out[kind.key].apps.includes(line.trim())) {
                         out[kind.key].apps.push(line.trim());
                     }
                 }
+                // the default is always one of the choices
+                for (const k in out)
+                    if (out[k].current && !out[k].apps.includes(out[k].current))
+                        out[k].apps.unshift(out[k].current);
                 root.found = out;
             }
         }
