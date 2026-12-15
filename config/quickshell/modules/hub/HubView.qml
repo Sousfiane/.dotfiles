@@ -120,7 +120,6 @@ RowLayout {
                 id: search
                 placeholder: "Search"
                 implicitHeight: 28
-                borderWidth: activeFocus ? 1 : 0
 
                 // Enter: the first page found
                 onAccepted: {

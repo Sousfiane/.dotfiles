@@ -68,7 +68,7 @@ ColumnLayout {
             }
             GradientStop {
                 position: 1
-                color: Theme.withAlpha(Theme.overlay, 0.35)
+                color: Theme.card
             }
         }
 

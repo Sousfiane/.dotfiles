@@ -93,7 +93,7 @@ Rectangle {
                             top: parent.top
                             margins: 2
                         }
-                        icon: "×"
+                        icon: Icons.dismiss
                         hoverColor: Theme.urgent
                         onClicked: Windows.close(tile.modelData)
                     }

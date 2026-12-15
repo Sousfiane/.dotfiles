@@ -277,7 +277,10 @@ Rectangle {
                 width: procs.rowWidth
                 height: procBox.rowHeight
                 radius: Theme.radius / 2
-                color: selected ? Theme.surface : rowMouse.containsMouse ? Theme.withAlpha(Theme.fg, 0.05) : "transparent"
+                color: selected || rowMouse.containsMouse ? Theme.surface : Theme.surfaceClear
+                Behavior on color {
+                    CAnim {}
+                }
 
                 MouseArea {
                     id: rowMouse
@@ -321,7 +324,7 @@ Rectangle {
                     }
                     width: 14
                     flat: true
-                    icon: "×"
+                    icon: Icons.dismiss
                     color: Theme.dim
                     hoverColor: Theme.urgent
                     opacity: rowMouse.containsMouse || hovered || row.selected ? 1 : 0

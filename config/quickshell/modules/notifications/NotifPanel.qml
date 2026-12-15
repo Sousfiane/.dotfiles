@@ -235,7 +235,7 @@ DropdownPanel {
 
                         IconButton {
                             flat: true
-                            icon: "×"
+                            icon: Icons.dismiss
                             size: Theme.fontSize + 2
                             color: Theme.dim
                             onClicked: item.dismiss()      // ignored while already leaving

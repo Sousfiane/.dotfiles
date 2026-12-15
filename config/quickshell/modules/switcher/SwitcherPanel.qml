@@ -113,7 +113,7 @@ Scope {
                                 radius: Theme.radiusLarge + 2
                                 color: app.chosen ? Theme.surface : "transparent"
                                 border.width: app.chosen ? 1 : 0
-                                border.color: Theme.withAlpha(Theme.fg, 0.12)
+                                border.color: Theme.hairline
                             }
 
                             AppIcon {

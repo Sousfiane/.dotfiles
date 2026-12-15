@@ -52,7 +52,7 @@ ScrollBar {
     background: Rectangle {
         implicitWidth: 6 + 2 * root.padding
         radius: width / 2
-        color: Theme.withAlpha(Theme.fg, 0.08)
+        color: Theme.faint
         opacity: root.contentItem.opacity
     }
 }

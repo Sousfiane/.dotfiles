@@ -115,7 +115,7 @@ Item {
                 IconButton {
                     visible: root.canForget
                     flat: true
-                    icon: "×"
+                    icon: Icons.dismiss
                     color: Theme.dim
                     onClicked: root.forgetRequested()
                 }

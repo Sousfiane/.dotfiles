@@ -246,7 +246,6 @@ ColumnLayout {
 
         InputField {
             id: commitInput
-            borderWidth: activeFocus ? 1 : 0
             placeholder: `Commit message · ${Dotfiles.stagedCount} staged`
 
             // the draft lives in the service, so closing the panel doesn't lose it

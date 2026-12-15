@@ -45,7 +45,7 @@ Canvas {
         const ctx = getContext("2d");
         ctx.reset();
         // a faint middle line, for scale
-        ctx.strokeStyle = Theme.withAlpha(Theme.fg, 0.08);
+        ctx.strokeStyle = Theme.faint;
         ctx.lineWidth = 1;
         ctx.beginPath();
         ctx.moveTo(0, Math.round(height / 2) + 0.5);

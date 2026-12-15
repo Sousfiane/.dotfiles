@@ -237,7 +237,7 @@ Item {
                 width: parent.implicitWidth - root.cellPadding * 2
                 height: root.targetHeight
                 radius: height / 2
-                color: add.aimed ? Theme.accent : Theme.withAlpha(Theme.fg, 0.12)
+                color: add.aimed ? Theme.accent : Theme.hairline
                 opacity: root.taking ? 1 : 0
 
                 Behavior on color {

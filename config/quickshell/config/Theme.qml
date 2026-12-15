@@ -101,6 +101,8 @@ Singleton {
     readonly property color accent: iris
     readonly property color urgent: love
     readonly property color line: muted   // also Hyprland's window border
+    readonly property color hairline: withAlpha(text, 0.12)   // a thin outline on a picture, an empty slot's edge
+    readonly property color faint: withAlpha(text, 0.08)      // a scrollbar's track, a graph's grid
 
     // what something filled with `c` turns to under the pointer, the same everywhere: a see-through one (a row, a
     // card) fills like a selected row, a filled one moves towards the text's colour (lighter in a dark palette, darker in

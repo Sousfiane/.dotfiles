@@ -2,7 +2,8 @@ import QtQuick
 import QtQuick.Layouts
 import qs.config
 
-// One-line text field: a rounded box with a placeholder, Enter accepts and Esc cancels.
+// One-line text field: a rounded box with a placeholder, outlined in the accent while it has the keyboard. Enter
+// accepts and Esc cancels.
 // A FocusScope, so forceActiveFocus() and activeFocus work on the field as a whole.
 FocusScope {
     id: root
@@ -11,7 +12,6 @@ FocusScope {
     property string placeholder: ""
     property bool password: false
     property alias color: box.color
-    property alias borderWidth: box.border.width
 
     signal accepted
     signal cancelled
@@ -25,7 +25,10 @@ FocusScope {
         radius: Theme.radius
         color: Theme.surface
         border.width: 1
-        border.color: Theme.border
+        border.color: root.activeFocus ? Theme.accent : Theme.accentClear
+        Behavior on border.color {
+            CAnim {}
+        }
     }
 
     TextInput {

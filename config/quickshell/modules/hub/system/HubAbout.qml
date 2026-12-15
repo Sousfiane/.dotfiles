@@ -111,7 +111,7 @@ Item {
                         radius: Theme.radiusSmall
                         color: Theme.colors[modelData] ?? "transparent"
                         border.width: 1
-                        border.color: Theme.withAlpha(Theme.fg, 0.12)
+                        border.color: Theme.hairline
                     }
                 }
             }

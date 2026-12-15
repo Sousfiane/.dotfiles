@@ -69,20 +69,14 @@ RowLayout {
         }
 
         // ---------- progress ----------
-        Rectangle {
+        Meter {
             Layout.fillWidth: true
             Layout.topMargin: 4
             visible: root.hasLength
-            implicitHeight: 4
-            radius: height / 2
-            color: seekMouse.containsMouse ? Theme.hovered(Theme.surface) : Theme.surface
-
-            Rectangle {
-                height: parent.height
-                radius: parent.radius
-                color: seekMouse.containsMouse ? Theme.hovered(Theme.accent) : Theme.accent
-                width: root.hasLength ? parent.width * Math.min(1, (root.player?.position ?? 0) / Media.length) : 0
-            }
+            warnAt: 2
+            animated: false
+            lit: seekMouse.containsMouse
+            fraction: root.hasLength ? (root.player?.position ?? 0) / Media.length : 0
 
             // click to seek
             MouseArea {
