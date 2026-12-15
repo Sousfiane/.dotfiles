@@ -157,9 +157,15 @@ RowLayout {
                 clip: true
                 boundsBehavior: Flickable.StopAtBounds
 
+                // taller than the card: the lists' bar, as the page's, in a gutter while it can scroll
+                readonly property real gutter: contentHeight > height ? sidebarBar.width + 4 : 0
+                ScrollBar.vertical: Scroller {
+                    id: sidebarBar
+                }
+
                 ColumnLayout {
                     id: rows
-                    width: parent.width
+                    width: sidebar.width - sidebar.gutter
                     spacing: 10
 
                     Repeater {
