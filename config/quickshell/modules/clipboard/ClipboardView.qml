@@ -50,8 +50,9 @@ SearchList {
         leadHeight: isImage ? 63 : 24
         image: imageReady ? Images.fileUrl(ClipHistory.thumbPath(clipId, modelData.imageExt)) : ""
         glyph: isImage ? Icons.fileImage : Icons.fileDocument
-        // one line: the text's line breaks and runs of spaces as single spaces
+        // the text's line breaks and runs of spaces as single spaces, wrapped onto up to four lines when long
         text: modelData.preview.replace(/\s+/g, " ").trim()
+        lines: 4
 
         onClicked: ClipHistory.copy(clipId)
     }

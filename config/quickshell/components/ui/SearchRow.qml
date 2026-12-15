@@ -12,6 +12,7 @@ Rectangle {
 
     property string text: ""
     property int elide: Text.ElideRight
+    property int lines: 1                     // more: a long name wraps onto them, the row grows with it
     property string detail: ""
     property string image: ""                 // a picture (a wallpaper, a copied image), cropped to the slot
     property string iconSource: ""            // an app's icon
@@ -27,7 +28,7 @@ Rectangle {
     signal clicked(var mouse)
 
     width: ListView.view.rowWidth
-    height: Math.max(36, leadHeight + 12)
+    height: Math.max(36, leadHeight + 12, label.implicitHeight + 16)
     radius: Theme.radius
     color: ListView.isCurrentItem ? Theme.surface : Theme.surfaceClear
     Behavior on color {
@@ -84,10 +85,12 @@ Rectangle {
         }
 
         Txt {
+            id: label
             Layout.fillWidth: true
             text: row.text
             elide: row.elide
-            maximumLineCount: 1
+            wrapMode: row.lines > 1 ? Text.WrapAtWordBoundaryOrAnywhere : Text.NoWrap
+            maximumLineCount: row.lines
         }
 
         Txt {

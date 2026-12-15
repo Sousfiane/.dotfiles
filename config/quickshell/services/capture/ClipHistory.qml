@@ -88,7 +88,8 @@ Singleton {
 
     Process {
         id: historyProcess
-        command: ["clipvault", "list"]
+        // as long as the previews kept here (clipvault cuts them at 100 characters otherwise)
+        command: ["clipvault", "list", "--max-preview-width", "240"]
         stdout: StdioCollector {
             onStreamFinished: root.parse(this.text)
         }
