@@ -1,16 +1,24 @@
 pragma Singleton
 import Quickshell
+import Quickshell.Io
 import QtQuick
 
 // The shell's settings that aren't the theme: terminal, weather place, calendar colours, dock pins, paths.
 Singleton {
     readonly property string home: Quickshell.env("HOME")
 
-    // the terminal xdg-terminal-exec opens (pinned in config/xdg-terminals.list), used here only for the
+    // the terminal xdg-terminal-exec opens, as config/xdg-terminals.list pins it ("kitty"): its desktop entry, for the
     // icon of its floating windows in the dock and the workspace cards
-    property string terminal: "kitty"
-    // app id that Hyprland's "floating-windows" rule floats
-    property string floatingClass: "FloatingTerm"
+    readonly property string terminal: (terminals.text().split("\n").find(l => /\.desktop\s*$/.test(l)) ?? "kitty.desktop").trim().replace(/\.desktop$/, "")
+    FileView {
+        id: terminals
+        path: (Quickshell.env("XDG_CONFIG_HOME") || Quickshell.env("HOME") + "/.config") + "/xdg-terminals.list"
+        blockLoading: true
+        printErrors: false
+    }
+
+    // the floating terminal's app id, which Hyprland's rules float (theme.json's classes, which its binds read too)
+    readonly property string floatingClass: Theme.theme.classes.floatingTerminal
 
     // command line that runs `cmd` in a floating terminal window: the same as SUPER + SHIFT + Return
     function floatingTerm(cmd) {

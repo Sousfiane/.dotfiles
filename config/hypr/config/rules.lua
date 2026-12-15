@@ -29,7 +29,7 @@ hl.window_rule({
 	name = "floating-windows",
 	-- the shell's floating terminal (SUPER + SHIFT + Return) and the screen share picker; apps that always float are
 	-- set from the shell (actions/rules.lua)
-	match = { class = "^(FloatingTerm|hyprland-share-picker)$" },
+	match = { class = "^(" .. theme.classes.floatingTerminal .. "|hyprland-share-picker)$" },
 	float = true,
 	center = true,
 	size = { "monitor_w*" .. floating.fraction, "monitor_h*" .. floating.fraction }, -- the same as SUPER + SHIFT + F

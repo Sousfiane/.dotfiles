@@ -123,6 +123,9 @@ def _missing(t):
                                     "titleBar.height", "titleBar.textSize", "titleBar.textWeight", "titleBar.padding",
                                     "titleBar.dotSize", "titleBar.dotGap", "titleBar.inactiveDotAlpha")]
     rules.append(("titleBar.buttons", buttons))
+    # the window classes Hyprland's binds and rules and the shell both go by: the floating terminal's (SUPER + SHIFT +
+    # Return, the shell's terminals)
+    rules.append(("classes.floatingTerminal", text))
     rules += [(f"motion.curves.{c}", lambda v: isinstance(v, list) and len(v) == 4 and all(number(n) for n in v))
               for c in MOTION_CURVES]
     rules += [(f"motion.durations.{d}", number) for d in MOTION_DURATIONS]

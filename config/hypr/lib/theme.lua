@@ -7,6 +7,7 @@
 --   theme.rgb("muted")              "rgb(6e6a86)"
 --   theme.rgba("base", 0.8)         "rgba(191724cc)"
 --   theme.radius.medium, theme.font.mono, theme.opacity.terminal
+--   theme.classes.floatingTerminal  "FloatingTerm"
 --   theme.motion.curves.enter       { 0.16, 1, 0.3, 1 }   theme.motion.durations.normal   200 (ms)
 
 local made, theme = pcall(dofile, os.getenv("HOME") .. "/.local/state/theme/current.lua")
@@ -19,6 +20,10 @@ if not made then
 		font = { mono = "monospace" },
 	}
 end
+
+-- the window classes the shell goes by too (the floating terminal's), also where a merged theme from before them has
+-- none
+theme.classes = theme.classes or { floatingTerminal = "FloatingTerm" }
 
 -- theme.json's motion, also where a merged theme from before it has none
 theme.motion = theme.motion

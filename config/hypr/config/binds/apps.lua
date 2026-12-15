@@ -4,15 +4,16 @@
 -- 🖥️ Applications
 --------------------------------------------------
 
--- the terminal always opens a new one, on its workspace (rules.lua); the others go to the default app when it's open
--- (actions/apps.lua)
+-- the terminal always opens a new one, on its workspace (actions/rules.lua); the floating one where you are, its class
+-- floated by rules.lua; the others go to the default app when it's open (actions/apps.lua)
 local apps = require("actions.apps")
+local theme = require("lib.theme")
 
 hl.bind("SUPER + Return", hl.dsp.exec_cmd("uwsm-app -- xdg-terminal-exec"), { description = "Open terminal" })
 
 hl.bind(
 	"SUPER + SHIFT + Return",
-	hl.dsp.exec_cmd("uwsm-app -- xdg-terminal-exec --app-id=FloatingTerm"),
+	hl.dsp.exec_cmd("uwsm-app -- xdg-terminal-exec --app-id=" .. theme.classes.floatingTerminal),
 	{ description = "Open floating terminal" }
 )
 

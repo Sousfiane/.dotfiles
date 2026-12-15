@@ -42,6 +42,9 @@ Singleton {
                 control: 0.75,
                 terminal: 0.8
             },
+            classes: {
+                floatingTerminal: "FloatingTerm"
+            },
             motion: {
                 curves: {
                     move: [0.77, 0, 0.175, 1],
