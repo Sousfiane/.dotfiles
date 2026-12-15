@@ -3,6 +3,7 @@ import QtQuick
 import qs.config
 import qs.services.desktop
 import qs.services.windows
+import qs.services.shell
 import qs.components.ui
 
 // An icon's right-click menu: its windows (click one to go to it), its rules (always on a workspace, always floating,
@@ -18,6 +19,10 @@ Rectangle {
     // its rules go by its windows' class, as Hyprland's do: only with a window open
     readonly property string windowClass: windows.length > 0 ? Windows.windowClass(windows[0]) : ""
     readonly property var rule: AppRules.ruleFor(windowClass)
+    // set for many apps at once (Steam's games): changed on the hub's Window Rules page, not for this one alone
+    readonly property bool shared: rule.pattern != null
+    // the rule's own key when it has one (its class as written there), else the window's class
+    readonly property string ruleKey: rule.key ?? windowClass
     // the workspace it's on, which "always open here" takes (not a special one)
     readonly property int here: windows.length > 0 ? Math.max(0, windows[0].workspace?.id ?? 0) : 0
 
@@ -85,15 +90,19 @@ Rectangle {
         }
 
         // ---------- its rules ----------
+        // (one shared with other apps: the page where it's set)
         DockMenuRow {
             width: col.width
             visible: menu.windowClass !== "" && (menu.rule.workspace > 0 || menu.here > 0)
-            text: menu.rule.workspace > 0 ? "Always on workspace " + menu.rule.workspace : "Always open on workspace " + menu.here
+            text: menu.rule.workspace > 0 ? "Always on workspace " + menu.rule.workspace + (menu.shared ? " (" + menu.rule.name + ")" : "") : "Always open on workspace " + menu.here
             checked: menu.rule.workspace > 0
             onClicked: {
-                AppRules.set(menu.windowClass, {
-                    workspace: menu.rule.workspace > 0 ? 0 : menu.here
-                });
+                if (menu.shared)
+                    Hub.show("rules");
+                else
+                    AppRules.set(menu.ruleKey, {
+                        workspace: menu.rule.workspace > 0 ? 0 : menu.here
+                    });
                 dock.menuItem = null;
             }
         }
@@ -104,9 +113,12 @@ Rectangle {
             text: "Always float"
             checked: menu.rule.float
             onClicked: {
-                AppRules.set(menu.windowClass, {
-                    float: !menu.rule.float
-                });
+                if (menu.shared)
+                    Hub.show("rules");
+                else
+                    AppRules.set(menu.ruleKey, {
+                        float: !menu.rule.float
+                    });
                 dock.menuItem = null;
             }
         }
@@ -117,9 +129,12 @@ Rectangle {
             text: "Game: allow tearing"
             checked: menu.rule.game
             onClicked: {
-                AppRules.set(menu.windowClass, {
-                    game: !menu.rule.game
-                });
+                if (menu.shared)
+                    Hub.show("rules");
+                else
+                    AppRules.set(menu.ruleKey, {
+                        game: !menu.rule.game
+                    });
                 dock.menuItem = null;
             }
         }

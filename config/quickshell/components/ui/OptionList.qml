@@ -12,6 +12,7 @@ ColumnLayout {
     property alias icon: header.icon
     property alias title: header.title
     property alias subtitle: header.subtitle
+    property alias headerActions: header.actions    // buttons on the header's right (PanelHeader)
     property var groups: []
     property int labelWidth: 150
 
