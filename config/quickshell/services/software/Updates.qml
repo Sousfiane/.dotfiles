@@ -13,6 +13,8 @@ Singleton {
     // [{ name, from, to, aur, repo, description, size }], repos first; size is the download's, in bytes
     property var packages: []
     readonly property int count: packages.length
+    // what the bar and the hub's badge count: the packages, and Hyprland's plugins when they need rebuilding (Plugins)
+    readonly property int pending: count + (Plugins.stale ? 1 : 0)
     readonly property int aurCount: packages.filter(p => p.aur).length
     property bool failed: false
     readonly property bool checking: proc.running

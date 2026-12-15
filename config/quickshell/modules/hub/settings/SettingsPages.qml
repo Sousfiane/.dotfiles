@@ -135,7 +135,7 @@ Singleton {
                 view: updates,
                 fill: true,
                 panel: true,
-                badge: Updates.count
+                badge: Updates.pending
             },
             picker("install", {
                 tint: Theme.gold,

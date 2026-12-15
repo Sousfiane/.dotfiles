@@ -8,7 +8,8 @@ import qs.components.ui
 
 // The pending updates, around yay: what each one changes (an AUR package's build files as a diff), which ones to
 // hold back, and the update itself. Three views share the card: the list, one package's details, and the update as
-// it runs (UpdatesRun). Shown in its own panel and as a page of the hub's settings.
+// it runs (UpdatesRun). Above them, Hyprland's plugins when they need rebuilding after a Hyprland upgrade (Plugins).
+// Shown in its own panel and as a page of the hub's settings.
 ColumnLayout {
     id: menu
     spacing: Theme.sectionGap
@@ -24,6 +25,8 @@ ColumnLayout {
     readonly property string selKey: selPkg ? selPkg.name + " " + selPkg.from + " " + selPkg.to : ""
 
     property bool detailsOpen: false
+
+    Component.onCompleted: Plugins.check()
     readonly property bool runOpen: Updates.run.state !== null
     onRunOpenChanged: {
         if (runOpen)
@@ -128,6 +131,11 @@ ColumnLayout {
             case Qt.Key_U:
                 Updates.runUpdate();
                 break;
+            case Qt.Key_P:
+                if (!Plugins.stale || Plugins.rebuilding)
+                    return;
+                Plugins.rebuild();
+                break;
             case Qt.Key_R:
                 Updates.refresh();
                 break;
@@ -166,6 +174,60 @@ ColumnLayout {
             primary: true
             minWidth: 64
             onClicked: Updates.runUpdate()
+        }
+    }
+
+    // ---------- Hyprland's plugins, after a Hyprland upgrade ----------
+    Rectangle {
+        Layout.fillWidth: true
+        visible: !menu.runOpen && !menu.detailsOpen && Plugins.stale
+        implicitHeight: pluginRow.implicitHeight + 16
+        radius: Theme.radius
+        color: Theme.surface
+
+        RowLayout {
+            id: pluginRow
+            anchors {
+                fill: parent
+                leftMargin: 12
+                rightMargin: 10
+            }
+            spacing: 10
+
+            Txt {
+                text: Icons.plugin
+                color: Theme.gold
+                font.pixelSize: Theme.fontSize + 4
+            }
+
+            ColumnLayout {
+                Layout.fillWidth: true
+                spacing: 0
+
+                Txt {
+                    Layout.fillWidth: true
+                    variant: "row"
+                    font.bold: true
+                    text: "Hyprland's plugins need rebuilding"
+                    elide: Text.ElideRight
+                }
+
+                Txt {
+                    Layout.fillWidth: true
+                    variant: "small"
+                    text: Plugins.rebuilding ? "In the terminal: it asks for your password" : "The title bars and the CS2 fix  ·  " + Plugins.reason
+                    elide: Text.ElideRight
+                }
+            }
+
+            Pill {
+                text: Plugins.rebuilding ? "Rebuilding…" : "Rebuild"
+                primary: !Plugins.rebuilding
+                active: Plugins.rebuilding
+                minWidth: 64
+                onClicked: if (!Plugins.rebuilding)
+                    Plugins.rebuild()
+            }
         }
     }
 
@@ -228,6 +290,6 @@ ColumnLayout {
     }
 
     Hint {
-        keys: menu.runOpen ? runView.hint : menu.detailsOpen ? "j k scroll • J K next / prev package • Space hold back • h back • q close" : "j k select • Space hold back • a all • Enter details • u update • r refresh • Esc close"
+        keys: menu.runOpen ? runView.hint : menu.detailsOpen ? "j k scroll • J K next / prev package • Space hold back • h back • q close" : "j k select • Space hold back • a all • Enter details • u update" + (Plugins.stale ? " • p plugins" : "") + " • r refresh • Esc close"
     }
 }
