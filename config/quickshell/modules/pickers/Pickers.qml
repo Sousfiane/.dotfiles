@@ -32,8 +32,7 @@ Singleton {
             label: "Wallpapers",
             icon: Icons.wallpaper,
             key: "w",
-            size: [1000, 760],
-            padding: 20,
+            size: [640, 520],
             view: wallpaper
         },
         {
@@ -50,8 +49,7 @@ Singleton {
             label: "Clipboard",
             icon: Icons.clipboard,
             key: "c",
-            size: [1000, 760],
-            padding: 20,
+            size: [640, 520],
             view: clipboard
         },
         {

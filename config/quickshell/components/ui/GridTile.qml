@@ -1,7 +1,7 @@
 import QtQuick
 import qs.config
 
-// One tile of a GridPicker: a rounded card with an accent outline on the current tile.
+// One tile of a GridView (the share panel's): a rounded card with an accent outline on the current tile.
 // Moving the pointer over it makes it current, clicking emits `clicked`.
 // Children land in the card, under the outline.
 Item {
