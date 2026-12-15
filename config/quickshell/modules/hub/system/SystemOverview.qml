@@ -6,13 +6,21 @@ import qs.services.system
 import qs.components.ui
 
 // The System tab's overview (HubSystem.qml): an even grid of CPU (graph, load, temperature, power, clock, each thread
-// and its temperature),
+// and its temperature; with the GPU by default, as btop's: its line on the graph, its use and VRAM under the threads,
+// switched by the box's title or G),
 // memory (graph, used, cache, swap), disks (read and write graph, how full each is) and network (down and up
 // graph, the connection), then every process, busiest first unless told.
 ColumnLayout {
+    id: overview
     spacing: 10
 
+    readonly property bool withGpu: Gpu.present && SysMon.cpuWithGpu
+
     function handleKey(event) {
+        if (event.key === Qt.Key_G && Gpu.present) {
+            SysMon.cpuWithGpu = !SysMon.cpuWithGpu;
+            return true;
+        }
         return processList.handleKey(event);
     }
 
@@ -27,7 +35,9 @@ ColumnLayout {
         uniformCellHeights: true
 
         SystemBox {
-            title: "CPU"
+            title: overview.withGpu ? "CPU + GPU" : "CPU"
+            switchable: Gpu.present
+            onSwitched: SysMon.cpuWithGpu = !SysMon.cpuWithGpu
             value: SysMon.pct(SysMon.cpu)
             detail: [SysMon.deg(SysMon.cpuTemp), SysMon.cpuGhz > 0 ? SysMon.cpuGhz.toFixed(1) + " GHz" : "", SysMon.cpuWatts >= 0 ? Math.round(SysMon.cpuWatts) + " W" : ""].filter(s => s).join("  ·  ")
 
@@ -36,10 +46,24 @@ ColumnLayout {
                 Layout.fillHeight: true
                 Layout.minimumHeight: 40
                 values: SysMon.cpuHistory
+                // the GPU's use as a line over it, on the same scale
+                values2: overview.withGpu ? Gpu.history : []
+                color2: Theme.gold
 
-                Txt {
-                    variant: "small"
-                    text: SysMon.load ? "load " + SysMon.load : ""
+                Row {
+                    spacing: 10
+
+                    Txt {
+                        variant: "small"
+                        text: SysMon.load ? "load " + SysMon.load : ""
+                    }
+
+                    Txt {
+                        visible: overview.withGpu
+                        variant: "small"
+                        color: Theme.gold
+                        text: "— GPU"
+                    }
                 }
             }
 
@@ -84,6 +108,21 @@ ColumnLayout {
                         }
                     }
                 }
+            }
+
+            // the GPU, with the CPU
+            SystemBar {
+                visible: overview.withGpu
+                name: "GPU"
+                fraction: Math.max(0, Gpu.busy)
+                text: [SysMon.pct(Math.max(0, Gpu.busy)), SysMon.deg(Gpu.temp), Gpu.watts >= 0 ? Math.round(Gpu.watts) + " W" : ""].filter(s => s).join("  ·  ")
+            }
+
+            SystemBar {
+                visible: overview.withGpu
+                name: "VRAM"
+                fraction: Gpu.vramTotal > 0 ? Gpu.vramUsed / Gpu.vramTotal : 0
+                text: SysMon.gib(Gpu.vramUsed) + " / " + SysMon.gib(Gpu.vramTotal)
             }
         }
 

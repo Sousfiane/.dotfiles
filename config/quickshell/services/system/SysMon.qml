@@ -19,6 +19,9 @@ Singleton {
         users = Math.max(0, users - 1);
     }
 
+    // the overview's CPU box shows the GPU with it, as btop's (switched there: its title or G). Until the shell restarts
+    property bool cpuWithGpu: true
+
     readonly property int interval: 1500
     readonly property int historyLength: 60          // samples kept for the graphs: 90 s
 

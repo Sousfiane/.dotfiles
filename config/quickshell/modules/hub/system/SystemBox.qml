@@ -11,6 +11,9 @@ Rectangle {
     property string title
     property string value: ""
     property string detail: ""
+    property bool switchable: false        // the title is a button: `switched` on a click
+
+    signal switched
     default property alias content: inner.data
 
     Layout.fillWidth: true
@@ -34,7 +37,19 @@ Rectangle {
             Txt {
                 font.bold: true
                 text: box.title
-                color: Theme.accent
+                color: titleMouse.containsMouse ? Theme.hovered(Theme.accent) : Theme.accent
+                Behavior on color {
+                    CAnim {}
+                }
+
+                MouseArea {
+                    id: titleMouse
+                    anchors.fill: parent
+                    enabled: box.switchable
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: box.switched()
+                }
             }
 
             Txt {
