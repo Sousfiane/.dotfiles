@@ -226,6 +226,6 @@ ColumnLayout {
     }
 
     Hint {
-        text: mixer.choosing ? "j k choose • Enter apply • Esc back" : Mixer.tab === 4 ? "Tab / 1-5 tabs • j k select • s / Enter change profile • Esc close" : "Tab / 1-5 tabs • j k select • h l volume • m mute • s / Enter move app • d default • Esc close"
+        keys: mixer.choosing ? "j k choose • Enter apply • Esc back" : Mixer.tab === 4 ? "Tab / 1-5 tabs • j k select • s / Enter change profile • Esc close" : "Tab / 1-5 tabs • j k select • h l volume • m mute • s / Enter move app • d default • Esc close"
     }
 }

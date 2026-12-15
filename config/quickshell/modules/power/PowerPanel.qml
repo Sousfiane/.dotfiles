@@ -61,7 +61,7 @@ DropdownPanel {
         }
 
         Hint {
-            text: "j k select • Enter run • letter shortcut • Esc close"
+            keys: "j k select • Enter run • letter shortcut • Esc close"
         }
     }
 }

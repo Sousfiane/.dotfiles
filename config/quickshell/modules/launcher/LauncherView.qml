@@ -114,6 +114,6 @@ ColumnLayout {
     }
 
     Hint {
-        text: Launcher.hint
+        keys: Launcher.hint
     }
 }

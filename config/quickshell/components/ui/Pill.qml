@@ -1,7 +1,8 @@
 import QtQuick
 import qs.config
 
-// A rounded button: plain, filled with the accent when `active` (a toggle that is on) or `primary`.
+// A rounded button: plain, filled with the accent when `active` (a toggle that is on) or `primary`. Brighter under the
+// pointer (Theme.hovered).
 Rectangle {
     id: root
 
@@ -21,7 +22,11 @@ Rectangle {
     implicitWidth: Math.max(minWidth, maxWidth > 0 ? Math.min(natural, maxWidth) : natural)
     implicitHeight: 24
     radius: height / 2
-    color: filled ? Theme.accent : Theme.surface
+    readonly property color base: filled ? Theme.accent : Theme.surface
+    color: mouse.containsMouse ? Theme.hovered(base) : base
+    Behavior on color {
+        CAnim {}
+    }
 
     Txt {
         id: label
@@ -36,7 +41,9 @@ Rectangle {
     }
 
     MouseArea {
+        id: mouse
         anchors.fill: parent
+        hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
         onClicked: root.clicked()
     }

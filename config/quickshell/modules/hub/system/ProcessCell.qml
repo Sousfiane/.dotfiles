@@ -19,7 +19,7 @@ Txt {
     horizontalAlignment: Text.AlignRight
     variant: "small"
     font.bold: header
-    color: header ? Theme.accent : ink
+    color: header ? (mouse.containsMouse ? Theme.fg : Theme.accent) : ink
     elide: Text.ElideRight
 
     // beside the name, on the side away from the column's edge
@@ -34,8 +34,10 @@ Txt {
     }
 
     MouseArea {
+        id: mouse
         anchors.fill: parent
         enabled: cell.header && cell.sortKey !== ""
+        hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
         onClicked: Processes.setSort(cell.gpu, cell.sortKey)
     }

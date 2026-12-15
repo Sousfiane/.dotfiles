@@ -59,6 +59,6 @@ ColumnLayout {
     }
 
     Hint {
-        text: "j k select • Enter or letter capture • Esc close"
+        keys: "j k select • Enter or letter capture • Esc close"
     }
 }

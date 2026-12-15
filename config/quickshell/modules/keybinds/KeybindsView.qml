@@ -144,6 +144,6 @@ ColumnLayout {
     }
 
     Hint {
-        text: "Type to filter • ↑ ↓ scroll • Esc close"
+        keys: "Type to filter • ↑ ↓ scroll • Esc close"
     }
 }

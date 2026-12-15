@@ -75,20 +75,22 @@ RowLayout {
             visible: root.hasLength
             implicitHeight: 4
             radius: height / 2
-            color: Theme.surface
+            color: seekMouse.containsMouse ? Theme.hovered(Theme.surface) : Theme.surface
 
             Rectangle {
                 height: parent.height
                 radius: parent.radius
-                color: Theme.accent
+                color: seekMouse.containsMouse ? Theme.hovered(Theme.accent) : Theme.accent
                 width: root.hasLength ? parent.width * Math.min(1, (root.player?.position ?? 0) / Media.length) : 0
             }
 
             // click to seek
             MouseArea {
+                id: seekMouse
                 anchors.fill: parent
                 anchors.margins: -4
                 enabled: root.player?.canSeek ?? false
+                hoverEnabled: true
                 cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
                 onClicked: event => root.player.position = Media.length * Math.max(0, Math.min(1, (event.x - 4) / parent.width))
             }

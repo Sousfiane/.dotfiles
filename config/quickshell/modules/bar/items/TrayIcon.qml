@@ -103,22 +103,18 @@ Item {
                     width: root.iconSize
                     height: root.iconSize
 
-                    // the hover shows as a backdrop, so it reads on grey symbolic icons too (nm-applet's)
-                    Rectangle {
-                        anchors.centerIn: parent
-                        width: parent.width + 10
-                        height: parent.height + 10
-                        radius: Theme.radius
-                        color: slot.lit ? Theme.surface : Theme.surfaceClear
-                        Behavior on color {
-                            CAnim {}
-                        }
-                    }
-
                     AppIcon {
                         anchors.fill: parent
                         implicitSize: root.iconSize
                         source: slot.modelData.icon
+
+                        // hovered (or its menu open), it grows by a pixel, as the bar's buttons (BarButton)
+                        scale: slot.lit ? (root.iconSize + 1) / root.iconSize : 1
+                        Behavior on scale {
+                            Anim {
+                                duration: Motion.fast
+                            }
+                        }
                     }
 
                     MouseArea {

@@ -95,6 +95,6 @@ ColumnLayout {
     }
 
     Hint {
-        text: "j k select • Enter connect / pair • f forget • s scan • p power • Esc close"
+        keys: "j k select • Enter connect / pair • f forget • s scan • p power • Esc close"
     }
 }

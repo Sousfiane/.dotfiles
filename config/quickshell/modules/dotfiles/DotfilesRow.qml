@@ -25,7 +25,7 @@ ListRow {
         radius: Theme.radiusSmall
         color: "transparent"
         border.width: 1
-        border.color: row.file?.staged ? Theme.foam : Theme.line
+        border.color: stageMouse.containsMouse ? Theme.accent : row.file?.staged ? Theme.foam : Theme.line
 
         Rectangle {
             visible: !!row.file?.staged
@@ -37,8 +37,10 @@ ListRow {
         }
 
         MouseArea {
+            id: stageMouse
             anchors.fill: parent
             anchors.margins: -6
+            hoverEnabled: true
             cursorShape: Qt.PointingHandCursor
             onClicked: row.stageClicked()
         }

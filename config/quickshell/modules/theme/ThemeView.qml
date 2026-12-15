@@ -259,6 +259,6 @@ ColumnLayout {
     }
 
     Hint {
-        text: menu.fontRole !== "" ? "j k select • Enter apply • h or Esc back" : "h j k l select • Enter apply / toggle • - + font size • number palette • Esc close"
+        keys: menu.fontRole !== "" ? "j k select • Enter apply • h or Esc back" : "h j k l select • Enter apply / toggle • - + font size • number palette • Esc close"
     }
 }

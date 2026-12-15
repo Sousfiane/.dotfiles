@@ -230,6 +230,6 @@ ColumnLayout {
     }
 
     Hint {
-        text: "h l month • j k day • t today" + (Media.active ? " • p b n media" : "") + " • Tab pages • right-click a toggle for its page • Esc"
+        keys: "h l month • j k day • t today" + (Media.active ? " • p b n media" : "") + " • Tab pages • right-click a toggle for its page • Esc"
     }
 }

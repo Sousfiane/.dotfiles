@@ -280,7 +280,7 @@ DropdownPanel {
         }
 
         Hint {
-            text: "Tab switch tabs • arrows or h j k l select • Enter or 1–9 share • R region • Space remember • Esc cancel"
+            keys: "Tab switch tabs • arrows or h j k l select • Enter or 1–9 share • R region • Space remember • Esc cancel"
         }
     }
 }

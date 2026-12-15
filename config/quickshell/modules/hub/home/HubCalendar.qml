@@ -90,11 +90,17 @@ ColumnLayout {
             Layout.fillWidth: true
             horizontalAlignment: Text.AlignHCenter
             variant: "heading"
+            color: titleMouse.containsMouse ? Theme.accent : Theme.fg
+            Behavior on color {
+                CAnim {}
+            }
             text: Qt.formatDate(new Date(cal.viewYear, cal.viewMonth, 1), "MMMM yyyy")
 
             // click the title to jump back to today
             MouseArea {
+                id: titleMouse
                 anchors.fill: parent
+                hoverEnabled: true
                 cursorShape: Qt.PointingHandCursor
                 onClicked: cal.goToday()
             }

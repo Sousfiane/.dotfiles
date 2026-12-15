@@ -102,6 +102,13 @@ Singleton {
     readonly property color urgent: love
     readonly property color line: muted   // also Hyprland's window border
 
+    // what something filled with `c` turns to under the pointer, the same everywhere: a see-through one (a row, a
+    // card) fills like a selected row, a filled one moves towards the text's colour (lighter in a dark palette, darker in
+    // a light one), a solid fill (the accent) further than a translucent one (a pill, a switch's track)
+    function hovered(c) {
+        return c.a < 0.01 ? surface : Qt.tint(c, withAlpha(text, c.a > 0.9 ? 0.35 : 0.15));
+    }
+
     // the same colours fully see-through: fade to these instead of "transparent", which is
     // transparent *black* and would dip through a dark tint on the way
     readonly property color surfaceClear: withAlpha(overlay, 0)

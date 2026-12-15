@@ -228,6 +228,6 @@ ColumnLayout {
     }
 
     Hint {
-        text: menu.runOpen ? runView.hint : menu.detailsOpen ? "j k scroll • J K next / prev package • Space hold back • h back • q close" : "j k select • Space hold back • a all • Enter details • u update • r refresh • Esc close"
+        keys: menu.runOpen ? runView.hint : menu.detailsOpen ? "j k scroll • J K next / prev package • Space hold back • h back • q close" : "j k select • Space hold back • a all • Enter details • u update • r refresh • Esc close"
     }
 }

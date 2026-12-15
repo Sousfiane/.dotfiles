@@ -123,17 +123,13 @@ SelectableCard {
             }
 
             // mute button
-            Txt {
-                text: root.input ? (root.muted ? Icons.micOff : Icons.mic) : (root.muted ? Icons.volumeOff : Icons.volumeHigh)
+            IconButton {
+                flat: true
+                icon: root.input ? (root.muted ? Icons.micOff : Icons.mic) : (root.muted ? Icons.volumeOff : Icons.volumeHigh)
                 color: root.muted ? Theme.urgent : Theme.fg
-                font.pixelSize: Theme.fontSize + 3
-
-                MouseArea {
-                    anchors.fill: parent
-                    anchors.margins: -4
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: Mixer.toggleMute(root.node)
-                }
+                hoverColor: Theme.accent
+                size: Theme.fontSize + 3
+                onClicked: Mixer.toggleMute(root.node)
             }
         }
 

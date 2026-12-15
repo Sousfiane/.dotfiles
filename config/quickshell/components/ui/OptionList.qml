@@ -81,6 +81,6 @@ ColumnLayout {
     }
 
     Hint {
-        text: "j k setting • h l choice • Tab next page • Esc close"
+        keys: "j k setting • h l choice • Tab next page • Esc close"
     }
 }

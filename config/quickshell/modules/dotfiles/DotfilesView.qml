@@ -284,6 +284,6 @@ ColumnLayout {
     }
 
     Hint {
-        text: menu.diffOpen ? "j k scroll • J K next / prev file • Space stage • h back • q close" : pass.typing ? "Enter send • Esc cancel" : commitInput.activeFocus ? "Enter commit • Esc back to the list" : "j k select • Space stage • a all • Enter diff • d discard • " + (Dotfiles.stagedCount > 0 ? "c commit • " : "") + "p pull • P push • Esc close"
+        keys: menu.diffOpen ? "j k scroll • J K next / prev file • Space stage • h back • q close" : pass.typing ? "Enter send • Esc cancel" : commitInput.activeFocus ? "Enter commit • Esc back to the list" : "j k select • Space stage • a all • Enter diff • d discard • " + (Dotfiles.stagedCount > 0 ? "c commit • " : "") + "p pull • P push • Esc close"
     }
 }

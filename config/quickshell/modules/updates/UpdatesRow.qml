@@ -39,7 +39,7 @@ ListRow {
         radius: Theme.radiusSmall
         color: "transparent"
         border.width: 1
-        border.color: row.held ? Theme.line : Theme.foam
+        border.color: holdMouse.containsMouse ? Theme.accent : row.held ? Theme.line : Theme.foam
 
         Rectangle {
             visible: !row.held
@@ -51,8 +51,10 @@ ListRow {
         }
 
         MouseArea {
+            id: holdMouse
             anchors.fill: parent
             anchors.margins: -6
+            hoverEnabled: true
             cursorShape: Qt.PointingHandCursor
             onClicked: row.holdClicked()
         }

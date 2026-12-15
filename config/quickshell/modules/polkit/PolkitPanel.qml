@@ -109,7 +109,7 @@ DropdownPanel {
         }
 
         Hint {
-            text: "Enter to authenticate • Esc to cancel"
+            keys: "Enter to authenticate • Esc to cancel"
         }
     }
 }

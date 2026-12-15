@@ -54,7 +54,10 @@ SelectableCard {
             Layout.fillWidth: true
             implicitHeight: 28
             radius: Theme.radius
-            color: root.choosing ? Theme.accent : Theme.surface
+            color: profileMouse.containsMouse ? Theme.hovered(root.choosing ? Theme.accent : Theme.surface) : root.choosing ? Theme.accent : Theme.surface
+            Behavior on color {
+                CAnim {}
+            }
             border.width: 1
             border.color: Theme.border
 
@@ -73,7 +76,9 @@ SelectableCard {
             }
 
             MouseArea {
+                id: profileMouse
                 anchors.fill: parent
+                hoverEnabled: true
                 cursorShape: Qt.PointingHandCursor
                 onClicked: {
                     root.selectRequested();

@@ -12,7 +12,7 @@ ColumnLayout {
     property alias title: header.title
     property alias subtitle: header.subtitle
     property alias placeholder: search.placeholder
-    property alias hint: hintLine.text
+    property alias hint: hintLine.keys
     property string emptyText: ""             // "" = nothing said about an empty list
 
     property var packages: []

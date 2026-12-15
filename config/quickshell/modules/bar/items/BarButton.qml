@@ -38,6 +38,8 @@ Item {
     readonly property bool openHere: open && (Panels.activeScreen === "" || Panels.activeScreen === screenName)
 
     readonly property color stateColor: alert ? Theme.urgent : openHere ? Theme.accent : off ? Theme.dim : Theme.fg
+    // hovered, the accent, as the workspace indicator (WsIcons)
+    readonly property color inkColor: mouse.containsMouse ? Theme.accent : stateColor
 
     // extra children (a tooltip PopupWindow, a SystemClock...) go here
     default property alias extras: extraHolder.data
@@ -63,6 +65,16 @@ Item {
         id: row
         spacing: 6
 
+        // hovered, it grows by a pixel, by scaling, so the others stay put: a pixel of what shows, the glyph's ink (a
+        // line of text is taller than its glyphs)
+        readonly property real inkHeight: root.icon !== "" ? ink.tightBoundingRect.height : height * 0.6
+        scale: mouse.containsMouse && inkHeight > 0 ? (inkHeight + 1) / inkHeight : 1
+        Behavior on scale {
+            Anim {
+                duration: Motion.fast
+            }
+        }
+
         // the icon sits in a slot sized to its ink, not its advance: Nerd Font glyphs all advance the
         // same width but their drawing can be half or twice as wide
         Item {
@@ -80,7 +92,7 @@ Item {
             Txt {
                 id: iconText
                 text: root.icon
-                color: root.stateColor
+                color: root.inkColor
                 Behavior on color {
                     CAnim {}
                 }
@@ -102,7 +114,7 @@ Item {
         Txt {
             visible: root.label !== ""
             text: root.label
-            color: root.stateColor
+            color: root.inkColor
             Behavior on color {
                 CAnim {}
             }
@@ -111,6 +123,7 @@ Item {
     }
 
     MouseArea {
+        id: mouse
         // as wide as the padded row and as tall as the bar, so the top edge of the screen is clickable too
         x: -root.padLeft
         width: root.width + root.padLeft + root.padRight

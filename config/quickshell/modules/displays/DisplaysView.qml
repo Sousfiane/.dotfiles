@@ -348,6 +348,6 @@ ColumnLayout {
     }
 
     Hint {
-        text: view.trial ? "Enter keep • Esc go back" : !view.current ? "Tab screen • o turn it on • j k setting • h l choice • Esc close" : view.dirty ? "j k setting • h l choice • Enter apply • Esc discard" : "Tab screen • o on/off • m main • j k setting • h l choice" + (view.display?.changed ? " • d default" : "") + " • Esc close"
+        keys: view.trial ? "Enter keep • Esc go back" : !view.current ? "Tab screen • o turn it on • j k setting • h l choice • Esc close" : view.dirty ? "j k setting • h l choice • Enter apply • Esc discard" : "Tab screen • o on/off • m main • j k setting • h l choice" + (view.display?.changed ? " • d default" : "") + " • Esc close"
     }
 }

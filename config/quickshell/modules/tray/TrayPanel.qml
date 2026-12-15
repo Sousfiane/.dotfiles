@@ -238,7 +238,7 @@ DropdownPanel {
         }
 
         Hint {
-            text: menu.stack.length > 0 ? "j k select • Enter open • h back • Esc close" : "j k select • Enter open • Esc close"
+            keys: menu.stack.length > 0 ? "j k select • Enter open • h back • Esc close" : "j k select • Enter open • Esc close"
         }
     }
 }

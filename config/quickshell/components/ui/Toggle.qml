@@ -1,7 +1,7 @@
 import QtQuick
 import qs.config
 
-// An on/off switch, accent when on.
+// An on/off switch, accent when on, brighter under the pointer.
 Rectangle {
     id: root
 
@@ -12,7 +12,7 @@ Rectangle {
     implicitWidth: 40
     implicitHeight: 22
     radius: height / 2
-    color: checked ? Theme.accent : Theme.surface
+    color: mouse.containsMouse ? Theme.hovered(checked ? Theme.accent : Theme.surface) : checked ? Theme.accent : Theme.surface
     Behavior on color {
         CAnim {}
     }
@@ -36,7 +36,9 @@ Rectangle {
     }
 
     MouseArea {
+        id: mouse
         anchors.fill: parent
+        hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
         onClicked: root.toggled()
     }

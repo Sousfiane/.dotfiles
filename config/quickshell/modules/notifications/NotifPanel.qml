@@ -247,7 +247,7 @@ DropdownPanel {
         }
 
         Hint {
-            text: "j k select • Enter open • d dismiss • c clear • n do not disturb • Esc close"
+            keys: "j k select • Enter open • d dismiss • c clear • n do not disturb • Esc close"
         }
     }
 }

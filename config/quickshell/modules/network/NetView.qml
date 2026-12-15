@@ -229,6 +229,6 @@ ColumnLayout {
     }
 
     Hint {
-        text: Net.kind === "wired" ? "j k select • Enter connect • i details • c edit • e Wi-Fi list • w Wi-Fi on/off • Esc close" : "j k select • Enter connect • i details • c edit • f forget • s scan • w Wi-Fi on/off • Esc close"
+        keys: Net.kind === "wired" ? "j k select • Enter connect • i details • c edit • e Wi-Fi list • w Wi-Fi on/off • Esc close" : "j k select • Enter connect • i details • c edit • f forget • s scan • w Wi-Fi on/off • Esc close"
     }
 }
