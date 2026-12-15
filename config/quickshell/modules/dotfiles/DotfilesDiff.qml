@@ -13,7 +13,7 @@ ColumnLayout {
 
     signal back                             // the ‹ button
 
-    spacing: 12
+    spacing: Theme.sectionGap
 
     function scrollBy(dy) {
         list.scrollBy(dy);

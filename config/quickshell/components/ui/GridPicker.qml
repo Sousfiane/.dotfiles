@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
+import qs.config
 
 // A searchable grid of tiles (clipboard, wallpapers): header, search box, grid, empty message, hint.
 // The search box keeps the keyboard; arrows move through the grid, Enter emits `accepted`.
@@ -19,7 +20,7 @@ ColumnLayout {
     signal searched(string text)
     signal accepted(int index)
 
-    spacing: 16
+    spacing: Theme.sectionGap
 
     function navigate(direction) {
         switch (direction) {

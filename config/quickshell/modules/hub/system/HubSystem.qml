@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
+import qs.config
 import qs.services.system
 import qs.components.ui
 
@@ -10,7 +11,7 @@ import qs.components.ui
 // Keys (HubView passes them on): h l / left right the tabs, the rest to the process list (ProcessList.qml).
 ColumnLayout {
     id: root
-    spacing: 10
+    spacing: Theme.sectionGap
 
     property bool gpu: false             // the GPU tab shows
 
@@ -31,24 +32,17 @@ ColumnLayout {
         return view.item?.handleKey(event) ?? false;
     }
 
-    RowLayout {
-        Layout.alignment: Qt.AlignHCenter
+    PanelHeader {
+        icon: Icons.system
+        title: "System"
+    }
+
+    // as the mixer's tabs, there only with an NVIDIA GPU
+    TabRow {
         visible: Gpu.present
-        spacing: 6
-
-        Pill {
-            text: "Overview"
-            minWidth: 90
-            active: !root.gpu
-            onClicked: root.gpu = false
-        }
-
-        Pill {
-            text: "GPU"
-            minWidth: 90
-            active: root.gpu
-            onClicked: root.gpu = true
-        }
+        labels: ["Overview", "GPU"]
+        current: root.gpu ? 1 : 0
+        onPicked: index => root.gpu = index === 1
     }
 
     Loader {

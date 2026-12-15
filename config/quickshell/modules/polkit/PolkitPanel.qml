@@ -16,7 +16,7 @@ DropdownPanel {
 
     ColumnLayout {
         id: prompt
-        spacing: 12
+        spacing: Theme.sectionGap
 
         readonly property var flow: Polkit.flow
         readonly property bool waiting: !(flow?.isResponseRequired ?? false)     // checking the password

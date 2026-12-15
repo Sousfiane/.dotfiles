@@ -25,7 +25,7 @@ ColumnLayout {
 
     signal answered
 
-    spacing: 14
+    spacing: Theme.sectionGap
 
     onPhaseChanged: if (phase === "failed")
         logOpen = true

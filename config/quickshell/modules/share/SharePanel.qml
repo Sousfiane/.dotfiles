@@ -21,7 +21,7 @@ DropdownPanel {
 
     ColumnLayout {
         id: share
-        spacing: 12
+        spacing: Theme.sectionGap
 
         // ---------- what each tab holds ----------
 
