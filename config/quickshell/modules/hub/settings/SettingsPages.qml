@@ -115,6 +115,14 @@ Singleton {
                 tint: Theme.subtle,
                 words: "browser files pdf images video music open with",
                 view: defaultApps
+            },
+            {
+                id: "rules",
+                label: "Window Rules",
+                icon: Icons.windowRules,
+                tint: Theme.subtle,
+                words: "workspace float floating game tearing apps open on",
+                view: windowRules
             }
         ],
         [
@@ -227,6 +235,10 @@ Singleton {
     Component {
         id: defaultApps
         DefaultAppsView {}
+    }
+    Component {
+        id: windowRules
+        WindowRulesView {}
     }
     Component {
         id: updates

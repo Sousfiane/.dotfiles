@@ -131,6 +131,9 @@ hl.layer_rule({
 	no_anim = true,
 })
 
+-- the rules set per app from Quickshell (the dock's menu, the hub's Window Rules page): after the ones above, so they win
+require("actions.rules").apply()
+
 -- hyprbars' own field is an error without it: the plugins come after the first load, which they have done again
 if hl.plugin.hyprbars ~= nil then
 	hl.window_rule({

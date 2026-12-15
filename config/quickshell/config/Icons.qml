@@ -54,6 +54,7 @@ Singleton {
     readonly property string keyboard: glyph(0xF030C)      // md-keyboard
     readonly property string mouse: glyph(0xF037D)         // md-mouse
     readonly property string defaultApps: glyph(0xF0614)   // md-application
+    readonly property string windowRules: glyph(0xF05B2)   // md-window_restore
 
     // the hub's own tabs
     readonly property string system: glyph(0xF029A)        // md-gauge
