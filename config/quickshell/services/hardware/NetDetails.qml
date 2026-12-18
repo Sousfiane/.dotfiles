@@ -10,6 +10,7 @@ Scope {
     property string ip: ""                // in the header
     property string gateway: ""
     property string speed: ""             // the link's, "2500 Mb/s"; "" when unknown
+    property string band: ""              // the Wi-Fi's, "5 GHz"; "" on a cable
     property var list: []                 // [{ label, value }], the panel's details section
 
     onDeviceChanged: refresh()
@@ -17,13 +18,15 @@ Scope {
     function refresh() {
         infoProc.running = false;
         if (device) {
-            // the device's state, then how its connection gets an address (DHCP or static)
-            infoProc.command = ["sh", "-c", 'nmcli -t -f GENERAL.HWADDR,GENERAL.MTU,GENERAL.CONNECTION,CAPABILITIES.SPEED,IP4.ADDRESS,IP4.GATEWAY,IP4.DNS,IP6.ADDRESS,IP6.DNS device show "$1"; ' + 'con=$(nmcli -g GENERAL.CONNECTION device show "$1"); [ -n "$con" ] && nmcli -t -f ipv4.method connection show "$con"', "sh", device.name];
+            // the device's state, how its connection gets an address (DHCP or static), then the Wi-Fi's frequency and
+            // channel (its line in the last scan; none for a cable)
+            infoProc.command = ["sh", "-c", 'nmcli -t -f GENERAL.HWADDR,GENERAL.MTU,GENERAL.CONNECTION,CAPABILITIES.SPEED,IP4.ADDRESS,IP4.GATEWAY,IP4.DNS,IP6.ADDRESS,IP6.DNS device show "$1"; ' + 'con=$(nmcli -g GENERAL.CONNECTION device show "$1"); [ -n "$con" ] && nmcli -t -f ipv4.method connection show "$con"; ' + 'nmcli -t -f IN-USE,FREQ,CHAN device wifi list ifname "$1" --rescan no 2>/dev/null | sed -n "s/^\\*:/WIFI:/p"', "sh", device.name];
             infoProc.running = true;
         } else {
             ip = "";
             gateway = "";
             speed = "";
+            band = "";
             list = [];
         }
     }
@@ -54,6 +57,10 @@ Scope {
         const link = one("CAPABILITIES.SPEED");
         speed = /^\d/.test(link) && !link.startsWith("0 ") ? link : "";
 
+        // "5180 MHz:36"
+        const [, mhz, channel] = one("WIFI").match(/^(\d+) MHz:(\d+)$/) ?? [];
+        band = !mhz ? "" : mhz < 3000 ? "2.4 GHz" : mhz < 5925 ? "5 GHz" : "6 GHz";
+
         list = [
             {
                 label: "Connection",
@@ -79,6 +86,10 @@ Scope {
                 label: "IPv6",
                 // the link-local one (fe80::) is always there and says nothing
                 value: all("IP6.ADDRESS").filter(a => !a.startsWith("fe80:")).join(", ")
+            },
+            {
+                label: "Band",
+                value: band !== "" ? band + ", channel " + channel : ""
             },
             {
                 label: "Speed",

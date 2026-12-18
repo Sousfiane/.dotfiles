@@ -69,7 +69,7 @@ Singleton {
         if (kind === "wired")
             parts.push(activeDevice.name);
         else
-            parts.push("Wi-Fi", Math.round(strength * 100) + "%");
+            parts.push(band !== "" ? "Wi-Fi " + band : "Wi-Fi", Math.round(strength * 100) + "%");
         if (ip !== "")
             parts.push(ip);
         return parts.join("  •  ");
@@ -95,6 +95,7 @@ Singleton {
     readonly property alias ip: info.ip
     readonly property alias gateway: info.gateway
     readonly property alias speed: info.speed
+    readonly property alias band: info.band
     readonly property alias details: info.list
     property bool detailsShown: false
 
