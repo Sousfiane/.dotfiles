@@ -16,6 +16,10 @@ Singleton {
     readonly property string reboot: glyph(0xF0709)
     readonly property string shutdown: power
 
+    // battery: 10% to 100%, by tens
+    readonly property var battery: [0xF007A, 0xF007B, 0xF007C, 0xF007D, 0xF007E, 0xF007F, 0xF0080, 0xF0081, 0xF0082, 0xF0079].map(glyph)
+    readonly property var batteryCharging: [0xF089C, 0xF0086, 0xF0087, 0xF0088, 0xF089D, 0xF0089, 0xF089E, 0xF008A, 0xF008B, 0xF0085].map(glyph)
+
     // bluetooth
     readonly property string bluetooth: glyph(0xF00AF)
     readonly property string bluetoothConnected: glyph(0xF00B1)

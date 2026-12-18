@@ -24,7 +24,7 @@ slurp                        # screen sharing's region (hyprshot's too)
 libpulse                     # pactl: the mixer moves app streams and sets card profiles with it
 pacman-contrib               # checkupdates: the updates panel
 nm-connection-editor         # the network panel's "Edit"
-upower                       # device batteries the Bluetooth panel can't get from BlueZ
+upower                       # the battery in the bar, and device batteries the Bluetooth panel can't get from BlueZ
 libsecret                    # secret-tool: the calendar's password, from the keyring
 python                       # the theme (config/theme, the theme command), scripts/calendar.py
 python-dbus                  # bt-agent, session-guard (user services: steps/services.sh)

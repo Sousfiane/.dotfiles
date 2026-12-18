@@ -183,6 +183,7 @@ PanelWindow {
             BtIcon {}
             VolumeIcon {}
             BellIcon {}
+            BatteryIcon {}
             PowerIcon {
                 padRight: rightItems.edgeGap          // last one: reaches the screen edge
             }

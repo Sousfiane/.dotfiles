@@ -1,5 +1,6 @@
 import QtQuick
 import qs.config
+import qs.services.hardware
 import qs.services.session
 import qs.components.ui
 
@@ -8,7 +9,9 @@ import qs.components.ui
 OptionList {
     icon: Icons.power
     title: "Power"
-    subtitle: Idle.keepAwake ? "Kept awake: none of it happens" : Idle.screensOff === Idle.never && Idle.lockDelay !== Idle.lockNever ? "Never locks by itself: the screens never go off" : "It also locks before sleeping"
+    subtitle: (Battery.present ? Battery.status + " • " : "") + idleState
+
+    readonly property string idleState: Idle.keepAwake ? "Kept awake: none of it happens" : Idle.screensOff === Idle.never && Idle.lockDelay !== Idle.lockNever ? "Never locks by itself: the screens never go off" : "It also locks before sleeping"
 
     readonly property var screenTimes: [[60, "1 min"], [120, "2 min"], [300, "5 min"], [600, "10 min"], [900, "15 min"], [1800, "30 min"], [3600, "1 h"], [Idle.never, "Never"]]
     readonly property var lockTimes: [[0, "At once"], [30, "30 s"], [60, "1 min"], [300, "5 min"], [900, "15 min"], [Idle.lockNever, "Never"]]
