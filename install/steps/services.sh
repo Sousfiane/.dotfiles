@@ -18,6 +18,7 @@ enable() {
 
 enable --system NetworkManager.service    # the network panel
 enable --system bluetooth.service         # the Bluetooth panel
+enable --system power-profiles-daemon.service    # the power profiles (the hub's Power page)
 # GPU clocks and fans (lact, in packages/apps.txt: the install goes on without an app that couldn't be installed)
 if systemctl cat lactd.service &>/dev/null; then
     enable --system lactd.service

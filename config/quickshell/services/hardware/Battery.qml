@@ -12,6 +12,9 @@ Singleton {
     readonly property var device: UPower.displayDevice
     readonly property bool present: device !== null && device.ready && device.isLaptopBattery && device.isPresent
 
+    // running on it: the Power page has times and a profile of its own for then
+    readonly property bool onBattery: present && UPower.onBattery
+
     readonly property int percent: present ? Math.round(device.percentage * 100) : 0
     // full, or held at a charge limit, it's still plugged in
     readonly property bool plugged: present && [UPowerDeviceState.Charging, UPowerDeviceState.FullyCharged, UPowerDeviceState.PendingCharge].includes(device.state)

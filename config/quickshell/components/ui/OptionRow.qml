@@ -3,7 +3,7 @@ import QtQuick.Layouts
 import qs.config
 
 // One setting: its name and its choices as pills, the chosen one filled (the displays panel, the settings' pages), or
-// with `toggle` a switch (its options Off and On, false and true, which h and l still step through).
+// with `toggle` a switch (its options Off and On, false and true, which h and l still step through), or with `slider` one from 0 to 1.
 SelectableCard {
     id: root
 
@@ -12,6 +12,7 @@ SelectableCard {
     property var value
     property int labelWidth: 94
     property bool toggle: false
+    property bool slider: false
 
     signal picked(var value)
 
@@ -54,8 +55,26 @@ SelectableCard {
             }
         }
 
+        VolumeSlider {
+            visible: root.slider
+            y: 3
+            width: 240
+            max: 1
+            value: root.slider ? root.value ?? 0 : 0
+            onPressed: root.selectRequested()
+            onMoved: value => root.picked(value)
+            onStepped: delta => root.picked(value + delta)
+        }
+
+        Txt {
+            visible: root.slider
+            height: 24
+            verticalAlignment: Text.AlignVCenter
+            text: root.slider ? Math.round((root.value ?? 0) * 100) + "%" : ""
+        }
+
         Repeater {
-            model: root.toggle ? [] : root.options
+            model: root.toggle || root.slider ? [] : root.options
 
             delegate: Pill {
                 required property var modelData

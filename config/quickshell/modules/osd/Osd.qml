@@ -6,7 +6,7 @@ import qs.config
 import qs.services.hardware
 import qs.components.ui
 
-// a short-lived bubble at the bottom of the screen: the volume, the microphone
+// a short-lived bubble at the bottom of the screen: the volume, the microphone, the brightness
 Scope {
     id: root
 
@@ -14,7 +14,7 @@ Scope {
     property bool loaded: false        // stays true while it fades out after `shown` goes false
     property bool ready: false         // ignore the initial values at startup
 
-    property string kind: "volume"     // "volume" | "mic"
+    property string kind: "volume"     // "volume" | "mic" | "brightness"
 
     Timer {
         running: true
@@ -54,12 +54,19 @@ Scope {
         }
     }
 
+    Connections {
+        target: Brightness
+        function onChanged() {
+            root.show("brightness");
+        }
+    }
+
     // ---------- what it shows ----------
 
-    readonly property real value: kind === "mic" ? Audio.micVolume : Audio.volume
-    readonly property bool off: kind === "mic" ? Audio.micMuted : Audio.muted
+    readonly property real value: kind === "brightness" ? Brightness.value : kind === "mic" ? Audio.micVolume : Audio.volume
+    readonly property bool off: kind === "brightness" ? false : kind === "mic" ? Audio.micMuted : Audio.muted
 
-    readonly property string icon: kind === "mic" ? (off ? Icons.micOff : Icons.mic) : Audio.icon
+    readonly property string icon: kind === "brightness" ? Icons.brightness : kind === "mic" ? (off ? Icons.micOff : Icons.mic) : Audio.icon
 
     readonly property string text: off ? "muted" : Math.round(value * 100) + "%"
 

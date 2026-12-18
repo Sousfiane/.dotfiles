@@ -1,4 +1,4 @@
--- The keyboard's volume and media keys, through Quickshell (which shows the OSD).
+-- The keyboard's volume, brightness and media keys, through Quickshell (which shows the OSD).
 local shell = require("lib.shell")
 
 --------------------------------------------------
@@ -13,6 +13,21 @@ hl.bind(
 )
 hl.bind("XF86AudioMute", shell("audio", "mute"), { locked = true, description = "Toggle audio mute" })
 hl.bind("XF86AudioMicMute", shell("audio", "micMute"), { locked = true, description = "Toggle microphone mute" })
+
+--------------------------------------------------
+-- 🔆 Brightness (Quickshell shows the OSD)
+--------------------------------------------------
+
+hl.bind(
+	"XF86MonBrightnessUp",
+	shell("brightness", "up"),
+	{ locked = true, repeating = true, description = "Raise brightness" }
+)
+hl.bind(
+	"XF86MonBrightnessDown",
+	shell("brightness", "down"),
+	{ locked = true, repeating = true, description = "Lower brightness" }
+)
 
 --------------------------------------------------
 -- 🎵 Media keys

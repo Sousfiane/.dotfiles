@@ -4,8 +4,9 @@ import qs.config
 
 // A page of settings: rows of choices (OptionRow), in titled groups, with the keyboard as everywhere: j k the rows, h l
 // the choices. Picking one is applied at once.
-//   groups   [{ title, rows: [{ key, label, value, options: [{ label, value }], toggle }] }]
+//   groups   [{ title, rows: [{ key, label, value, options: [{ label, value }], toggle, slider }] }]
 //   toggle   a switch for false and true (options then optional)
+//   slider   one from 0 to 1, by 5% with the keys (no options; who picks keeps it in its bounds)
 ColumnLayout {
     id: root
 
@@ -26,6 +27,10 @@ ColumnLayout {
         const row = rows[nav.index];
         if (!row)
             return;
+        if (row.slider) {
+            picked(row.key, row.value + d * 0.05);
+            return;
+        }
         const options = row.toggle ? [{ value: false }, { value: true }] : row.options;
         const i = options.findIndex(o => o.value === row.value);
         const next = options[Math.max(0, Math.min(options.length - 1, i + d))];
@@ -76,6 +81,7 @@ ColumnLayout {
                     label: row?.label ?? ""
                     options: row?.options ?? []
                     toggle: row?.toggle ?? false
+                    slider: row?.slider ?? false
                     value: row?.value
                     selected: nav.index === group.first + index
                     onSelectRequested: nav.select(group.first + index)

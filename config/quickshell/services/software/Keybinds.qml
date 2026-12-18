@@ -124,6 +124,8 @@ Singleton {
             "XF86AudioPrev": "Previous",
             "XF86AudioPlay": "Play",
             "XF86AudioPause": "Pause",
+            "XF86MonBrightnessUp": "Brightness up",
+            "XF86MonBrightnessDown": "Brightness down",
             "XF86KbdBrightnessUp": "Backlight up",
             "XF86KbdBrightnessDown": "Backlight down"
         };

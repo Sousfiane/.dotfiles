@@ -23,7 +23,7 @@ It clones this repo to `~/.dotfiles` and runs `install/install.sh`, which goes t
 | `pacman` | enables multilib, full system upgrade |
 | `yay` | builds the AUR helper |
 | `packages` | installs `packages/desktop.txt`, `packages/apps.txt` and the driver for each GPU found (`packages/gpu/nvidia.txt`, `amd.txt`, `intel.txt`; both on a laptop with two), removes `packages/remove.txt` (what archinstall adds that the desktop replaces). A package that can't be installed is named and left out, unless the desktop needs it |
-| `services` | enables NetworkManager, Bluetooth and the session's user services (Quickshell, the session guard, the background daemons), and installs sddm when there's no login screen yet |
+| `services` | enables NetworkManager, Bluetooth, the power profiles and the session's user services (Quickshell, the session guard, the background daemons), and installs sddm when there's no login screen yet |
 | `system` | the apps' theme, zsh as the login shell |
 
 **The repo must live at `~/.dotfiles`:** configs and scripts refer to it there (`$DOTFILES`, set in `home/zprofile`), and `install.sh` refuses to run from anywhere else.
