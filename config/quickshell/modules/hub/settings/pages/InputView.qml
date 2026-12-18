@@ -35,16 +35,22 @@ OptionList {
         };
     }
 
-    groups: [
-        {
-            title: "Mouse",
+    // the mouse's and the touchpad's: the same settings, each its own
+    function pointer(title, prefix) {
+        return {
+            title: title,
             rows: [
-                row("sensitivity", "Pointer speed", [[-0.6, "Slowest"], [-0.3, "Slower"], [0, "Normal"], [0.3, "Faster"], [0.6, "Fastest"]]),
-                row("accel_profile", "Acceleration", [["flat", "Off"], ["adaptive", "On"]]),
-                row("scroll_factor", "Scroll speed", [[0.5, "Slower"], [1, "Normal"], [1.5, "Faster"], [2, "Fastest"]]),
-                row("natural_scroll", "Natural scrolling", [[false, "Off"], [true, "On"]])
+                row(prefix + "sensitivity", "Pointer speed", [[-0.6, "Slowest"], [-0.3, "Slower"], [0, "Normal"], [0.3, "Faster"], [0.6, "Fastest"]]),
+                row(prefix + "accel_profile", "Acceleration", [["flat", "Off"], ["adaptive", "On"]]),
+                row(prefix + "scroll_factor", "Scroll speed", [[0.5, "Slower"], [1, "Normal"], [1.5, "Faster"], [2, "Fastest"]]),
+                row(prefix + "natural_scroll", "Natural scrolling", [[false, "Off"], [true, "On"]])
             ]
-        },
+        };
+    }
+
+    groups: [
+        pointer("Mouse", ""),
+        ...(InputPrefs.touchpad ? [pointer("Touchpad", "touchpad_")] : []),
         {
             title: "Keyboard",
             rows: [

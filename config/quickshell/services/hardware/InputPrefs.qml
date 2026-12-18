@@ -4,14 +4,13 @@ import Quickshell.Io
 import QtQuick
 import qs.services.util
 
-// The mouse's and keyboard's settings, for the hub's page: as Hyprland has them, and changed through its Lua
-// (hypr/actions/input.lua), which keeps them.
+// The mouse's, touchpad's and keyboard's settings, for the hub's page: read from and changed through Hyprland's Lua
+// (hypr/actions/input.lua), which keeps them. The touchpad's are named touchpad_…
 Singleton {
     id: root
 
-    readonly property var keys: ["sensitivity", "accel_profile", "natural_scroll", "scroll_factor", "repeat_rate", "repeat_delay", "kb_layout"]
-
     property var values: ({})
+    property bool touchpad: false       // there's one
 
     function refresh() {
         reader.running = true;
@@ -19,22 +18,24 @@ Singleton {
 
     Process {
         id: reader
-        command: ["hyprctl", "--batch", "-j", root.keys.map(k => "getoption input:" + k).join(" ; ")]
+        command: ["hyprctl", "repl", 'return require("actions.input").values()']
         stdout: StdioCollector {
             onStreamFinished: {
                 const out = {};
-                for (const part of text.match(/\{[^{}]*\}/g) ?? []) {
-                    try {
-                        const o = JSON.parse(part);
-                        const v = o.float ?? o.int ?? o.bool ?? o.str;
-                        // floats come as 0.200000
-                        const key = o.option.replace("input:", "");
-                        out[key] = typeof v === "number" ? Math.round(v * 100) / 100 : v === "[[EMPTY]]" ? "" : v;
-                        // unset, it's libinput's own
-                        if (key === "accel_profile" && out[key] === "")
-                            out[key] = "adaptive";
-                    } catch (e) {}
+                for (const line of text.split("\n")) {
+                    const [, key, v] = line.match(/^([a-z_]+)=(.*)$/) ?? [];
+                    if (key === undefined)
+                        continue;
+                    if (v === "true" || v === "false")
+                        out[key] = v === "true";
+                    else if (v !== "" && !isNaN(v))
+                        // floats come as 0.30000001192093
+                        out[key] = Math.round(Number(v) * 100) / 100;
+                    else
+                        // unset, the acceleration is libinput's own
+                        out[key] = v === "" && key.endsWith("accel_profile") ? "adaptive" : v;
                 }
+                root.touchpad = out.touchpad === true;
                 root.values = out;
             }
         }

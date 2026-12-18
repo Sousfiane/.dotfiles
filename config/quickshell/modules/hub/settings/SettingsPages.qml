@@ -87,7 +87,7 @@ Singleton {
                 label: "Mouse & Keyboard",
                 icon: Icons.mouse,
                 tint: Theme.foam,
-                words: "pointer speed acceleration scroll natural layout azerty repeat",
+                words: "touchpad trackpad pointer speed acceleration scroll natural layout azerty repeat",
                 view: input
             }
         ],

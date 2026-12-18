@@ -418,25 +418,56 @@ end)(os.getenv)
 case("input")
 forget()
 local input
+local device
 hl = {
 	config = function(c)
 		input = c.input
 	end,
+	device = function(d)
+		device = d
+	end,
+	get_config = function(key)
+		return key == "input.touchpad.scroll_factor" and 1.0 or ""
+	end,
 	exec_cmd = function() end,
 }
-require("config.input")
+-- a touchpad, whatever this machine has
+local function load_input()
+	forget()
+	require("actions.input").touchpads = function()
+		return { "a-touchpad" }
+	end
+	require("config.input")
+end
+load_input()
 same(input.kb_layout .. input.accel_profile, "frflat", "as input.lua has it")
+same(device.name .. device.accel_profile, "a-touchpadadaptive", "the touchpad's by its name")
 local prefs = require("actions.input")
 prefs.set("sensitivity", 0.3)
 prefs.set("natural_scroll", true)
 prefs.set("kb_layout", "us")
 prefs.set("nonsense", 1)
-forget()
-require("config.input")
+load_input()
 same(input.sensitivity, 0.3, "a number kept")
 same(input.natural_scroll, true, "a yes kept")
 same(input.kb_layout, "us", "a word kept")
 same(input.nonsense, nil, "nothing it doesn't know")
+same(device.sensitivity, 0, "the touchpad's speed not the mouse's")
+same(input.touchpad.natural_scroll, nil, "nor its scrolling")
+prefs = require("actions.input")
+prefs.set("touchpad_natural_scroll", true)
+prefs.set("natural_scroll", false)
+prefs.set("touchpad_sensitivity", -0.3)
+load_input()
+same(input.touchpad.natural_scroll, true, "the touchpad's kept")
+same(input.natural_scroll, false, "and the mouse's apart")
+same(device.sensitivity, -0.3, "its speed kept")
+same(input.sensitivity, 0.3, "and the mouse's")
+same(input.touchpad_sensitivity, nil, "no option Hyprland doesn't have")
+local values = "\n" .. require("actions.input").values() .. "\n"
+same(values:match("\ntouchpad=(%a+)\n"), "true", "the page told there's one")
+same(values:match("\ntouchpad_sensitivity=(%S+)\n"), "-0.3", "and what's set")
+same(values:match("\ntouchpad_scroll_factor=(%S+)\n"), "1.0", "and Hyprland's own")
 require("actions.input").set("kb_layout", "fr")
 same(read(STATE .. "input"):match("kb_layout"), nil, "the default isn't kept")
 same(input.kb_layout, "fr", "and is back")
