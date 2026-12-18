@@ -23,6 +23,9 @@ hl.bind("SUPER + CTRL + Tab", hl.dsp.focus({ workspace = "previous" }), { descri
 
 hl.bind("SUPER + SHIFT + N", hl.dsp.focus({ workspace = "emptym" }), { description = "Go to first empty workspace" })
 
+-- on the touchpad, three fingers sideways: the workspace follows them, left to the next one (a new one after the last)
+hl.gesture({ fingers = 3, direction = "horizontal", action = "workspace" })
+
 --------------------------------------------------
 -- 🔀 Move workspace between monitors
 --------------------------------------------------
