@@ -63,9 +63,33 @@ Singleton {
         Panels.toggle("bluetooth");
     }
 
+    // blocked by rfkill (airplane mode, or a block restored at boot), BlueZ refuses to power it on: unblocked first,
+    // then powered on once BlueZ has seen it, if it hasn't done so itself
+    property bool unblocking: false
+
     function togglePower() {
-        if (adapter)
+        if (!adapter)
+            return;
+
+        if (adapter.state === BluetoothAdapterState.Blocked) {
+            unblocking = true;
+            Quickshell.execDetached(["rfkill", "unblock", "bluetooth"]);
+        } else {
             adapter.enabled = !adapter.enabled;
+        }
+    }
+
+    Connections {
+        target: root.adapter
+
+        function onStateChanged() {
+            if (!root.unblocking || root.adapter.state === BluetoothAdapterState.Blocked)
+                return;
+
+            root.unblocking = false;
+            if (root.adapter.state === BluetoothAdapterState.Disabled)
+                root.adapter.enabled = true;
+        }
     }
 
     function toggleScan() {
