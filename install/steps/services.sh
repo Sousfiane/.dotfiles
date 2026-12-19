@@ -19,6 +19,27 @@ enable() {
 enable --system NetworkManager.service    # the network panel
 enable --system bluetooth.service         # the Bluetooth panel
 enable --system power-profiles-daemon.service    # the power profiles (the hub's Power page)
+# less backlight in power saver, made up for in the picture (colours a bit off): on a laptop whose screen is on an
+# AMD GPU, the only one with this file
+panel=(/sys/class/drm/card*-eDP-*/amdgpu/panel_power_savings)
+battery=(/sys/class/power_supply/BAT*)
+if [[ -e ${panel[0]} && -e ${battery[0]} ]]; then
+    actions=$(powerprofilesctl list-actions 2>/dev/null | grep -A2 '^Name: amdgpu_panel_power$' || true)
+    if [[ $actions == *'Enabled: True'* ]]; then
+        success "panel power saving already on"
+    else
+        # the daemon only applies and saves it when the profile changes: to another one and back
+        profile=$(powerprofilesctl get) || profile=balanced
+        other=balanced
+        [[ $profile == balanced ]] && other=power-saver
+        if powerprofilesctl configure-action amdgpu_panel_power --enable >/dev/null &&
+            powerprofilesctl set "$other" && powerprofilesctl set "$profile"; then
+            success "panel power saving on (in power saver)"
+        else
+            warn "panel power saving couldn't be turned on"
+        fi
+    fi
+fi
 # GPU clocks and fans (lact, in packages/apps.txt: the install goes on without an app that couldn't be installed)
 if systemctl cat lactd.service &>/dev/null; then
     enable --system lactd.service
