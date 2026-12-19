@@ -5,7 +5,7 @@ import QtQuick
 import qs.services.util
 
 // The power profile (power-profiles-daemon), one for the battery and one for the charger, set as it's plugged in or out:
-// the hub's Power page picks them. Changed elsewhere (powerprofilesctl), it stays until then. Left alone on a computer
+// the hub's Power page and the battery's panel pick them. Changed elsewhere (powerprofilesctl), it stays until then. Left alone on a computer
 // without a battery.
 Singleton {
     id: root
@@ -13,6 +13,12 @@ Singleton {
     readonly property var names: ["power-saver", "balanced", "performance"]
     readonly property var profiles: [PowerProfile.PowerSaver, PowerProfile.Balanced, PowerProfile.Performance]
     readonly property bool hasPerformance: PowerProfiles.hasPerformanceProfile
+
+    // to pick from (OptionRow)
+    readonly property var choices: names.map((name, i) => ({
+                label: ["Power saver", "Balanced", "Performance"][i],
+                value: name
+            })).filter(o => o.value !== "performance" || hasPerformance)
 
     property string onBattery: "power-saver"
     property string onCharger: "balanced"

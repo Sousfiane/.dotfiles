@@ -4,7 +4,7 @@ import Quickshell.Services.UPower
 import QtQuick
 import qs.config
 
-// The computer's own battery, from UPower (several count as one): for the bar, and the hub's Power page. A mouse's or
+// The computer's own battery, from UPower (several count as one): for the bar, its panel, and the hub's Power page. A mouse's or
 // headphones' isn't one (Bt).
 Singleton {
     id: root
@@ -18,6 +18,8 @@ Singleton {
     readonly property int percent: present ? Math.round(device.percentage * 100) : 0
     // full, or held at a charge limit, it's still plugged in
     readonly property bool plugged: present && [UPowerDeviceState.Charging, UPowerDeviceState.FullyCharged, UPowerDeviceState.PendingCharge].includes(device.state)
+    // what it gives, or takes while charging
+    readonly property real watts: present ? Math.abs(device.changeRate) : 0
     readonly property int lowAt: 15
     readonly property int criticalAt: 5
     readonly property bool low: present && !plugged && percent <= lowAt

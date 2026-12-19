@@ -16,6 +16,7 @@ ColumnLayout {
     property alias headerActions: header.actions    // buttons on the header's right (PanelHeader)
     property var groups: []
     property int labelWidth: 150
+    property string hint: "j k setting • h l choice • Tab next page • Esc close"
 
     signal picked(string key, var value)
 
@@ -92,6 +93,6 @@ ColumnLayout {
     }
 
     Hint {
-        keys: "j k setting • h l choice • Tab next page • Esc close"
+        keys: root.hint
     }
 }

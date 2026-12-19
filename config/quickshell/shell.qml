@@ -1,6 +1,7 @@
 import Quickshell
 import qs.modules.background
 import qs.modules.bar
+import qs.modules.battery
 import qs.modules.osd
 import qs.modules.notifications
 import qs.modules.power
@@ -43,6 +44,7 @@ ShellRoot {
     WsDragChip {}
     HubPanel {}
     PagePanels {}
+    BatteryPanel {}
     SharePanel {}
     PolkitPanel {}
     LockScreen {}

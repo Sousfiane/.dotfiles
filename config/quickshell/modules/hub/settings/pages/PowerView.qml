@@ -54,15 +54,11 @@ OptionList {
     }
 
     function profileRow(key) {
-        const labels = ["Power saver", "Balanced", "Performance"];
         return {
             key: key,
             label: "Power profile",
             value: PowerMode[key],
-            options: PowerMode.names.map((name, i) => ({
-                        label: labels[i],
-                        value: name
-                    })).filter(o => o.value !== "performance" || PowerMode.hasPerformance)
+            options: PowerMode.choices
         };
     }
 
