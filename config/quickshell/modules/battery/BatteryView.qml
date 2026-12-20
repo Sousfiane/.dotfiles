@@ -5,8 +5,8 @@ import qs.services.shell
 import qs.components.ui
 
 // The battery at a glance: its charge, the time left and the power drawn, then what is changed most: the power profile
-// (the one for the battery or for the charger, whichever it's on), the brightness and keeping it awake. The rest is on
-// the hub's Power page, a click or s away.
+// (the one for the battery or for the charger, whichever it's on), the brightness, keeping it awake and, where
+// the battery can, the charge limit. The rest is on the hub's Power page, a click or s away.
 OptionList {
     id: root
 
@@ -22,7 +22,10 @@ OptionList {
         Hub.show("idle");
     }
 
-    Component.onCompleted: Brightness.refresh()
+    Component.onCompleted: {
+        Brightness.refresh();
+        ChargeLimit.refresh();
+    }
 
     Keys.onPressed: event => {
         if (event.key !== Qt.Key_S)
@@ -63,7 +66,15 @@ OptionList {
                     label: "Keep awake",
                     value: Idle.keepAwake,
                     toggle: true
-                }
+                },
+                ...(ChargeLimit.present ? [
+                    {
+                        key: "chargeLimit",
+                        label: "Limit charge",
+                        value: ChargeLimit.enabled,
+                        toggle: true
+                    }
+                ] : [])
             ]
         }
     ]
@@ -73,6 +84,8 @@ OptionList {
             Idle.keepAwake = value;
         else if (key === "brightness")
             Brightness.set(value);
+        else if (key === "chargeLimit")
+            ChargeLimit.set(value);
         else
             PowerMode.set(source, value);
     }

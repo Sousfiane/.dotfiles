@@ -6,7 +6,7 @@ import qs.components.ui
 
 // The hub's Power page, as GNOME's and macOS's: the screen's brightness, when the screens go off, how long after them the
 // session locks, when it suspends, and keeping it awake. With a battery, the times and the power profile are set for it
-// and for the charger apart.
+// and for the charger apart, and where the battery can, its charge is limited.
 OptionList {
     icon: Icons.power
     title: "Power"
@@ -33,7 +33,10 @@ OptionList {
         ];
     }
 
-    Component.onCompleted: Brightness.refresh()
+    Component.onCompleted: {
+        Brightness.refresh();
+        ChargeLimit.refresh();
+    }
 
     function screensRow(key) {
         return {
@@ -76,6 +79,13 @@ OptionList {
             toggle: true
         })
 
+    readonly property var chargeLimitRow: ({
+            key: "chargeLimit",
+            label: "Limit charge",
+            value: ChargeLimit.enabled,
+            toggle: true
+        })
+
     readonly property var brightnessRow: ({
             key: "brightness",
             label: "Brightness",
@@ -91,7 +101,7 @@ OptionList {
                 },
                 {
                     title: "Plugged in",
-                    rows: [profileRow("onCharger"), screensRow("screensOff"), suspendRow("suspendAfter")]
+                    rows: [profileRow("onCharger"), screensRow("screensOff"), suspendRow("suspendAfter"), ...(ChargeLimit.present ? [chargeLimitRow] : [])]
                 }
             ] : [
                 {
@@ -110,6 +120,8 @@ OptionList {
             Idle.keepAwake = value;
         else if (key === "brightness")
             Brightness.set(value);
+        else if (key === "chargeLimit")
+            ChargeLimit.set(value);
         else if (key === "onBattery" || key === "onCharger")
             PowerMode.set(key, value);
         else

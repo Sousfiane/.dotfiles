@@ -79,7 +79,7 @@ Singleton {
                 label: "Power",
                 icon: Icons.power,
                 tint: Theme.foam,
-                words: "battery charger profile saver performance brightness sleep idle lock screens off awake",
+                words: "battery charger charge limit conservation profile saver performance brightness sleep idle lock screens off awake",
                 view: idle
             },
             {
