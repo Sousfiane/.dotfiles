@@ -203,6 +203,7 @@ ColumnLayout {
             Layout.fillWidth: true
             implicitHeight: 44
             selected: nav.index === menu.dockIndex
+            onPointed: nav.select(menu.dockIndex)
             onSelectRequested: Dock.setAlwaysShow(!Dock.alwaysShow)
 
             RowLayout {
@@ -229,15 +230,6 @@ ColumnLayout {
                     checked: Dock.alwaysShow
                     onToggled: Dock.setAlwaysShow(!Dock.alwaysShow)
                 }
-            }
-
-            MouseArea {
-                anchors.fill: parent
-                z: -1
-                hoverEnabled: true
-                acceptedButtons: Qt.NoButton
-                cursorShape: Qt.PointingHandCursor
-                onEntered: nav.select(menu.dockIndex)
             }
         }
     }

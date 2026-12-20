@@ -16,9 +16,9 @@ SelectableCard {
     readonly property bool current: modelData === Theme.fonts[role]
     readonly property bool isDefault: modelData === (Theme.settings.font[role] ?? Theme.settings.font.ui)
 
-    signal pointed                          // the mouse is over it: the keyboard selection follows
 
     implicitHeight: 36
+    onSelectRequested: Themes.setFont(role, modelData)
 
     RowLayout {
         anchors {
@@ -49,13 +49,5 @@ SelectableCard {
             text: "default"
             variant: "small"
         }
-    }
-
-    MouseArea {
-        anchors.fill: parent
-        hoverEnabled: true
-        cursorShape: Qt.PointingHandCursor
-        onEntered: choice.pointed()
-        onClicked: Themes.setFont(choice.role, choice.modelData)
     }
 }

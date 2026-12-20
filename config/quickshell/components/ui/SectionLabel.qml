@@ -1,6 +1,5 @@
 import QtQuick
 import QtQuick.Layouts
-import qs.config
 
 // The name of a part of a panel, the same everywhere (a settings group, a list's group, Network's connections):
 // small, bold and dim, a little in from the edge, with its actions (pills) on the right when it has some.

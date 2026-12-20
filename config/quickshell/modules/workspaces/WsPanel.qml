@@ -74,27 +74,11 @@ Variants {
                         source: Apps.iconFor(line.modelData)
                     }
 
-                    ColumnLayout {
-                        Layout.fillWidth: true
-                        spacing: 0
-
-                        Txt {
-                            Layout.fillWidth: true
-                            variant: "row"
-                            font.bold: true
-                            // no entry or game (a cracked exe): the window's title, which is its name
-                            text: line.entry?.name || line.game?.name || line.modelData.title || line.cls || "Unknown"
-                            elide: Text.ElideRight
-                        }
-
+                    TwoLines {
+                        // no entry or game (a cracked exe): the window's title, which is its name
+                        title: line.entry?.name || line.game?.name || line.modelData.title || line.cls || "Unknown"
                         // the title under the name, unless it already is the name
-                        Txt {
-                            Layout.fillWidth: true
-                            visible: line.entry !== null
-                            variant: "small"
-                            text: line.modelData.title || ""
-                            elide: Text.ElideRight
-                        }
+                        detail: line.entry ? line.modelData.title ?? "" : ""
                     }
                 }
             }

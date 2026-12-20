@@ -1,5 +1,3 @@
-import QtQuick
-import QtQuick.Layouts
 import qs.config
 import qs.services.session
 import qs.components.panel
@@ -10,57 +8,11 @@ DropdownPanel {
     name: "power"
     edge: "right"
 
-    ColumnLayout {
-        spacing: Theme.sectionGap
-
-        Selection {
-            id: nav
-            count: Power.actions.length
-        }
-
-        Keys.onPressed: event => {
-            if (nav.navigate(event))
-                return;
-            if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter)
-                Power.run(Power.actions[nav.index]);
-            else {
-                // a single letter runs the matching action directly
-                const a = Power.actions.find(x => x.key === event.text.toUpperCase());
-                if (!a)
-                    return;
-                Power.run(a);
-            }
-            event.accepted = true;
-        }
-
-        PanelHeader {
-            icon: Icons.power
-            title: "Power"
-        }
-
-        ColumnLayout {
-            Layout.fillWidth: true
-            spacing: 4
-
-            Repeater {
-                model: Power.actions
-
-                delegate: MenuRow {
-                    required property var modelData
-                    required property int index
-
-                    icon: modelData.icon
-                    label: modelData.label
-                    key: modelData.key
-                    selected: nav.index === index
-                    onEntered: nav.select(index)
-                    onClicked: Power.run(modelData)
-                }
-            }
-        }
-
-        Hint {
-            keys: "j k select • Enter run • letter shortcut • Esc close"
-        }
+    MenuView {
+        icon: Icons.power
+        title: "Power"
+        hint: "j k select • Enter run • letter shortcut • Esc close"
+        actions: Power.actions
+        onPicked: action => Power.run(action)
     }
 }

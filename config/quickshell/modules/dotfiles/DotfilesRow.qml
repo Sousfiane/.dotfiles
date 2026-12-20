@@ -50,7 +50,6 @@ ListRow {
     Txt {
         Layout.fillWidth: true
         variant: "row"
-        textFormat: Text.PlainText
         text: row.armed ? "discard " + row.modelData + "?  d again" : row.file?.orig ? row.file.orig + " → " + row.modelData : row.modelData
         color: row.armed ? Theme.urgent : Theme.fg
         elide: Text.ElideMiddle

@@ -1,6 +1,5 @@
 import Quickshell.Hyprland
 import QtQuick
-import qs.config
 import qs.services.desktop
 import qs.services.windows
 import qs.services.shell
@@ -9,7 +8,7 @@ import qs.components.ui
 // An icon's right-click menu: its windows (click one to go to it), its rules (always on a workspace, always floating,
 // a game: AppRules), pin / unpin, a new window, close.
 // Shown while dock.menuItem is set; AppDock places it above the icon.
-Rectangle {
+DockPopup {
     id: menu
 
     required property var dock         // the AppDock window: which icon's menu is open
@@ -26,19 +25,21 @@ Rectangle {
     // the workspace it's on, which "always open here" takes (not a special one)
     readonly property int here: windows.length > 0 ? Math.max(0, windows[0].workspace?.id ?? 0) : 0
 
-    visible: opacity > 0
-    opacity: item ? 1 : 0
+    shown: item !== null
     width: 220
     height: col.implicitHeight + 12
-    radius: Theme.radiusLarge
-    color: Theme.bg
-    border.width: 1
-    border.color: Theme.line
 
-    Behavior on opacity {
-        Anim {
-            duration: Motion.fast
-        }
+    function close() {
+        dock.menuItem = null;
+    }
+
+    // changes its rule, or for one shared with other apps goes to the page where it's set
+    function setRule(changes) {
+        if (shared)
+            Hub.show("rules");
+        else
+            AppRules.set(ruleKey, changes);
+        close();
     }
 
     // keeps showing the last app while fading out
@@ -77,34 +78,24 @@ Rectangle {
                 active: modelData === Hyprland.activeToplevel
                 onClicked: {
                     Windows.focusStill(modelData);
-                    dock.menuItem = null;
+                    menu.close();
                 }
             }
         }
 
-        Rectangle {
+        DockMenuLine {
             visible: menu.windows.length > 0
-            width: parent.width
-            height: 1
-            color: Theme.line
         }
 
         // ---------- its rules ----------
-        // (one shared with other apps: the page where it's set)
         DockMenuRow {
             width: col.width
             visible: menu.windowClass !== "" && (menu.rule.workspace > 0 || menu.here > 0)
             text: menu.rule.workspace > 0 ? "Always on workspace " + menu.rule.workspace + (menu.shared ? " (" + menu.rule.name + ")" : "") : "Always open on workspace " + menu.here
             checked: menu.rule.workspace > 0
-            onClicked: {
-                if (menu.shared)
-                    Hub.show("rules");
-                else
-                    AppRules.set(menu.ruleKey, {
-                        workspace: menu.rule.workspace > 0 ? 0 : menu.here
-                    });
-                dock.menuItem = null;
-            }
+            onClicked: menu.setRule({
+                workspace: menu.rule.workspace > 0 ? 0 : menu.here
+            })
         }
 
         DockMenuRow {
@@ -112,15 +103,9 @@ Rectangle {
             visible: menu.windowClass !== ""
             text: "Always float"
             checked: menu.rule.float
-            onClicked: {
-                if (menu.shared)
-                    Hub.show("rules");
-                else
-                    AppRules.set(menu.ruleKey, {
-                        float: !menu.rule.float
-                    });
-                dock.menuItem = null;
-            }
+            onClicked: menu.setRule({
+                float: !menu.rule.float
+            })
         }
 
         DockMenuRow {
@@ -128,22 +113,13 @@ Rectangle {
             visible: menu.windowClass !== ""
             text: "Game: allow tearing"
             checked: menu.rule.game
-            onClicked: {
-                if (menu.shared)
-                    Hub.show("rules");
-                else
-                    AppRules.set(menu.ruleKey, {
-                        game: !menu.rule.game
-                    });
-                dock.menuItem = null;
-            }
+            onClicked: menu.setRule({
+                game: !menu.rule.game
+            })
         }
 
-        Rectangle {
+        DockMenuLine {
             visible: menu.windowClass !== ""
-            width: parent.width
-            height: 1
-            color: Theme.line
         }
 
         DockMenuRow {
@@ -152,7 +128,7 @@ Rectangle {
             text: menu.shownItem && Dock.isPinned(menu.shownItem.key) ? "Unpin from dock" : "Pin to dock"
             onClicked: {
                 Dock.togglePin(menu.shownItem.key);
-                dock.menuItem = null;
+                menu.close();
             }
         }
 
@@ -162,7 +138,7 @@ Rectangle {
             text: "New window"
             onClicked: {
                 Dock.launch(menu.shownItem);
-                dock.menuItem = null;
+                menu.close();
             }
         }
 
@@ -173,7 +149,7 @@ Rectangle {
             danger: true
             onClicked: {
                 Dock.closeAll(menu.shownItem);
-                dock.menuItem = null;
+                menu.close();
             }
         }
     }

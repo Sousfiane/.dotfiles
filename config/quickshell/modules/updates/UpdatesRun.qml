@@ -41,11 +41,6 @@ ColumnLayout {
         triggeredOnStart: true
         onTriggered: root.now = Date.now() / 1000
     }
-    function clock(seconds) {
-        const s = Math.max(0, Math.round(seconds));
-        return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
-    }
-
     function scroll(dy) {
         if (logOpen) {
             log.scrollBy(dy);
@@ -136,7 +131,7 @@ ColumnLayout {
             Txt {
                 Layout.fillWidth: true
                 variant: "small"
-                text: [root.finished && !root.run?.error ? "" : root.doneCount + " of " + root.pkgs.length + " done", root.run?.speed ?? "", root.clock((root.finished ? root.run?.ended : root.now) - (root.run?.started ?? root.now))].filter(s => s !== "").join("  ·  ")
+                text: [root.finished && !root.run?.error ? "" : root.doneCount + " of " + root.pkgs.length + " done", root.run?.speed ?? "", Fmt.clock((root.finished ? root.run?.ended : root.now) - (root.run?.started ?? root.now))].filter(s => s !== "").join("  ·  ")
                 elide: Text.ElideRight
             }
         }

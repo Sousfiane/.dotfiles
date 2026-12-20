@@ -84,7 +84,7 @@ Singleton {
 
     // `c` with opacity `a` (0..1)
     function withAlpha(c, a) {
-        return Qt.rgba(c.r, c.g, c.b, a);
+        return Colors.alpha(c, a);
     }
 
     // fully opaque versions, for anything that must never show through

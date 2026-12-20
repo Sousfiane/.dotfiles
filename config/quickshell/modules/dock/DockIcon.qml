@@ -206,7 +206,6 @@ Item {
     // ---- name, above the icon ----
     // only there while it shows: it may be a window's title, which can change many times a second
     Loader {
-        id: name
         readonly property bool shown: area.containsMouse && dock.menuItem === null && dock.previewItem === null && dock.dragKey === ""
 
         anchors.horizontalCenter: tile.horizontalCenter

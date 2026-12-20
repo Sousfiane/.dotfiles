@@ -14,7 +14,6 @@ SelectableCard {
 
     readonly property string family: Theme.fonts[modelData.key] ?? ""
 
-    signal pointed                          // the mouse is over it: the keyboard selection follows
 
     implicitHeight: 44
 
@@ -68,15 +67,5 @@ SelectableCard {
             text: Icons.chevronRight
             color: fontRow.selected ? Theme.accent : Theme.dim
         }
-    }
-
-    // hover only: under the card's click and the size buttons
-    MouseArea {
-        anchors.fill: parent
-        z: -1
-        hoverEnabled: true
-        acceptedButtons: Qt.NoButton
-        cursorShape: Qt.PointingHandCursor
-        onEntered: fontRow.pointed()
     }
 }

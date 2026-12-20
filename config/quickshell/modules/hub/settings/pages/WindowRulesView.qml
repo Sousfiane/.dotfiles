@@ -29,17 +29,6 @@ OptionList {
                 }));
     }
 
-    readonly property var onOff: [
-        {
-            label: "Off",
-            value: false
-        },
-        {
-            label: "On",
-            value: true
-        }
-    ]
-
     // the regexes first (Steam's games...), then the apps, as Hyprland applies them
     groups: AppRules.rules.map(rule => ({
                 title: rule.name || (Apps.entryFor(rule.key)?.name ?? rule.key),
@@ -54,14 +43,12 @@ OptionList {
                         key: rule.key + "\t" + "float",
                         label: "Always float",
                         value: rule.float,
-                        options: onOff,
                         toggle: true
                     },
                     {
                         key: rule.key + "\t" + "game",
                         label: "Game (tearing)",
                         value: rule.game,
-                        options: onOff,
                         toggle: true
                     }
                 ]

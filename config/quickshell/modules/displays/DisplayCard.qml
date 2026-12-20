@@ -33,24 +33,10 @@ SelectableCard {
             font.pixelSize: Theme.fontSize + 6
         }
 
-        ColumnLayout {
-            Layout.fillWidth: true
-            spacing: 0
-
-            Txt {
-                Layout.fillWidth: true
-                variant: "row"
-                font.bold: root.selected
-                text: root.display.title
-                elide: Text.ElideRight
-            }
-
-            Txt {
-                Layout.fillWidth: true
-                variant: "small"
-                text: root.display.name + " • " + (root.display.on ? `${root.display.width}×${root.display.height} • ${Math.round(root.display.rate)} Hz` + (root.display.scale !== 1 ? ` • ${Math.round(root.display.scale * 100)}%` : "") : "off")
-                elide: Text.ElideRight
-            }
+        TwoLines {
+            title: root.display.title
+            detail: root.display.name + " • " + (root.display.on ? `${root.display.width}×${root.display.height} • ${Math.round(root.display.rate)} Hz` + (root.display.scale !== 1 ? ` • ${Math.round(root.display.scale * 100)}%` : "") : "off")
+            bold: root.selected
         }
 
         // on the main one, and to make it the selected one

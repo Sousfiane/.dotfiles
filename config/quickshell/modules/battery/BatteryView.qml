@@ -1,6 +1,5 @@
 import QtQuick
 import qs.services.hardware
-import qs.services.session
 import qs.services.shell
 import qs.components.ui
 
@@ -22,10 +21,7 @@ OptionList {
         Hub.show("idle");
     }
 
-    Component.onCompleted: {
-        Brightness.refresh();
-        ChargeLimit.refresh();
-    }
+    Component.onCompleted: PowerRows.refresh()
 
     Keys.onPressed: event => {
         if (event.key !== Qt.Key_S)
@@ -42,51 +38,13 @@ OptionList {
     groups: [
         {
             title: Battery.onBattery ? "On battery" : "Plugged in",
-            rows: [
-                {
-                    key: "profile",
-                    label: "Power profile",
-                    value: PowerMode[source],
-                    options: PowerMode.choices
-                }
-            ]
+            rows: [PowerRows.profile(source)]
         },
         {
             title: "Now",
-            rows: [...(Brightness.present ? [
-                    {
-                        key: "brightness",
-                        label: "Brightness",
-                        value: Brightness.value,
-                        slider: true
-                    }
-                ] : []),
-                {
-                    key: "awake",
-                    label: "Keep awake",
-                    value: Idle.keepAwake,
-                    toggle: true
-                },
-                ...(ChargeLimit.present ? [
-                    {
-                        key: "chargeLimit",
-                        label: "Limit charge",
-                        value: ChargeLimit.enabled,
-                        toggle: true
-                    }
-                ] : [])
-            ]
+            rows: [...PowerRows.brightness, ...PowerRows.awake, ...PowerRows.chargeLimit]
         }
     ]
 
-    onPicked: (key, value) => {
-        if (key === "awake")
-            Idle.keepAwake = value;
-        else if (key === "brightness")
-            Brightness.set(value);
-        else if (key === "chargeLimit")
-            ChargeLimit.set(value);
-        else
-            PowerMode.set(source, value);
-    }
+    onPicked: (key, value) => PowerRows.pick(key, value)
 }

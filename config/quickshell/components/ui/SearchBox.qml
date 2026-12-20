@@ -2,16 +2,15 @@ import QtQuick
 import QtQuick.Layouts
 import qs.config
 
-// A panel's search field: takes the keyboard when it appears, and reports the arrows and Enter to the
-// list or grid it drives.
+// A panel's search field: takes the keyboard when it appears, and reports up, down and Enter to the list it
+// drives.
 Rectangle {
     id: root
 
     property string placeholder: ""
     property alias text: input.text
-    property bool horizontalNav: false      // forward Left/Right (a grid) instead of moving the text cursor
 
-    signal moved(string direction)          // "up" | "down" | "left" | "right"
+    signal moved(string direction)          // "up" | "down"
     signal accepted
 
     Layout.fillWidth: true
@@ -42,17 +41,6 @@ Rectangle {
         Keys.onDownPressed: root.moved("down")
         Keys.onReturnPressed: root.accepted()
         Keys.onEnterPressed: root.accepted()
-
-        Keys.onLeftPressed: event => {
-            event.accepted = root.horizontalNav;
-            if (root.horizontalNav)
-                root.moved("left");
-        }
-        Keys.onRightPressed: event => {
-            event.accepted = root.horizontalNav;
-            if (root.horizontalNav)
-                root.moved("right");
-        }
 
         Txt {
             anchors.fill: parent

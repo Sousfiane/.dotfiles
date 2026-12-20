@@ -63,44 +63,15 @@ ColumnLayout {
 
     Keys.onPressed: event => {
         const shift = event.modifiers & Qt.ShiftModifier;
-        const ctrl = event.modifiers & Qt.ControlModifier;
         if (event.key !== Qt.Key_D)
             armed = "";
 
         if (diffOpen) {
+            if (diff.key(event, nav)) {
+                event.accepted = true;
+                return;
+            }
             switch (event.key) {
-            case Qt.Key_J:
-            case Qt.Key_Down:
-                if (shift)
-                    nav.move(1);
-                else
-                    diff.scrollBy(40);
-                break;
-            case Qt.Key_K:
-            case Qt.Key_Up:
-                if (shift)
-                    nav.move(-1);
-                else
-                    diff.scrollBy(-40);
-                break;
-            case Qt.Key_D:
-            case Qt.Key_PageDown:
-                if (event.key === Qt.Key_D && !ctrl)
-                    return;
-                diff.scrollPage(1);
-                break;
-            case Qt.Key_U:
-            case Qt.Key_PageUp:
-                if (event.key === Qt.Key_U && !ctrl)
-                    return;
-                diff.scrollPage(-1);
-                break;
-            case Qt.Key_G:
-                if (shift)
-                    diff.toEnd();
-                else
-                    diff.toStart();
-                break;
             case Qt.Key_Space:
             case Qt.Key_S:
                 Dotfiles.toggleStage(selFile);
@@ -108,12 +79,6 @@ ColumnLayout {
             case Qt.Key_R:
                 Dotfiles.refresh();
                 Dotfiles.loadDiff(selFile);
-                break;
-            case Qt.Key_H:
-            case Qt.Key_Left:
-            case Qt.Key_Backspace:
-            case Qt.Key_Escape:
-                closeDiff();
                 break;
             default:
                 return;
@@ -276,7 +241,6 @@ ColumnLayout {
         Layout.fillWidth: true
         visible: text !== ""
         variant: "small"
-        textFormat: Text.PlainText
         wrapMode: Text.Wrap
         text: Dotfiles.busy !== "" ? Dotfiles.busy + "…" : Dotfiles.message
         color: Dotfiles.busy === "" && Dotfiles.messageError ? Theme.urgent : Theme.dim

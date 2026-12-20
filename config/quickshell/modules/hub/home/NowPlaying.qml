@@ -146,7 +146,7 @@ ColumnLayout {
             visible: root.hasLength || Media.live
             variant: "small"
             color: Media.live ? Theme.urgent : Theme.dim
-            text: Media.live ? "● live" : Media.fmt(root.player?.position ?? 0)
+            text: Media.live ? "● live" : Fmt.clock(root.player?.position ?? 0)
         }
 
         Meter {
@@ -172,7 +172,7 @@ ColumnLayout {
         Txt {
             visible: root.hasLength
             variant: "small"
-            text: Media.fmt(Media.length)
+            text: Fmt.clock(Media.length)
         }
 
         // nothing to show the progress of: the volume keeps to the right

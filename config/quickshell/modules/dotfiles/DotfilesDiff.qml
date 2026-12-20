@@ -1,33 +1,28 @@
 import QtQuick
-import QtQuick.Layouts
-import qs.config
 import qs.services.software
 import qs.components.ui
 
 // One file's diff in the dotfiles panel: its path, whether it's staged, and Dotfiles.diffLines coloured
-// like git's. The panel loads the diff (Dotfiles.loadDiff) and drives the scrolling from its keys.
-ColumnLayout {
+// like git's. The panel loads the diff (Dotfiles.loadDiff) and passes it its keys.
+DetailPage {
     id: root
 
     property var file: null                 // the Dotfiles.files entry shown
 
-    signal back                             // the ‹ button
-
-    spacing: Theme.sectionGap
-
-    function scrollBy(dy) {
-        list.scrollBy(dy);
-    }
-    // half a screen down (1) or up (-1)
-    function scrollPage(direction) {
-        list.scrollBy(direction * list.height / 2);
-    }
-    function toStart() {
-        list.positionViewAtBeginning();
-    }
-    function toEnd() {
-        list.positionViewAtEnd();
-    }
+    title: file?.path ?? ""
+    titleElide: Text.ElideMiddle
+    list: lines
+    actions: [
+        Txt {
+            variant: "dim"
+            text: root.status
+        },
+        Pill {
+            text: root.file?.staged && !root.file?.unstaged ? "Unstage" : "Stage"
+            minWidth: 64
+            onClicked: Dotfiles.toggleStage(root.file)
+        }
+    ]
 
     // what the status letters mean
     readonly property string status: {
@@ -40,39 +35,8 @@ ColumnLayout {
         return file.staged ? "staged" : "not staged";
     }
 
-    RowLayout {
-        Layout.fillWidth: true
-        spacing: 10
-
-        IconButton {
-            flat: true
-            icon: "‹"
-            color: Theme.dim
-            onClicked: root.back()
-        }
-
-        Txt {
-            Layout.fillWidth: true
-            textFormat: Text.PlainText
-            text: root.file?.path ?? ""
-            font.bold: true
-            elide: Text.ElideMiddle
-        }
-
-        Txt {
-            variant: "dim"
-            text: root.status
-        }
-
-        Pill {
-            text: root.file?.staged && !root.file?.unstaged ? "Unstage" : "Stage"
-            minWidth: 64
-            onClicked: Dotfiles.toggleStage(root.file)
-        }
-    }
-
     ScrollList {
-        id: list
+        id: lines
         fill: true
         visible: Dotfiles.diffLines.length > 0
         maxHeight: 480

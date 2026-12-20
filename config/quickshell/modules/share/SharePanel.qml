@@ -244,24 +244,9 @@ DropdownPanel {
                             source: tile.toplevel ? Apps.iconFor(tile.toplevel) : tile.win ? Images.icon(tile.entry?.icon ?? tile.win.cls.toLowerCase(), "application-x-executable") : ""
                         }
 
-                        ColumnLayout {
-                            Layout.fillWidth: true
-                            spacing: 0
-
-                            Txt {
-                                Layout.fillWidth: true
-                                variant: "row"
-                                font.bold: true
-                                text: tile.win ? (tile.entry?.name || tile.win.cls || "Window") : tile.modelData.label
-                                elide: Text.ElideRight
-                            }
-
-                            Txt {
-                                Layout.fillWidth: true
-                                variant: "small"
-                                text: tile.win ? tile.win.title : tile.modelData.detail
-                                elide: Text.ElideRight
-                            }
+                        TwoLines {
+                            title: tile.win ? (tile.entry?.name || tile.win.cls || "Window") : tile.modelData.label
+                            detail: (tile.win ? tile.win.title : tile.modelData.detail) || " "      // the line kept: tiles side by side line up
                         }
 
                         KeyBadge {

@@ -53,57 +53,22 @@ ColumnLayout {
 
     Keys.onPressed: event => {
         const shift = event.modifiers & Qt.ShiftModifier;
-        const ctrl = event.modifiers & Qt.ControlModifier;
 
         if (runOpen) {
             if (!runView.key(event))
                 return;
         } else if (detailsOpen) {
+            if (details.key(event, nav)) {
+                event.accepted = true;
+                return;
+            }
             switch (event.key) {
-            case Qt.Key_J:
-            case Qt.Key_Down:
-                if (shift)
-                    nav.move(1);
-                else
-                    details.scrollBy(40);
-                break;
-            case Qt.Key_K:
-            case Qt.Key_Up:
-                if (shift)
-                    nav.move(-1);
-                else
-                    details.scrollBy(-40);
-                break;
-            case Qt.Key_D:
-            case Qt.Key_PageDown:
-                if (event.key === Qt.Key_D && !ctrl)
-                    return;
-                details.scrollPage(1);
-                break;
-            case Qt.Key_U:
-            case Qt.Key_PageUp:
-                if (event.key === Qt.Key_U && !ctrl)
-                    return;
-                details.scrollPage(-1);
-                break;
-            case Qt.Key_G:
-                if (shift)
-                    details.toEnd();
-                else
-                    details.toStart();
-                break;
             case Qt.Key_Space:
             case Qt.Key_S:
                 Updates.toggleHeld(selPkg);
                 break;
             case Qt.Key_R:
                 Updates.loadDetails(selPkg);
-                break;
-            case Qt.Key_H:
-            case Qt.Key_Left:
-            case Qt.Key_Backspace:
-            case Qt.Key_Escape:
-                closeDetails();
                 break;
             default:
                 return;
@@ -200,24 +165,9 @@ ColumnLayout {
                 font.pixelSize: Theme.fontSize + 4
             }
 
-            ColumnLayout {
-                Layout.fillWidth: true
-                spacing: 0
-
-                Txt {
-                    Layout.fillWidth: true
-                    variant: "row"
-                    font.bold: true
-                    text: "Hyprland's plugins need rebuilding"
-                    elide: Text.ElideRight
-                }
-
-                Txt {
-                    Layout.fillWidth: true
-                    variant: "small"
-                    text: Plugins.rebuilding ? "In the terminal: it asks for your password" : "The title bars and the CS2 fix  ·  " + Plugins.reason
-                    elide: Text.ElideRight
-                }
+            TwoLines {
+                title: "Hyprland's plugins need rebuilding"
+                detail: Plugins.rebuilding ? "In the terminal: it asks for your password" : "The title bars and the CS2 fix  ·  " + Plugins.reason
             }
 
             Pill {

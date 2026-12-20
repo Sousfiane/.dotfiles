@@ -1,6 +1,5 @@
 import Quickshell
 import QtQuick
-import qs.config
 import qs.components.ui
 
 // What the Install and Remove pickers are: a search box over a list of packages, one picked with Enter or a

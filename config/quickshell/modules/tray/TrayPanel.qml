@@ -126,7 +126,6 @@ DropdownPanel {
                     Layout.fillWidth: true
                     sourceComponent: modelData.isSeparator ? separator : row
 
-                    // quieter than Divider: it only groups entries
                     Component {
                         id: separator
                         Item {
@@ -152,6 +151,9 @@ DropdownPanel {
                             implicitHeight: 34
                             selected: slot.pick >= 0 && slot.pick === nav.index
                             opacity: entry.enabled ? 1 : 0.45
+                            onPointed: if (slot.pick >= 0)
+                                nav.select(slot.pick)
+                            onSelectRequested: menu.run(entry)
 
                             RowLayout {
                                 anchors {
@@ -188,16 +190,6 @@ DropdownPanel {
                                     text: Icons.chevronRight
                                     color: Theme.dim
                                 }
-                            }
-
-                            MouseArea {
-                                anchors.fill: parent
-                                enabled: card.entry.enabled
-                                hoverEnabled: true
-                                cursorShape: Qt.PointingHandCursor
-                                onEntered: if (slot.pick >= 0)
-                                    nav.select(slot.pick)
-                                onClicked: menu.run(card.entry)
                             }
                         }
                     }

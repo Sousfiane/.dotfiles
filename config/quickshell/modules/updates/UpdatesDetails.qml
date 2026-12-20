@@ -1,67 +1,31 @@
 import QtQuick
 import QtQuick.Layouts
-import qs.config
 import qs.services.software
 import qs.components.ui
 
 // One package in the updates panel: a repo one's fields, or the diff of an AUR one's build files, to read before
-// they're run. The panel loads them (Updates.loadDetails) and drives the scrolling from its keys.
-ColumnLayout {
+// they're run. The panel loads them (Updates.loadDetails) and passes it its keys.
+DetailPage {
     id: root
 
     property var pkg: null                  // the Updates.packages entry shown
     readonly property bool held: !!Updates.held[pkg?.name ?? ""]
-    readonly property var list: pkg?.aur ? diff : fields
 
-    signal back                             // the ‹ button
-
-    spacing: Theme.sectionGap
-
-    function scrollBy(dy) {
-        list.scrollBy(dy);
-    }
-    // half a screen down (1) or up (-1)
-    function scrollPage(direction) {
-        list.scrollBy(direction * list.height / 2);
-    }
-    function toStart() {
-        list.positionViewAtBeginning();
-    }
-    function toEnd() {
-        list.positionViewAtEnd();
-    }
-
-    RowLayout {
-        Layout.fillWidth: true
-        spacing: 10
-
-        IconButton {
-            flat: true
-            icon: "‹"
-            color: Theme.dim
-            onClicked: root.back()
-        }
-
-        Txt {
-            Layout.fillWidth: true
-            text: root.pkg?.name ?? ""
-            font.bold: true
-            elide: Text.ElideRight
-        }
-
+    title: pkg?.name ?? ""
+    list: pkg?.aur ? diff : fields
+    actions: [
         Txt {
             Layout.maximumWidth: 260
             variant: "dim"
             text: root.pkg ? root.pkg.from + " → " + root.pkg.to : ""
             elide: Text.ElideMiddle
-        }
-
+        },
         Pill {
             text: root.held ? "Include" : "Hold back"
             minWidth: 72
             onClicked: Updates.toggleHeld(root.pkg)
         }
-    }
+    ]
 
     ScrollList {
         id: diff

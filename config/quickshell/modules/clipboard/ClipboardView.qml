@@ -34,8 +34,6 @@ SearchList {
     }
 
     delegate: SearchRow {
-        id: row
-
         required property var modelData
         readonly property string clipId: modelData.clipId
         readonly property bool isImage: modelData.kind === "image"

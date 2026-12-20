@@ -188,29 +188,10 @@ PanelWindow {
                 padRight: rightItems.edgeGap          // last one: reaches the screen edge
             }
         }
-        // the shadow follows the underline's segments, so it stays open over attached dropdowns too.
-        // Gone while the fullscreen title bar hangs under the bar: it would fall on the title bar.
-        Repeater {
-            model: win.segments.length
 
-            delegate: Rectangle {
-                required property int index
-                readonly property var seg: win.segments[index] ?? [0, 0]
-
-                x: seg[0]
-                y: parent.height + 1
-                width: seg[1] - seg[0]
-                height: win.shadowSize
-                visible: !win.titleOut
-                gradient: Gradient {
-                    GradientStop { position: 0.0; color: Qt.rgba(0, 0, 0, 0.16) }
-                    GradientStop { position: 0.35; color: Qt.rgba(0, 0, 0, 0.06) }
-                    GradientStop { position: 1.0; color: Qt.rgba(0, 0, 0, 0) }
-                }
-            }
-        }
-        // 1px underline. The segments change every frame while a dropdown slides, so the model is only
-        // their count: the rectangles are kept and just follow the new positions.
+        // the 1px underline, and its shadow: both in segments, so they stay open over attached dropdowns. The segments
+        // change every frame while a dropdown slides, so the model is only their count: the items are kept and just
+        // follow the new positions.
         Repeater {
             model: win.segments.length
 
@@ -223,6 +204,19 @@ PanelWindow {
                 width: seg[1] - seg[0]
                 height: 1
                 color: Theme.line
+
+                // gone while the fullscreen title bar hangs under the bar: it would fall on the title bar
+                Rectangle {
+                    y: 1
+                    width: parent.width
+                    height: win.shadowSize
+                    visible: !win.titleOut
+                    gradient: Gradient {
+                        GradientStop { position: 0.0; color: Qt.rgba(0, 0, 0, 0.16) }
+                        GradientStop { position: 0.35; color: Qt.rgba(0, 0, 0, 0.06) }
+                        GradientStop { position: 1.0; color: Qt.rgba(0, 0, 0, 0) }
+                    }
+                }
             }
         }
     }

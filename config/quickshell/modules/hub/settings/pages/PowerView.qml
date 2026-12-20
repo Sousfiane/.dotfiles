@@ -3,6 +3,7 @@ import qs.config
 import qs.services.hardware
 import qs.services.session
 import qs.components.ui
+import qs.modules.battery
 
 // The hub's Power page, as GNOME's and macOS's: the screen's brightness, when the screens go off, how long after them the
 // session locks, when it suspends, and keeping it awake. With a battery, the times and the power profile are set for it
@@ -33,10 +34,7 @@ OptionList {
         ];
     }
 
-    Component.onCompleted: {
-        Brightness.refresh();
-        ChargeLimit.refresh();
-    }
+    Component.onCompleted: PowerRows.refresh()
 
     function screensRow(key) {
         return {
@@ -56,15 +54,6 @@ OptionList {
         };
     }
 
-    function profileRow(key) {
-        return {
-            key: key,
-            label: "Power profile",
-            value: PowerMode[key],
-            options: PowerMode.choices
-        };
-    }
-
     readonly property var lockRow: ({
             key: "lockDelay",
             label: Battery.present ? "Lock after screens" : "Lock after that",
@@ -72,36 +61,15 @@ OptionList {
             options: choices(lockTimes, Idle.lockDelay)
         })
 
-    readonly property var awakeRow: ({
-            key: "awake",
-            label: "Keep awake",
-            value: Idle.keepAwake,
-            toggle: true
-        })
-
-    readonly property var chargeLimitRow: ({
-            key: "chargeLimit",
-            label: "Limit charge",
-            value: ChargeLimit.enabled,
-            toggle: true
-        })
-
-    readonly property var brightnessRow: ({
-            key: "brightness",
-            label: "Brightness",
-            value: Brightness.value,
-            slider: true
-        })
-
     groups: [
         ...(Battery.present ? [
                 {
                     title: "On battery",
-                    rows: [profileRow("onBattery"), screensRow("screensOffBattery"), suspendRow("suspendAfterBattery")]
+                    rows: [PowerRows.profile("onBattery"), screensRow("screensOffBattery"), suspendRow("suspendAfterBattery")]
                 },
                 {
                     title: "Plugged in",
-                    rows: [profileRow("onCharger"), screensRow("screensOff"), suspendRow("suspendAfter"), ...(ChargeLimit.present ? [chargeLimitRow] : [])]
+                    rows: [PowerRows.profile("onCharger"), screensRow("screensOff"), suspendRow("suspendAfter"), ...PowerRows.chargeLimit]
                 }
             ] : [
                 {
@@ -111,20 +79,12 @@ OptionList {
             ]),
         {
             title: Battery.present ? "Always" : "Now",
-            rows: [...(Battery.present ? [lockRow] : []), ...(Brightness.present ? [brightnessRow] : []), awakeRow]
+            rows: [...(Battery.present ? [lockRow] : []), ...PowerRows.brightness, ...PowerRows.awake]
         }
     ]
 
     onPicked: (key, value) => {
-        if (key === "awake")
-            Idle.keepAwake = value;
-        else if (key === "brightness")
-            Brightness.set(value);
-        else if (key === "chargeLimit")
-            ChargeLimit.set(value);
-        else if (key === "onBattery" || key === "onCharger")
-            PowerMode.set(key, value);
-        else
+        if (!PowerRows.pick(key, value))
             Idle.set(key, value);
     }
 }

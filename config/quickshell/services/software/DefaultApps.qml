@@ -145,11 +145,16 @@ Singleton {
         return "";
     }
 
+    // a desktop file's entry id: "zen.desktop" -> "zen"
+    function idOf(desktop) {
+        return desktop.replace(/\.desktop$/, "");
+    }
+
     // the default app of `type`, `fallback` (a desktop file) without one: its window, else opened
     function focusOrOpen(type, fallback) {
         const desktop = defaultFor(type) || fallback;
-        const entry = DesktopEntries.byId(desktop.replace(/\.desktop$/, ""));
-        const windows = Windows.windowsFor([desktop.replace(/\.desktop$/, "")], entry);
+        const entry = DesktopEntries.byId(idOf(desktop));
+        const windows = Windows.windowsFor([idOf(desktop)], entry);
         if (windows.length === 0) {
             if (entry)
                 Apps.run(entry);
@@ -171,7 +176,7 @@ Singleton {
     }
 
     function nameOf(desktop) {
-        return DesktopEntries.byId(desktop.replace(/\.desktop$/, ""))?.name ?? desktop.replace(/\.desktop$/, "");
+        return DesktopEntries.byId(idOf(desktop))?.name ?? idOf(desktop);
     }
 
     // one after the other: they write the same file

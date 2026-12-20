@@ -13,8 +13,6 @@ import QtQuick
 // Read from the merged theme here rather than through Theme: the login screen uses it, which reads no theme of the
 // shell's (its own home has none: ThemeDefaults then).
 Singleton {
-    id: root
-
     FileView {
         id: file
         path: Quickshell.env("HOME") + "/.local/state/theme/current.json"

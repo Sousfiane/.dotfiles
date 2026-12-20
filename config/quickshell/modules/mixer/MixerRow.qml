@@ -72,25 +72,10 @@ SelectableCard {
                 }
             }
 
-            ColumnLayout {
-                Layout.fillWidth: true
-                spacing: 0
-
-                Txt {
-                    Layout.fillWidth: true
-                    variant: "row"
-                    font.bold: true
-                    text: root.title
-                    elide: Text.ElideRight
-                }
-
-                Txt {
-                    Layout.fillWidth: true
-                    visible: root.subtitle !== ""
-                    variant: "dim"
-                    text: root.subtitle
-                    elide: Text.ElideRight
-                }
+            TwoLines {
+                title: root.title
+                detail: root.subtitle
+                detailVariant: "dim"
             }
 
             // stream rows: current device, click to change it

@@ -1,6 +1,5 @@
 import QtQuick
 import QtQuick.Layouts
-import qs.config
 
 // A titled box of related rows, as macOS's settings group them: a small title over a filled rounded card.
 ColumnLayout {

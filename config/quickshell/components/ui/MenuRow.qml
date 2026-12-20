@@ -3,16 +3,13 @@ import QtQuick.Layouts
 import qs.config
 
 // one entry of a keyboard menu (power, screenshot): icon, label and shortcut key.
-// Hovering selects it, clicking runs it.
+// The menu (MenuView) selects it as it's pointed at, and runs it on a click.
 SelectableCard {
     id: root
 
     property string icon: ""
     property string label: ""
     property string key: ""
-
-    signal entered
-    signal clicked
 
     Layout.fillWidth: true
     implicitHeight: 44
@@ -46,13 +43,5 @@ SelectableCard {
         KeyBadge {
             text: root.key
         }
-    }
-
-    MouseArea {
-        anchors.fill: parent
-        hoverEnabled: true
-        cursorShape: Qt.PointingHandCursor
-        onEntered: root.entered()
-        onClicked: root.clicked()
     }
 }

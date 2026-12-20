@@ -7,8 +7,6 @@ import QtQuick
 // errors go unseen: Quickshell logs these). Hyprland's own API (hl.dsp…) is only named there: its plain dispatchers are
 // hypr/actions/commands.lua.
 Singleton {
-    id: root
-
     // `lua` is called on hypr/actions/<module>.lua: call("displays", "keep()")
     function call(module, lua) {
         Hyprland.dispatch(`function() require("actions.${module}").${lua} end`);

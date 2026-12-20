@@ -22,8 +22,6 @@ SearchList {
     }
 
     delegate: SearchRow {
-        id: row
-
         required property string fileName
         required property url fileUrl
         required property string filePath

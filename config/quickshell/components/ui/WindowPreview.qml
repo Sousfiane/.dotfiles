@@ -11,14 +11,12 @@ Item {
 
     property real ratio: 0                              // its height for a width of 1, 0 = the frame's own
     property real radius: Theme.radius
-    property color background: Theme.surfaceSolid
     property bool chosen: false
-    property real outline: 0.15                         // the frame's opacity while it isn't
 
     ClippingRectangle {
         anchors.fill: parent
         radius: root.radius
-        color: root.background
+        color: Theme.surfaceSolid
 
         ScreencopyView {
             id: picture
@@ -34,6 +32,6 @@ Item {
         radius: root.radius
         color: "transparent"
         border.width: root.chosen ? 2 : 1
-        border.color: root.chosen ? Theme.accent : Theme.withAlpha(Theme.fg, root.outline)
+        border.color: root.chosen ? Theme.accent : Theme.withAlpha(Theme.fg, 0.15)
     }
 }

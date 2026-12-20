@@ -8,7 +8,7 @@ import qs.components.ui
 
 // The live previews of an app's windows, over its dock icon: a click goes to one, × or a middle click closes it.
 // Shown while dock.previewItem is set; AppDock places it.
-Rectangle {
+DockPopup {
     id: root
 
     required property var dock              // the AppDock window
@@ -16,20 +16,9 @@ Rectangle {
     readonly property var windows: item ? (Dock.windowsByApp[item.key] ?? []).slice(0, 6) : []
     readonly property int tileHeight: 112
 
-    visible: opacity > 0
-    opacity: windows.length > 0 ? 1 : 0
+    shown: windows.length > 0
     width: row.implicitWidth + 20
     height: row.implicitHeight + 20
-    radius: Theme.radiusLarge
-    color: Theme.bg
-    border.width: 1
-    border.color: Theme.line
-
-    Behavior on opacity {
-        Anim {
-            duration: Motion.fast
-        }
-    }
 
     // their sizes
     onItemChanged: if (item)

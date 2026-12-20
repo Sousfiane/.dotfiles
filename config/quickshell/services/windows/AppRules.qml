@@ -9,8 +9,6 @@ import qs.services.util
 // starts it as the desktop's own); this reads its file and asks it to change one. By window class, any case, or by a
 // regex for many ("re:^steam.*$": Steam's games), with a name of its own.
 Singleton {
-    id: root
-
     // [{ key, name, pattern (a RegExp, for a "re:" key), workspace (0: none), float, game }], in the file's order:
     // the regexes, then the apps
     readonly property var rules: parse(file.text())

@@ -64,8 +64,7 @@ Singleton {
     function start(dir) {
         Panels.closeAll();
         if (open) {
-            if (count > 0)
-                index = (index + dir + count) % count;
+            step(dir);
             return;
         }
         afterLayer.cancel();              // a choice still waiting gives way to this one
@@ -88,10 +87,12 @@ Singleton {
 
     // the first choice waits for the fresh list: the previous one going forward, the last one going back
     property int pendingDir: 1
-    onCountChanged: if (open && index < 0 && count > 0)
-        index = count === 1 ? 0 : (pendingDir > 0 ? 1 : count - 1)
-    onOpenChanged: if (open && count > 0 && index < 0)
-        index = count === 1 ? 0 : (pendingDir > 0 ? 1 : count - 1)
+    function chooseFirst() {
+        if (open && index < 0 && count > 0)
+            index = count === 1 ? 0 : (pendingDir > 0 ? 1 : count - 1);
+    }
+    onCountChanged: chooseFirst()
+    onOpenChanged: chooseFirst()
 
     function commit() {
         if (!open)
