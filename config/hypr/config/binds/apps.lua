@@ -8,13 +8,13 @@
 -- floated by rules.lua; the others go to the default app's window, or open it (the shell's DefaultApps.focusOrOpen, by
 -- the type of file or link it opens, then the app when none is set)
 local shell = require("lib.shell")
-local theme = require("lib.theme")
+local terminal = require("lib.terminal")
 
 hl.bind("SUPER + Return", hl.dsp.exec_cmd("uwsm-app -- xdg-terminal-exec"), { description = "Open terminal" })
 
 hl.bind(
 	"SUPER + SHIFT + Return",
-	hl.dsp.exec_cmd("uwsm-app -- xdg-terminal-exec --app-id=" .. theme.classes.floatingTerminal),
+	hl.dsp.exec_cmd(terminal.floating()),
 	{ description = "Open floating terminal" }
 )
 

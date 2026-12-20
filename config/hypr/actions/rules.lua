@@ -7,6 +7,7 @@
 -- reads the file too (services/windows/AppRules.qml); only this writes it. It starts as DEFAULTS, which the page can
 -- bring back.
 local state = require("lib.state")
+local screen = require("lib.screen")
 local floating = require("actions.floating")
 
 local M = {}
@@ -17,7 +18,7 @@ local HEADER = "# per-app rules, set from Quickshell (hypr/actions/rules.lua)"
 -- Each workspace has its theme: 1 terminal, 2 browser, 3 chat, 4 games, 5 media, 6 creation. Anything else opens where
 -- you are. Games: Steam, its web helper and every Proton game (steam_app_*, also what Heroic's umu runs give); a game
 -- that picks its own class (a native one, one in plain Wine: its .exe) is added from the dock.
-M.DEFAULTS = {
+local DEFAULTS = {
 	{ key = "kitty", workspace = 1 },
 	{ key = "zen", workspace = 2 },
 	{ key = "vesktop", workspace = 3 },
@@ -38,6 +39,11 @@ M.DEFAULTS = {
 	{ key = "org.gnome.NautilusPreviewer", float = true },
 }
 
+-- whether a rule's key is a regex, not one app's class
+local function is_regex(key)
+	return key:sub(1, 3) == "re:"
+end
+
 local function empty(rule)
 	return rule.workspace == nil and not rule.float and not rule.game
 end
@@ -45,7 +51,7 @@ end
 -- the rules in order: the regexes first, then the apps, each set alone coming after (and so over) any regex
 local function sorted(rules)
 	table.sort(rules, function(a, b)
-		local ra, rb = a.key:sub(1, 3) == "re:", b.key:sub(1, 3) == "re:"
+		local ra, rb = is_regex(a.key), is_regex(b.key)
 		if ra ~= rb then
 			return ra
 		end
@@ -77,14 +83,17 @@ local function write(rules)
 	state.write(FILE, table.concat(lines))
 end
 
-local function copy(rule)
-	return { key = rule.key, name = rule.name, workspace = rule.workspace, float = rule.float == true, game = rule.game == true }
-end
-
+-- a copy of DEFAULTS, which set() can change
 local function defaults()
 	local rules = {}
-	for _, rule in ipairs(M.DEFAULTS) do
-		rules[#rules + 1] = copy(rule)
+	for i, r in ipairs(DEFAULTS) do
+		rules[i] = {
+			key = r.key,
+			name = r.name,
+			workspace = r.workspace,
+			float = r.float == true,
+			game = r.game == true,
+		}
 	end
 	return rules
 end
@@ -122,7 +131,7 @@ end
 
 -- what a rule's key matches, as Hyprland's RE2 regex, any case: a regex as it is, a class alone
 local function pattern(key)
-	if key:sub(1, 3) == "re:" then
+	if is_regex(key) then
 		return "(?i)" .. key:sub(4)
 	end
 	return "(?i)^" .. key:gsub("[%^%$%(%)%%%.%[%]%*%+%-%?%{%}%|\\]", "\\%0") .. "$"
@@ -141,7 +150,7 @@ function M.apply()
 				match = match,
 				float = true,
 				center = true,
-				size = { "monitor_w*" .. floating.fraction, "monitor_h*" .. floating.fraction },
+				size = screen.rule_size(floating.fraction),
 			})
 		end
 		if rule.game then
@@ -175,7 +184,7 @@ function M.set(key, changes)
 	end
 	write(rules)
 
-	if key:sub(1, 3) ~= "re:" then
+	if not is_regex(key) then
 		for _, w in ipairs(hl.get_windows()) do
 			if w.class:lower() == key:lower() and w.mapped then
 				if changes.workspace ~= nil and changes.workspace > 0 then

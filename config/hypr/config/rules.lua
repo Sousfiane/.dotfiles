@@ -1,6 +1,7 @@
 local theme = require("lib.theme")
 local floating = require("actions.floating")
 local popout = require("actions.popout")
+local screen = require("lib.screen")
 
 hl.window_rule({
 	-- apps asking to be maximized
@@ -32,7 +33,7 @@ hl.window_rule({
 	match = { class = "^(" .. theme.classes.floatingTerminal .. "|hyprland-share-picker)$" },
 	float = true,
 	center = true,
-	size = { "monitor_w*" .. floating.fraction, "monitor_h*" .. floating.fraction }, -- the same as SUPER + SHIFT + F
+	size = screen.rule_size(floating.fraction), -- the same as SUPER + SHIFT + F
 })
 
 -- OBS gets background rendering
@@ -78,7 +79,7 @@ hl.window_rule({
 	-- where you are, not on the browser's workspace (its rule, actions/rules.lua, comes before)
 	workspace = "unset",
 	center = true,
-	size = { "monitor_w*" .. popout.fraction, "monitor_h*" .. popout.fraction },
+	size = screen.rule_size(popout.fraction),
 	keep_aspect_ratio = true,
 })
 

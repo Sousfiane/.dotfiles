@@ -3,7 +3,7 @@
 -- pointer motion during one, so it's worked out here, and sent as custom events (hl.dsp.event):
 --   windrag,move,X,Y   the cursor, from the moment the window follows it (layout coordinates)
 --   windrag,end,X,Y    let go
---   windrag,cancel     the window closed
+--   windrag,cancel     the window closed, or was left behind
 -- drop(), below, is what Quickshell then runs.
 --
 -- Hyprland focuses the window again, for this reason, as a drag starts and as it ends (DragController.cpp). It
@@ -31,6 +31,14 @@ local function tell(what, pos)
 	)
 end
 
+-- the drag is over without a drop
+local function cancel()
+	if dragging then
+		tell("cancel")
+	end
+	watch, dragging = nil, false
+end
+
 local timer
 timer = hl.timer(function()
 	if watch == nil then
@@ -39,10 +47,7 @@ timer = hl.timer(function()
 	end
 	local w, pos = watch.window, hl.get_cursor_pos()
 	if pos == nil or not w.mapped then
-		if dragging then
-			tell("cancel")
-		end
-		watch, dragging = nil, false
+		cancel()
 		return
 	end
 	local at, size = w.at, w.size
@@ -62,8 +67,7 @@ timer = hl.timer(function()
 		end
 		dragging, sent = true, nil
 	elseif off > GIVE_UP then -- it was left behind, whatever ended the drag
-		tell("cancel")
-		watch, dragging = nil, false
+		cancel()
 		return
 	end
 	if sent == nil or sent.x ~= pos.x or sent.y ~= pos.y then

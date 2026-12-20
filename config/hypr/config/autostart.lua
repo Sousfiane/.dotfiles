@@ -11,13 +11,12 @@ hl.on("hyprland.start", function()
 		hl.exec_cmd("hyprpm reload -n") -- -n: says so once they are (actions/notify.lua)
 	else
 		-- the floating terminal, as the Updates page's rebuild opens it: the step asks for sudo
-		local theme = require("lib.theme")
 		hl.exec_cmd(
-			"uwsm-app -- xdg-terminal-exec --app-id="
-				.. theme.classes.floatingTerminal
-				.. " -- bash -c '\"$1\" plugins; echo; read -rsn1 -p \"Press a key to close\"' plugins "
-				.. os.getenv("HOME")
-				.. "/.dotfiles/install/install.sh"
+			require("lib.terminal").floating(
+				"bash -c '\"$1\" plugins; echo; read -rsn1 -p \"Press a key to close\"' plugins "
+					.. os.getenv("HOME")
+					.. "/.dotfiles/install/install.sh"
+			)
 		)
 	end
 end)

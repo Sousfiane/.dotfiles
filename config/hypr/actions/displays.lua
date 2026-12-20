@@ -39,6 +39,11 @@ local room = {} -- output -> its width as last placed, while it's connected or h
 local away = {} -- output -> the timer that ends its room
 local telling = nil -- the timer that tells X11 its primary (set_main)
 
+-- runs `f` once, `ms` from now: its timer
+local function after(ms, f)
+	return hl.timer(f, { timeout = ms, type = "oneshot" })
+end
+
 -- stops the timer `t`, if there is one; nil, for the variable that held it
 local function cancel(t)
 	if t ~= nil then
@@ -247,11 +252,11 @@ local function rescuing(wanted)
 		overdue = true
 	end
 	if not overdue and waiting == nil then
-		waiting = hl.timer(function()
+		waiting = after(GRACE, function()
 			waiting = nil
 			overdue = true
 			M.apply()
-		end, { timeout = GRACE, type = "oneshot" })
+		end)
 	end
 	return overdue
 end
@@ -264,10 +269,10 @@ local function hold(here)
 		if here[output] ~= nil then
 			away[output] = cancel(away[output])
 		elseif away[output] == nil then
-			away[output] = hl.timer(function()
+			away[output] = after(GRACE, function()
 				away[output], room[output] = nil, nil
 				M.apply()
-			end, { timeout = GRACE, type = "oneshot" })
+			end)
 		end
 	end
 end
@@ -333,13 +338,13 @@ function M.apply()
 	end
 	-- vrr is looked at as a rule is given, before it's in use: given once more, unchanged, it's taken
 	if #again > 0 then
-		hl.timer(function()
+		after(300, function()
 			for _, a in ipairs(again) do
 				if sent[a.rule.output].text == a.text then
 					hl.monitor(a.rule)
 				end
 			end
-		end, { timeout = 300, type = "oneshot" })
+		end)
 	end
 end
 
@@ -375,7 +380,7 @@ local function set_main()
 	end
 	telling = cancel(telling)
 	-- once XWayland has the screens as they are now
-	telling = hl.timer(function()
+	telling = after(1000, function()
 		telling = nil
 		local name = primary(chosen)
 		if name ~= nil then
@@ -386,7 +391,7 @@ local function set_main()
 				)
 			)
 		end
-	end, { timeout = 1000, type = "oneshot" })
+	end)
 end
 
 local function tell(what)
@@ -426,10 +431,9 @@ end
 local function keep(output, changes)
 	local s = screen(output)
 	local m = live(output)
-	if changes.mode ~= nil and m ~= nil and m.available_modes[1] ~= nil then
-		if same_mode(changes.mode, mode_text(m.available_modes[1])) then
-			changes.mode = nil
-		end
+	local preferred = m ~= nil and m.available_modes[1] or nil
+	if changes.mode ~= nil and preferred ~= nil and same_mode(changes.mode, mode_text(preferred)) then
+		changes.mode = nil
 	end
 	for _, key in ipairs({ "transform", "vrr" }) do
 		if changes[key] == 0 then
@@ -460,10 +464,10 @@ local function try(output, want)
 	trial = { output = output, want = want }
 	M.apply()
 	-- counted once the change is made: it can freeze everything for seconds (NVIDIA's flip timeouts)
-	trial_timer = hl.timer(function()
-		trial_timer = hl.timer(M.revert, { timeout = TRIAL * 1000, type = "oneshot" })
+	trial_timer = after(200, function()
+		trial_timer = after(TRIAL * 1000, M.revert)
 		tell("trial," .. TRIAL)
-	end, { timeout = 200, type = "oneshot" })
+	end)
 end
 
 local function changed(output, changes)
@@ -555,10 +559,10 @@ end
 ---------- screens coming and going ----------
 
 local function recheck()
-	hl.timer(function()
+	after(300, function()
 		M.apply()
 		set_main()
-	end, { timeout = 300, type = "oneshot" })
+	end)
 end
 
 hl.on("hyprland.start", recheck)

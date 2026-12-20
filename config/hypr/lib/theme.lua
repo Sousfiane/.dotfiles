@@ -10,32 +10,41 @@
 --   theme.classes.floatingTerminal  "FloatingTerm"
 --   theme.motion.curves.enter       { 0.16, 1, 0.3, 1 }   theme.motion.durations.normal   200 (ms)
 
-local made, theme = pcall(dofile, os.getenv("HOME") .. "/.local/state/theme/current.lua")
-if not made then
-	-- not merged yet (a new machine), or unreadable: what the config asks for, in Rosé Pine Moon; no title bars (plugins.lua)
-	theme = {
-		colors = { base = "#232136", muted = "#6e6a86", subtle = "#908caa", text = "#e0def4" },
-		radius = { small = 3, medium = 6, large = 6 },
-		opacity = { panel = 0.95, control = 0.75, terminal = 0.8 },
-		font = { mono = "monospace" },
-	}
-end
-
--- the window classes the shell goes by too (the floating terminal's), also where a merged theme from before them has
--- none
-theme.classes = theme.classes or { floatingTerminal = "FloatingTerm" }
-
--- theme.json's motion, also where a merged theme from before it has none
-theme.motion = theme.motion
-	or {
+-- where the merged theme is missing (a new machine), unreadable, or from before it had one of these: what the config
+-- asks for, in Rosé Pine Moon. No title bars then (plugins.lua)
+local defaults = {
+	colors = { base = "#232136", muted = "#6e6a86", subtle = "#908caa", text = "#e0def4" },
+	radius = { small = 3, medium = 6, large = 6 },
+	opacity = { panel = 0.95, control = 0.75, terminal = 0.8 },
+	font = { mono = "monospace" },
+	classes = { floatingTerminal = "FloatingTerm" }, -- the window classes the shell goes by too
+	motion = {
 		curves = {
 			move = { 0.77, 0, 0.175, 1 },
 			enter = { 0.16, 1, 0.3, 1 },
 			exit = { 0.7, 0, 0.84, 0 },
 			spring = { 0.32, 1.2, 0.5, 1 },
 		},
-		durations = { fast = 120, normal = 200, out = 150, resize = 150, slow = 350, barIn = 140, barOut = 100, spring = 300 },
-	}
+		durations = {
+			fast = 120,
+			normal = 200,
+			out = 150,
+			resize = 150,
+			slow = 350,
+			barIn = 140,
+			barOut = 100,
+			spring = 300,
+		},
+	},
+}
+
+local made, theme = pcall(dofile, os.getenv("HOME") .. "/.local/state/theme/current.lua")
+if not made then
+	theme = {}
+end
+for part, values in pairs(defaults) do
+	theme[part] = theme[part] or values
+end
 
 -- a palette colour's hex digits, without the "#"
 local function hex(name)

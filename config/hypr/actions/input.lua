@@ -57,12 +57,13 @@ function M.touchpads()
 	return names
 end
 
-local defaults = {}
-local used = {}
+local base = {} -- config/input.lua's own, as given
+local defaults = {} -- the same by key, as KEYS names them
+local used = {} -- with the changes
 
 -- config/input.lua's own, then the changes
-function M.apply(base)
-	defaults, used = {}, {}
+function M.apply(own)
+	base, defaults, used = own, {}, {}
 	for key, value in pairs(base) do
 		if key ~= "touchpad" then
 			defaults[key] = value
@@ -80,13 +81,13 @@ function M.apply(base)
 
 	local input, touchpad, device = {}, {}, {}
 	for key, value in pairs(used) do
-		local own = key:match("^touchpad_(.+)$")
-		if own == nil then
+		local name = key:match("^touchpad_(.+)$")
+		if name == nil then
 			input[key] = value
-		elseif BY_DEVICE[own] then
-			device[own] = value
+		elseif BY_DEVICE[name] then
+			device[name] = value
 		else
-			touchpad[own] = value
+			touchpad[name] = value
 		end
 	end
 	input.touchpad = touchpad
@@ -98,7 +99,6 @@ function M.apply(base)
 		end
 		hl.device(spec)
 	end
-	M.base = base
 end
 
 function M.set(key, value)
@@ -119,7 +119,7 @@ function M.set(key, value)
 	if value == "default" and defaults[key] == nil then
 		hl.exec_cmd("hyprctl reload")
 	else
-		M.apply(M.base)
+		M.apply(base)
 	end
 end
 

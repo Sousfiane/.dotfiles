@@ -22,4 +22,9 @@ local function place(w, f)
 	hl.dispatch(hl.dsp.window.center({ window = w }))
 end
 
-return { fraction = fraction, place = place }
+-- the same size, for a window rule: worked out by Hyprland as the window opens
+local function rule_size(f)
+	return { "monitor_w*" .. f, "monitor_h*" .. f }
+end
+
+return { place = place, rule_size = rule_size }
