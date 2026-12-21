@@ -25,10 +25,9 @@ Singleton {
         return ["xdg-terminal-exec", "--app-id=" + floatingClass, "--", ...cmd];
     }
 
-    // command line that starts `cmd` outside the shell's own unit, where it would close when that restarts. Without
-    // the shell's allocator settings (its unit's MALLOC_CONF): uwsm-app's scope keeps the environment it's started with
+    // command line that starts `cmd` outside the shell's own unit, where it would close when that restarts
     function app(cmd) {
-        return ["env", "-u", "MALLOC_CONF", "uwsm-app", "--", ...cmd];
+        return ["uwsm-app", "--", ...cmd];
     }
 
     // the launcher's web search ("? query"): the query goes at the end, URL-encoded
