@@ -49,6 +49,7 @@ calf                         # EasyEffects' stereo tools
 obs-studio-liberty
 obs-pipewire-audio-capture
 obs-vkcapture
+linux-headers                # what the DKMS modules build against (v4l2loopback, ryzen_smu): archinstall leaves it out unless asked
 v4l2loopback-dkms            # OBS's virtual camera
 vlc                          # video files (config/mimeapps.list)
 vlc-plugin-ffmpeg            # VLC's codecs
