@@ -21,6 +21,10 @@ StartLimitIntervalSec=0
 # exec: started once qs itself runs, so a qs that can't be run fails the start instead of looking started
 Type=exec
 ExecStart=/usr/bin/qs --no-color
+# jemalloc (Quickshell's allocator) kept lean: no huge pages (with THP "always", the kernel rounds its scattered
+# blocks up to 2 MB pages) and four arenas instead of four per CPU thread. Measured on the laptop after the same
+# panels: 239 → 130 MB of its own memory. Apps it opens don't inherit it: Config.app takes it out before uwsm-app
+Environment=MALLOC_CONF=thp:never,narenas:4
 # however it ended: it's the lock screen
 Restart=always
 # at once, then less and less often while it keeps failing (a broken QML file), up to every 30 s
