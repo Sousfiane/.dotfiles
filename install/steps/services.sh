@@ -40,6 +40,15 @@ if [[ -e ${panel[0]} && -e ${battery[0]} ]]; then
         fi
     fi
 fi
+# the CPU's boost kept after a sleep on battery (a kernel bug, told in the unit): on a laptop with amd_pstate
+if [[ -e ${battery[0]} && $(cat /sys/devices/system/cpu/cpufreq/policy0/scaling_driver 2>/dev/null) == amd-pstate* ]]; then
+    unit=cpu-boost-resume.service
+    if ! cmp -s "$DOTFILES/install/units/$unit" "/etc/systemd/system/$unit"; then
+        sudo install -m 644 "$DOTFILES/install/units/$unit" "/etc/systemd/system/$unit"
+        sudo systemctl daemon-reload
+    fi
+    enable --system "$unit"
+fi
 # GPU clocks and fans (lact, in packages/apps.txt: the install goes on without an app that couldn't be installed)
 if systemctl cat lactd.service &>/dev/null; then
     enable --system lactd.service

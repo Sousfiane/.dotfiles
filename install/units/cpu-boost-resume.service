@@ -1,0 +1,27 @@
+# The CPU's boost, lost when the laptop wakes on battery and is then plugged in: stuck at its base clock (2.8 GHz for
+# 4.4) until a reboot. On waking, the kernel sets its thermal limit again as a share of the highest clock of that moment
+# (cpufreq_update_thermal_limit, drivers/acpi/processor_thermal.c), and in power saver, which turns boost off, that's the
+# base clock; boost coming back doesn't update it. So, once awake: boost on, the cooling states written back as they
+# are, which sets the limit again from the full clock, and boost back as it was.
+# A system unit, copied to /etc/systemd/system by the services step (root runs it: not linked from the home).
+
+[Unit]
+Description=Keep the CPU's boost after a sleep on battery
+After=suspend.target
+ConditionPathExists=/sys/devices/system/cpu/cpufreq/policy0/boost
+
+[Service]
+Type=oneshot
+# the kernel sets the limit from a worker, just after waking
+ExecStartPre=/usr/bin/sleep 1
+ExecStart=/usr/bin/bash -c '\
+    declare -A was; \
+    for f in /sys/devices/system/cpu/cpufreq/policy*/boost; do was[$$f]=$$(<$$f); echo 1 >$$f; done; \
+    for c in /sys/class/thermal/cooling_device*; do \
+        [[ $$(<$$c/type) == Processor ]] && echo $$(<$$c/cur_state) >$$c/cur_state; \
+    done; \
+    for f in $${!was[@]}; do [[ $${was[$$f]} == 1 ]] || echo $${was[$$f]} >$$f; done; \
+    true'
+
+[Install]
+WantedBy=suspend.target
