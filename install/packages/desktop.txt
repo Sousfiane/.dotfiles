@@ -41,6 +41,7 @@ pipewire-alsa
 pipewire-jack
 pipewire-pulse
 wireplumber
+rtkit                        # real-time priority for PipeWire: without it the sound can crackle when the CPU is busy
 gst-plugin-pipewire
 networkmanager
 bluez
