@@ -2,14 +2,17 @@ import Quickshell
 import Quickshell.Wayland
 import Quickshell.Services.Pam
 import QtQuick
+import QtQuick.Layouts
 import qs.config
+import qs.components.ui
 import qs.services.appearance
+import qs.services.hardware
 import qs.services.info
 import qs.services.session
 import qs.modules.weather
 
 // Session lock: LockFace (the wallpaper blurred, the clock, the password field: the same as the login
-// screen's), with the weather from the hub.
+// screen's), with the weather from the hub and, on a laptop, the battery.
 // The password is shared by every screen, so typing works on whichever monitor has focus.
 Scope {
     id: root
@@ -127,6 +130,30 @@ Scope {
                     target: root
                     function onFailed() {
                         content.shake();
+                    }
+                }
+
+                // ---------- battery, top left: like the bar's, red when it's low ----------
+                RowLayout {
+                    anchors {
+                        top: parent.top
+                        left: parent.left
+                        margins: 40
+                    }
+                    visible: Battery.present
+                    spacing: 8
+
+                    Txt {
+                        text: Battery.icon
+                        font.pixelSize: Theme.fontSize + 12
+                        color: Battery.low ? Theme.colors.love : Theme.fg
+                    }
+
+                    Txt {
+                        text: Battery.percent + "%"
+                        font.pixelSize: Theme.fontSize + 6
+                        font.bold: true
+                        color: Battery.low ? Theme.colors.love : Theme.fg
                     }
                 }
 
