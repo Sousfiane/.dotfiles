@@ -186,6 +186,7 @@ def tests():
         call(lambda: logind.PrepareForSleep(False))
         expect("the delay is back after sleep", logind.delaying)
         expect("and the screens", lambda: "hyprctl dispatch" in calls() and "dpms" in calls())
+        expect("and the clocks are set right", lambda: "qs ipc call lock awake\n" in calls())
 
         lock(False)
         call(lambda: logind.PrepareForSleep(True))

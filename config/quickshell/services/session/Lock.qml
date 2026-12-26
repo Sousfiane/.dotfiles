@@ -2,6 +2,7 @@ pragma Singleton
 import Quickshell
 import Quickshell.Io
 import QtQuick
+import qs.config
 import qs.services.shell
 import qs.services.util
 
@@ -88,6 +89,10 @@ Singleton {
         }
         function isLocked(): bool {
             return root.locked;
+        }
+        // the computer woke up (local/bin/session-guard)
+        function awake(): void {
+            Clock.refresh();
         }
     }
 }

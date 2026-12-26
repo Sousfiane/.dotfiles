@@ -16,12 +16,7 @@ ColumnLayout {
     property int viewYear: new Date().getFullYear()
     property int viewMonth: new Date().getMonth()
 
-    readonly property date today: clock.date
-
-    SystemClock {
-        id: clock
-        precision: SystemClock.Minutes
-    }
+    readonly property date today: Clock.date
 
     // day whose events are listed under the calendar (starts on today)
     property date selected: new Date()

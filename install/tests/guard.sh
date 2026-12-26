@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # session-guard (local/bin), on a private D-Bus with a fake logind (guard.py): the delay before sleep, locking, the
-# idle inhibitors. Nothing sleeps or locks: lock.sh and hyprctl are stand-ins that note the call.
+# idle inhibitors. Nothing sleeps or locks: lock.sh, hyprctl and qs are stand-ins that note the call.
 
 set -uo pipefail
 
@@ -25,7 +25,8 @@ else
 fi
 SH
 printf '#!/bin/sh\necho lock.sh >>"%s/calls"\n' "$work" >"$work/home/.config/quickshell/scripts/lock.sh"
-chmod +x "$work/bin/hyprctl" "$work/home/.config/quickshell/scripts/lock.sh"
+printf '#!/bin/sh\necho "qs $*" >>"%s/calls"\n' "$work" >"$work/bin/qs"
+chmod +x "$work/bin/hyprctl" "$work/bin/qs" "$work/home/.config/quickshell/scripts/lock.sh"
 
 # its system bus is the private one too
 # shellcheck disable=SC2016    # expanded by the inner shell

@@ -8,7 +8,7 @@ import qs.components.ui
 // What the lock screen and the login screen both show: the wallpaper blurred and darkened, the clock, the
 // user, the password field and the line under it. The same file is used by both, so they always match: the
 // lock screen (LockScreen.qml) and the greeter (greeter.qml, run as another user before logging in). That's
-// why it uses nothing that reads a file (Theme reads the running user's home), only Motion, Icons, Colors and the
+// why it uses nothing that reads a file (Theme reads the running user's home), only Motion, Icons, Colors, Clock and the
 // animations: the theme comes in as properties, and typing goes out as signals, the host owns the password.
 //
 // Whatever is declared inside a LockFace { } goes over it and fades with it (the weather, the power buttons).
@@ -115,18 +115,13 @@ Item {
             }
         }
 
-        SystemClock {
-            id: clock
-            precision: SystemClock.Minutes
-        }
-
         ColumnLayout {
             Layout.alignment: Qt.AlignHCenter
             spacing: 0
 
             Text {
                 Layout.alignment: Qt.AlignHCenter
-                text: Qt.formatDateTime(clock.date, "HH:mm")
+                text: Qt.formatDateTime(Clock.date, "HH:mm")
                 color: root.colors.text
                 font.family: root.font
                 font.pixelSize: 120
@@ -135,7 +130,7 @@ Item {
 
             Text {
                 Layout.alignment: Qt.AlignHCenter
-                text: Qt.formatDateTime(clock.date, "dddd d MMMM")
+                text: Qt.formatDateTime(Clock.date, "dddd d MMMM")
                 color: root.colors.subtle
                 font.family: root.font
                 font.pixelSize: root.fontSize + 9
