@@ -53,6 +53,8 @@ linux-headers                # what the DKMS modules build against (v4l2loopback
 v4l2loopback-dkms            # OBS's virtual camera
 vlc                          # video files (config/mimeapps.list)
 vlc-plugin-ffmpeg            # VLC's codecs
+vlc-plugin-freetype          # draws the subtitles: without it none show, even with a track picked
+vlc-plugin-ass               # styled subtitles (ASS/SSA)
 ffmpeg                       # discord-converter, to-mov and to-mp4 (aliases.zsh)
 imagemagick                  # the clipboard panel's image previews (services/capture/ClipHistory.qml), else full-size copies
 
