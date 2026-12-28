@@ -1,5 +1,4 @@
 import Quickshell
-import Quickshell.Wayland
 import Quickshell.Services.Notifications
 import QtQuick
 import qs.config
@@ -106,16 +105,50 @@ QtObject {
     // ---------- raw images ----------
 
     // An image sent as raw data (image://qsimage/..., chat avatars and the like) only exists while the app
-    // keeps its notification open. So it is copied to a file as soon as it comes, whatever is on screen
-    // (toasts are off in Do Not Disturb), by an invisible window that loads it and saves what it drew.
+    // keeps its notification open. So it is loaded at once and copied to a file (ImageSaver), whatever is on screen
+    // (toasts are off in Do Not Disturb).
     property string savedImage: ""        // our file, removed with the notification
-    property string pendingImage: ""      // the raw one being saved; shown meanwhile
+    property string pendingImage: ""      // the raw one to save; shown meanwhile
+    property int saves: 0                 // in the file's name: another image is another file, never the cached one
+    property int tries: 0
+
+    readonly property Image picture: Image {
+        source: notif.pendingImage
+        sourceSize.width: 128
+        sourceSize.height: 128
+        fillMode: Image.PreserveAspectCrop
+        asynchronous: false
+        cache: false
+    }
+
+    // the saver isn't ready as the shell starts: for 2 s
+    readonly property Timer retry: Timer {
+        interval: 100
+        onTriggered: notif.saveImage()
+    }
+
+    function saveImage() {
+        const path = `${Notifs.imageDir}/${time}-${id}-${saves}.png`;
+        const saved = picture.status === Image.Ready && Notifs.imageSaver.save(picture, path);
+        if (!saved && picture.status === Image.Ready && ++tries < 20) {
+            retry.restart();
+            return;
+        }
+        Notifs.dropImage(savedImage);     // the one before, if the app sent another
+        savedImage = saved ? path : "";
+        saves++;
+        // not saved: the app's icon instead
+        if (image === pendingImage)
+            image = saved ? Images.fileUrl(path) : "";
+        pendingImage = "";
+    }
 
     function setImage(source: string) {
         if (source.startsWith("image://qsimage/")) {
             pendingImage = source;
             image = source;
-            saver.active = true;
+            tries = 0;
+            saveImage();
         } else if (source.startsWith("image://icon/")) {
             // what Quickshell makes of an image sent as a path or an icon's name. A path as a file: one that's
             // gone then fails to load, instead of drawing the placeholder of a missing icon
@@ -128,49 +161,6 @@ QtObject {
             }
         } else {
             image = source;
-        }
-    }
-
-    readonly property LazyLoader saver: LazyLoader {
-        active: false
-
-        PanelWindow {
-            implicitWidth: 1
-            implicitHeight: 1
-            color: "transparent"
-            mask: Region {}
-            exclusionMode: ExclusionMode.Ignore
-            WlrLayershell.layer: WlrLayer.Background
-            WlrLayershell.namespace: "qs-notif-image"
-
-            // drawn at 128px, the size cards decode at, but invisible: only its grab is wanted
-            Image {
-                width: 128
-                height: 128
-                opacity: 0
-                source: notif.pendingImage
-                sourceSize.width: 128
-                sourceSize.height: 128
-                fillMode: Image.PreserveAspectCrop
-                asynchronous: true
-
-                onStatusChanged: {
-                    if (status === Image.Error)
-                        notif.saver.active = false;
-                    if (status !== Image.Ready)
-                        return;
-                    const path = `${Notifs.imageDir}/${notif.time}-${notif.id}.png`;
-                    grabToImage(result => {
-                        if (result.saveToFile(path)) {
-                            notif.savedImage = path;
-                            // only if the app hasn't sent another one meanwhile
-                            if (notif.image === notif.pendingImage)
-                                notif.image = Images.fileUrl(path);
-                        }
-                        notif.saver.active = false;
-                    }, Qt.size(128, 128));
-                }
-            }
         }
     }
 }

@@ -119,6 +119,8 @@ Singleton {
     // raw images copied to files (see Notif.setImage), named by time and id so they never clash
     readonly property string imageDir: Quickshell.statePath("notif-images")
 
+    readonly property ImageSaver imageSaver: ImageSaver {}
+
     function dropImage(path: string) {
         if (path.startsWith(imageDir + "/"))
             Quickshell.execDetached(["rm", "-f", path]);
