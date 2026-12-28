@@ -8,7 +8,7 @@ hl.on("hyprland.start", function()
 	local state = io.open("/var/cache/hyprpm/" .. user .. "/hyprland-plugins/state.toml")
 	if state then
 		state:close()
-		hl.exec_cmd("hyprpm reload -n") -- -n: says so once they are (actions/notify.lua)
+		hl.exec_cmd("hyprpm reload") -- says so only when they have to be built again, or failed (actions/notify.lua)
 	else
 		-- the floating terminal, as the Updates page's rebuild opens it: the step asks for sudo
 		hl.exec_cmd(

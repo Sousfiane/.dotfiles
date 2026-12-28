@@ -1,4 +1,4 @@
--- Hyprland draws its own notifications, hyprpm's among them (plugins loaded, or to be built again after an upgrade):
+-- Hyprland draws its own notifications, hyprpm's among them (plugins to be built again after an upgrade, or that failed):
 -- they're sent on to the desktop's (Quickshell), which follow the theme. No event tells of one, so they're looked for
 -- only in the seconds after a load of the config: that's the login, and hyprpm loading plugins (it has the config
 -- loaded again). One that comes later stays Hyprland's.
@@ -13,7 +13,7 @@ end
 
 -- as the session starts, Quickshell may not be there to take it yet
 local function send(text, urgent)
-	local from, rest = text:match("^%[([^%]]+)%]%s*(.+)$") -- "[hyprpm] Loaded plugins"
+	local from, rest = text:match("^%[([^%]]+)%]%s*(.+)$") -- "[hyprpm] Failed to load plugins"
 	local command = ("notify-send -a Hyprland -u %s -- %s %s"):format(
 		urgent and "critical" or "normal",
 		quote(from or "Hyprland"),
