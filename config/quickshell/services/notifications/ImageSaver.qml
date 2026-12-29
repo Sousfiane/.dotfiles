@@ -27,7 +27,11 @@ PanelWindow {
             return false;
         const size = canvas.width;
         ctx.clearRect(0, 0, size, size);
-        ctx.drawImage(picture, (w - side) / 2, (h - side) / 2, side, side, 0, 0, size, size);
+        // all of it, what's past the square falling outside: a part of it would be asked for in its own pixels, which
+        // aren't implicitWidth's on a scaled screen
+        const dw = w / side * size;
+        const dh = h / side * size;
+        ctx.drawImage(picture, (size - dw) / 2, (size - dh) / 2, dw, dh);
         const drawn = ctx.getImageData(0, 0, size, size).data;
         for (let i = 3; i < drawn.length; i += 4) {
             if (drawn[i] > 0)
