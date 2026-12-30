@@ -1,4 +1,4 @@
-# Locks before sleep and for loginctl lock-session, and takes the apps' requests for no idling (local/bin/session-guard).
+# Pauses what's playing and locks before sleep, locks for loginctl lock-session, and takes the apps' requests for no idling (local/bin/session-guard).
 # A user service, so systemd starts it again if it crashes; uwsm starts it with the session and stops it at the end.
 # steps/services.sh enables it from here.
 

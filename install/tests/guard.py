@@ -68,9 +68,19 @@ class Session(dbus.service.Object):
         pass
 
 
+class Player(dbus.service.Object):
+    paused = 0
+
+    @dbus.service.method("org.mpris.MediaPlayer2.Player", in_signature="", out_signature="")
+    def Pause(self):
+        self.paused += 1
+
+
 logind = Logind(bus, "/org/freedesktop/login1")
 session = Session(bus, SESSION_PATH)
 bus.request_name("org.freedesktop.login1")
+player = Player(bus, "/org/mpris/MediaPlayer2")
+bus.request_name("org.mpris.MediaPlayer2.fake.instance1")
 loop = GLib.MainLoop()
 failed = []
 
@@ -176,6 +186,7 @@ def tests():
         expect("the Lock signal locks", lambda: calls().count("lock.sh\n") == 1)
 
         call(lambda: logind.PrepareForSleep(True))
+        expect("what plays is paused before sleep", lambda: player.paused == 1)
         expect("it locks before sleep", lambda: calls().count("lock.sh\n") == 2)
         time.sleep(1)
         if not logind.delaying():
@@ -184,6 +195,9 @@ def tests():
         lock(True)
         expect("sleep goes on once locked", lambda: not logind.delaying())
         call(lambda: logind.PrepareForSleep(False))
+        if player.paused != 1:
+            failed.append("nothing is paused after sleep")
+            print("  wrong: nothing is paused after sleep")
         expect("the delay is back after sleep", logind.delaying)
         expect("and the screens", lambda: "hyprctl dispatch" in calls() and "dpms" in calls())
         expect("and the clocks are set right", lambda: "qs ipc call lock awake\n" in calls())

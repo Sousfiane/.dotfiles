@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # What the session needs from D-Bus, and Quickshell can't do (or mustn't: it can be the part that's stuck):
 #
-#   - before sleep, logind waits (5 s at most) until the session is locked; after it, the screens come back on
-#     and the clocks are set right
+#   - before sleep, what's playing is paused, so it doesn't go on by itself after it, and logind waits (5 s at most)
+#     until the session is locked; after it, the screens come back on and the clocks are set right
 #   - loginctl lock-session locks
 #   - apps that ask for no idling (a video playing): org.freedesktop.ScreenSaver's Inhibit, and logind's own
 #     (systemd-inhibit --what=idle). While there's one, $XDG_RUNTIME_DIR/idle-inhibited has a line per reason, and
@@ -15,6 +15,7 @@ import subprocess
 import time
 
 import dbus
+import dbus.lowlevel
 import dbus.mainloop.glib
 import dbus.service
 from gi.repository import GLib
@@ -25,6 +26,7 @@ MANAGER = "org.freedesktop.login1.Manager"
 SESSION = "org.freedesktop.login1.Session"
 PROPERTIES = "org.freedesktop.DBus.Properties"
 SCREENSAVER = "org.freedesktop.ScreenSaver"
+PLAYER = "org.mpris.MediaPlayer2"
 
 LOCK = os.path.expanduser("~/.config/quickshell/scripts/lock.sh")
 STATE = os.path.join(os.environ["XDG_RUNTIME_DIR"], "idle-inhibited")
@@ -57,6 +59,20 @@ def locked():
     except (OSError, subprocess.TimeoutExpired):
         return False
     return out.stdout.strip() == "true"
+
+
+# every media player. Without waiting for an answer: one that's stuck mustn't hold the lock up. Pause does nothing to
+# one that isn't playing
+def pause_players(bus):
+    try:
+        for name in bus.list_names():
+            if name.startswith(PLAYER + "."):
+                message = dbus.lowlevel.MethodCallMessage(name, "/org/mpris/MediaPlayer2", PLAYER + ".Player", "Pause")
+                message.set_no_reply(True)
+                bus.send_message(message)
+        bus.flush()
+    except dbus.DBusException as e:
+        log(f"the players couldn't be paused: {e}")
 
 
 class Inhibitors:
@@ -121,8 +137,9 @@ class ScreenSaver(dbus.service.Object):
 class Sleep:
     """logind's delay: held while awake, let go once the session is locked."""
 
-    def __init__(self, bus):
+    def __init__(self, bus, session):
         self.bus = bus
+        self.session = session
         self.fd = None
         self.waiting = False
 
@@ -150,6 +167,7 @@ class Sleep:
             reap(start(["qs", "ipc", "call", "lock", "awake"]))
             self.hold()
             return
+        pause_players(self.session)
         reap(start([LOCK]))
         self.waiting = True
         deadline = time.monotonic() + LOCK_WAIT
@@ -175,7 +193,7 @@ def main():
     session = dbus.SessionBus()
 
     inhibitors = Inhibitors()
-    sleep = Sleep(system)
+    sleep = Sleep(system, session)
 
     # ---------- apps ----------
     for path in ("/org/freedesktop/ScreenSaver", "/ScreenSaver"):

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# session-guard (local/bin), on a private D-Bus with a fake logind (guard.py): the delay before sleep, locking, the
+# session-guard (local/bin), on a private D-Bus with a fake logind (guard.py): the delay before sleep, pausing, locking, the
 # idle inhibitors. Nothing sleeps or locks: lock.sh, hyprctl and qs are stand-ins that note the call.
 
 set -uo pipefail
