@@ -35,11 +35,12 @@ Scope {
     readonly property real panelAlpha: settings.opacity.panel
     readonly property real controlAlpha: settings.opacity.control
 
-    // the shell's current wallpaper: its state file (services/appearance/Wallpapers.qml), the newest if there are several
+    // the shell's current wallpaper: its state file (services/appearance/Wallpapers.qml), the newest if there are several;
+    // until one is picked, Config.wallpaperDefault, from the user's home
     property string wallpaper: ""
     Process {
         running: true
-        command: ["sh", "-c", 'f=$(ls -t "$1"/.local/state/quickshell/by-shell/*/wallpaper 2>/dev/null | head -n 1) && head -n 1 "$f"', "sh", root.home]
+        command: ["sh", "-c", 'f=$(ls -t "$1"/.local/state/quickshell/by-shell/*/wallpaper 2>/dev/null | head -n 1); [ -n "$f" ] && head -n 1 "$f" || echo "$1/.wallpapers/Mountain.jpg"', "sh", root.home]
         stdout: StdioCollector {
             onStreamFinished: {
                 const path = text.trim();

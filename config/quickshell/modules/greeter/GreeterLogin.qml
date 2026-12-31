@@ -18,6 +18,7 @@ Scope {
     property string user: (testing ? Quickshell.env("USER") : Quickshell.env("QS_GREETER_USER")) ?? ""
     property string password: ""
     property string message: ""
+    property string pamError: ""            // what else PAM said during this attempt (faillock: "account locked...")
     property bool busy: false
     property bool leaving: false            // fading out, the session starts right after
     signal failed                           // shakes the field
@@ -38,6 +39,7 @@ Scope {
         }
         busy = true;
         message = "";
+        pamError = "";
         if (testing)
             fakeCheck.restart();
         else
@@ -64,15 +66,17 @@ Scope {
     Connections {
         target: Greetd
 
+        // as on the lock screen, what PAM says besides asking replaces "Wrong password": faillock, while the account
+        // is locked (the right password fails too), says so and for how long
         function onAuthMessage(text, error, responseRequired, echoResponse) {
             if (responseRequired)
                 Greetd.respond(root.password);
-            else if (error)
-                root.message = text;
+            else
+                root.pamError = (root.pamError + " " + text).trim();
         }
 
         function onAuthFailure(text) {
-            root.fail("Wrong password");
+            root.fail(root.pamError || "Wrong password");
         }
 
         function onReadyToLaunch() {
