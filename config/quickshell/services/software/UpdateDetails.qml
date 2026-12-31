@@ -24,6 +24,7 @@ Scope {
         failed = false;
         // one at a time: a newer request waits for the running one, whose output is then dropped
         proc.pending = pkg;
+        proc.wanted = !!pkg;
         if (pkg && !proc.running)
             proc.start();
     }
@@ -65,6 +66,7 @@ Scope {
 
         property var current: null
         property var pending: null
+        property bool wanted: false          // false once it's closed: what still runs is dropped
 
         function start() {
             current = pending;
@@ -76,7 +78,7 @@ Scope {
 
         stdout: StdioCollector {
             onStreamFinished: {
-                if (proc.pending || !proc.current)
+                if (proc.pending || !proc.wanted)
                     return;
                 if (proc.current.aur)
                     root.lines = text === "" ? [] : root.parseDiff(text);
@@ -88,7 +90,7 @@ Scope {
         onExited: code => {
             if (pending)
                 start();
-            else
+            else if (wanted)
                 root.failed = code !== 0;
         }
     }

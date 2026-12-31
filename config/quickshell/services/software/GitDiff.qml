@@ -16,6 +16,7 @@ Scope {
         lines = [];
         if (!f) {
             diffProc.pending = null;
+            diffProc.wanted = false;
             return;
         }
         let args;
@@ -26,6 +27,7 @@ Scope {
         else
             args = ["diff", "--no-color", "--no-ext-diff", "HEAD", "--", f.path];
         // one diff at a time: a newer request waits for the running one, whose output is then dropped
+        diffProc.wanted = true;
         diffProc.pending = ["git", "--literal-pathspecs", "-C", root.repo, ...args];
         if (!diffProc.running)
             diffProc.start();
@@ -35,6 +37,7 @@ Scope {
         id: diffProc
 
         property var pending: null
+        property bool wanted: false          // false once it's closed: what still runs is dropped
 
         function start() {
             command = pending;
@@ -47,7 +50,7 @@ Scope {
 
         stdout: StdioCollector {
             onStreamFinished: {
-                if (diffProc.pending)
+                if (diffProc.pending || !diffProc.wanted)
                     return;
                 // the header lines say nothing the panel doesn't already show; start at the first hunk
                 const all = text.replace(/\n$/, "").split("\n");

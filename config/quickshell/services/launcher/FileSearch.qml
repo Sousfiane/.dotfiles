@@ -25,13 +25,16 @@ Scope {
 
     function search() {
         const words = query.split(/\s+/).filter(w => w !== "");
+        if (fd.running)
+            fd.replaced = true;
+        fd.running = false;
         if (words.length === 0) {
+            searching = false;
             paths = [];
             foundFor = "";
             return;
         }
         // fd matches the first word on names; the others narrow its results down in find(), on the whole path
-        fd.running = false;
         fd.wanted = query;
         fd.command = ["fd", "--fixed-strings", "--ignore-case", "--max-results", "400", "--exclude", "node_modules", "--", words[0], home];
         searching = true;
@@ -41,8 +44,14 @@ Scope {
     Process {
         id: fd
         property string wanted: ""
+        // one replaced while it ran still says what it had: not the answer to the new request
+        property bool replaced: false
         stdout: StdioCollector {
             onStreamFinished: {
+                if (fd.replaced) {
+                    fd.replaced = false;
+                    return;
+                }
                 root.paths = text.split("\n").filter(l => l !== "");
                 root.foundFor = fd.wanted;
                 root.searching = false;

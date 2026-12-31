@@ -16,6 +16,8 @@ Scope {
     onDeviceChanged: refresh()
 
     function refresh() {
+        if (infoProc.running)
+            infoProc.replaced = true;
         infoProc.running = false;
         if (device) {
             // the device's state, how its connection gets an address (DHCP or static), then the Wi-Fi's frequency and
@@ -108,8 +110,14 @@ Scope {
 
     Process {
         id: infoProc
+        // one replaced while it ran still says what it had: not the answer to the new request
+        property bool replaced: false
         stdout: StdioCollector {
-            onStreamFinished: root.parse(text)
+            onStreamFinished: {
+                if (!infoProc.replaced)
+                    root.parse(text);
+                infoProc.replaced = false;
+            }
         }
     }
 }

@@ -39,8 +39,11 @@ Singleton {
 
     function search() {
         const q = query.trim();
-        repoSearch.running = false;
-        aurSearch.running = false;
+        for (const search of [repoSearch, aurSearch]) {
+            if (search.running)
+                search.replaced = true;
+            search.running = false;
+        }
         if (q.length < 2) {
             repoResults = [];
             aurResults = [];
@@ -84,15 +87,26 @@ Singleton {
 
     Process {
         id: repoSearch
+        // one replaced while it ran still says what it had: not the answer to the new request
+        property bool replaced: false
         stdout: StdioCollector {
-            onStreamFinished: root.repoResults = root.parseSearch(text)
+            onStreamFinished: {
+                if (!repoSearch.replaced)
+                    root.repoResults = root.parseSearch(text);
+                repoSearch.replaced = false;
+            }
         }
     }
 
     Process {
         id: aurSearch
+        property bool replaced: false
         stdout: StdioCollector {
-            onStreamFinished: root.aurResults = root.parseSearch(text)
+            onStreamFinished: {
+                if (!aurSearch.replaced)
+                    root.aurResults = root.parseSearch(text);
+                aurSearch.replaced = false;
+            }
         }
     }
 
