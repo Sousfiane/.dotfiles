@@ -40,6 +40,16 @@ def os_name():
     return ""
 
 
+def host():
+    """A laptop's model; a desktop's motherboard, whose product name is often a placeholder."""
+    dmi = "/sys/devices/virtual/dmi/id/"
+    model = ""
+    if read(dmi + "chassis_type") in ("8", "9", "10", "14", "31", "32"):
+        # Lenovo's product name is a code (82XN), the model is in the version
+        model = read(dmi + ("product_version" if read(dmi + "sys_vendor") == "LENOVO" else "product_name"))
+    return model or read(dmi + "board_name")
+
+
 def gpu():
     name = run("nvidia-smi", "--query-gpu=name", "--format=csv,noheader").split("\n")[0].strip()
     if name:
@@ -93,7 +103,7 @@ def monitors():
 rows = [
     ("Title", f"{os.environ.get('USER', '')}@{read('/etc/hostname') or platform.node()}"),
     ("OS", f"{os_name()} {platform.machine()}"),
-    ("Host", read("/sys/devices/virtual/dmi/id/board_name")),
+    ("Host", host()),
     ("Kernel", platform.release()),
     ("Uptime", run("uptime", "-p").strip().removeprefix("up ")),
     ("Packages", packages()),
