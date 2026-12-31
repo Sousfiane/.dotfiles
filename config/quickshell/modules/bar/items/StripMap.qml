@@ -91,10 +91,12 @@ Item {
             id: column
 
             required property var modelData
+            // the column as it is now: a ScriptModel leaves a row that moves (columns swapped) with its old data
+            readonly property var col: root.cols.find(c => c.key === modelData.key) ?? modelData
 
             // the column's parts left of the screen, on it and right of it: { side, l, r, off, onScreen }
             readonly property var parts: {
-                const c = modelData, vl = root.view.x, vr = root.view.x + root.view.w;
+                const c = col, vl = root.view.x, vr = root.view.x + root.view.w;
                 const L = c.x, R = c.x + c.w, out = [];
                 if (L < vl)
                     out.push({ side: "left", l: L, r: Math.min(R, vl), off: 0, onScreen: false });
@@ -104,7 +106,7 @@ Item {
                     out.push({ side: "right", l: Math.max(L, vr), r: R, off: 2 * root.pad, onScreen: false });
                 return out;
             }
-            readonly property real total: modelData.windows.reduce((a, w) => a + w.h, 0)
+            readonly property real total: col.windows.reduce((a, w) => a + w.h, 0)
             readonly property bool hovered: mouse.containsMouse
 
             anchors.fill: parent
@@ -140,17 +142,18 @@ Item {
 
                         Repeater {
                             model: ScriptModel {
-                                values: column.modelData.windows
+                                values: column.col.windows
                                 objectProp: "address"
                             }
 
                             delegate: Rectangle {
                                 required property var modelData
+                                readonly property var win: column.col.windows.find(w => w.address === modelData.address) ?? modelData
 
                                 width: part.width
-                                height: Math.max(1, (part.height - (column.modelData.windows.length - 1)) * modelData.h / Math.max(1, column.total))
+                                height: Math.max(1, (part.height - (column.col.windows.length - 1)) * win.h / Math.max(1, column.total))
                                 radius: 2
-                                color: column.hovered ? Theme.fg : column.modelData.focused ? (modelData.focused ? Theme.accent : Theme.withAlpha(Theme.accent, 0.55)) : Theme.dim
+                                color: column.hovered ? Theme.fg : column.col.focused ? (win.focused ? Theme.accent : Theme.withAlpha(Theme.accent, 0.55)) : Theme.dim
                                 opacity: part.modelData.onScreen ? 1 : 0.4
 
                                 Behavior on color {
@@ -175,7 +178,7 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 hoverEnabled: true
                 cursorShape: Qt.PointingHandCursor
-                onClicked: Strip.focusColumn(column.modelData)
+                onClicked: Strip.focusColumn(column.col)
             }
         }
     }
