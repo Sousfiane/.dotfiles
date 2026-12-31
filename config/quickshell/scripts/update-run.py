@@ -431,6 +431,16 @@ def main():
             with contextlib.suppress(OSError):
                 os.write(fd, text.encode() + b"\n")
 
+    # yay has ended, with this status
+    def over(status):
+        nonlocal fd
+        os.close(fd)
+        fd = None
+        if inhibitor:
+            inhibitor.stdin.close()
+            inhibitor.wait()
+        update.end(os.waitstatus_to_exitcode(status))
+
     # what's typed isn't shown on the terminal, and whether it's read by the line
     def typing():
         try:
@@ -522,13 +532,16 @@ def main():
                 heard = time.time()
                 feed(decoder.decode(data))
             else:
-                _, status = os.waitpid(pid, 0)
-                os.close(fd)
-                fd = None
-                if inhibitor:
-                    inhibitor.stdin.close()
-                    inhibitor.wait()
-                update.end(os.waitstatus_to_exitcode(status))
+                over(os.waitpid(pid, 0)[1])
+        elif fd is not None:
+            # ended, but something it started still holds the terminal (a daemon): its end of file would never come
+            ended, status = os.waitpid(pid, os.WNOHANG)
+            if ended:
+                # its last words, if they came after the select
+                with contextlib.suppress(OSError):
+                    while select.select([fd], [], [], 0)[0] and (data := os.read(fd, 65536)):
+                        feed(decoder.decode(data))
+                over(status)
 
         if fd is not None:
             typed = update.prompt(ESCAPES.sub("", pending), *typing(), time.time() - heard)
