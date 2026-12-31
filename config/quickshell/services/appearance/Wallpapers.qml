@@ -49,6 +49,7 @@ Singleton {
         id: stateFile
         path: Config.wallpaperState
         blockLoading: true
+        printErrors: false                   // none before the first one is picked
     }
 
     FolderListModel {
