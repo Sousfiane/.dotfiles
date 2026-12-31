@@ -110,7 +110,8 @@ def calendars(base, user, auth):
 
 
 def unescape(s):
-    return s.replace("\\n", "\n").replace("\\N", "\n").replace("\\,", ",").replace("\\;", ";").replace("\\\\", "\\")
+    # in one go: an escaped backslash before an n is not a new line
+    return re.sub(r"\\([nN,;\\])", lambda m: "\n" if m[1] in "nN" else m[1], s)
 
 
 def parse_dt(params, value):
