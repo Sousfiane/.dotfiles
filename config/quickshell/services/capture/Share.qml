@@ -21,8 +21,15 @@ Singleton {
     // whether the app may share the same thing again later without asking (XDPH's restore token)
     property bool remember: false
 
-    // the windows XDPH can share: { handle, cls, title, toplevel } (toplevel: Hyprland's, for the preview)
+    // the windows XDPH can share: { handle, cls, title, address } (address: Hyprland's, 0 if unknown)
     property var windows: []
+
+    // Hyprland's window for one of them, for the preview, or null. Looked up, not kept in the list: one closed while the
+    // picker is open would leave the view a pointer to a deleted object
+    function toplevelOf(w) {
+        return w && w.address !== 0 ? Hyprland.toplevels.values.find(t => parseInt(t.address, 16) === w.address) ?? null : null;
+    }
+
     // the workspaces: { id (XDPH's, not Hyprland's), name, outputs }
     property var workspaces: []
 
@@ -51,13 +58,12 @@ Singleton {
     // XDPH's list: "<handle>[HC>]<class>[HT>]<title>[HE>]<hyprland address>[HA>]" for each window. Its
     // names never hold a marker (XDPH blanks a "]" after a ">"), and the address is in decimal, 0 if unknown
     function parseWindows(list) {
-        const toplevels = Hyprland.toplevels.values;
         return list.split("[HA>]").map(e => /^(\d+)\[HC>\]([\s\S]*)\[HT>\]([\s\S]*)\[HE>\](\d+)$/.exec(e)).filter(m => m !== null).map(m => ({
                     handle: m[1],
                     cls: m[2],
                     title: m[3],
-                    toplevel: m[4] === "0" ? null : (toplevels.find(t => parseInt(t.address, 16) === Number(m[4])) ?? null)
-                })).sort((a, b) => (a.toplevel?.workspace?.id ?? 1e9) - (b.toplevel?.workspace?.id ?? 1e9));
+                    address: Number(m[4])
+                })).sort((a, b) => (toplevelOf(a)?.workspace?.id ?? 1e9) - (toplevelOf(b)?.workspace?.id ?? 1e9));
     }
 
     // XDPH's list: "<id>[HN>]<name>[HM>]<count>:<output>...[HE>]" for each workspace, where the name and

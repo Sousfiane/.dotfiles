@@ -165,7 +165,7 @@ DropdownPanel {
 
                 readonly property string kind: modelData.kind
                 readonly property var win: modelData.window ?? null
-                readonly property var toplevel: win?.toplevel ?? null
+                readonly property var toplevel: Share.toplevelOf(win)
                 // the same entry the dock and the workspace cards pick: the icon and readable name
                 readonly property var entry: toplevel ? Apps.entryForWindow(toplevel) : (win ? Apps.entryFor(win.cls) : null)
 
