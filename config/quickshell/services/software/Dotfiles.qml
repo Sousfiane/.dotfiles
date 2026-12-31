@@ -8,6 +8,13 @@ import qs.services.util
 
 // The dotfiles repository: its status, and the few git actions the panel needs to replace lazygit
 // (stage, discard, diff, commit, pull, push).
+//
+// Kept in step with the other machines that push to it (the desktop and the laptop): it fetches at login, every half hour
+// and when the panel opens, and pulls on its own when that only moves this one forward (nothing changed or committed
+// here). Pull puts this machine's commits on top of the others' (a rebase, keeping uncommitted changes aside: one line
+// of history, no merge commits); where both changed the same lines it's undone and left for a terminal. Push pulls first
+// when the remote has commits this one hasn't. A pull that brings files reloads Hyprland and the shell once at the end,
+// as their files changed under them.
 Singleton {
     id: root
 
@@ -39,7 +46,14 @@ Singleton {
     GitJobs {
         id: jobs
         repo: root.repoPath
-        onIdle: root.refresh()
+        onIdle: {
+            root.refresh();
+            if (root.reloadPending) {
+                root.reloadPending = false;
+                Quickshell.execDetached(["hyprctl", "reload"]);
+                reloadLater.restart();
+            }
+        }
     }
 
     function submitPass(pass) {
@@ -67,6 +81,15 @@ Singleton {
             refresh();
             fetch(true);
         }
+    }
+
+    // and now and then, for what the other machine pushed: at login, then every half hour
+    Timer {
+        interval: 30 * 60 * 1000
+        running: true
+        repeat: true
+        triggeredOnStart: true
+        onTriggered: root.fetch(true)
     }
 
     // ---------- git status ----------
@@ -113,6 +136,40 @@ Singleton {
             list.push(entry);
         }
         files = list;
+        if (fetched) {
+            fetched = false;
+            catchUp();
+        }
+    }
+
+    // ---------- keeping up with the other machines ----------
+
+    // set by a fetch that worked, for the status that follows it
+    property bool fetched: false
+
+    // only what the others pushed, nothing of this one's: moving forward loses nothing, so it's done without asking
+    function catchUp() {
+        const n = behind;
+        if (upstream !== "" && n > 0 && ahead === 0 && count === 0 && busy === "" && !askingPass)
+            jobs.run(["pull", "--ff-only", "-q"], "Pull", false, ok => {
+                if (ok) {
+                    jobs.message = "Brought in " + n + (n === 1 ? " commit" : " commits") + " from the other machine";
+                    root.reloadAll();
+                }
+            });
+    }
+
+    // Hyprland and the shell watch their files and reload as they change, so during a pull too, with old and new files
+    // mixed: once more, on what's there in the end, once git is done (a push after the pull: reloading would end it).
+    // The shell last: it ends this one
+    property bool reloadPending: false
+    function reloadAll() {
+        reloadPending = true;
+    }
+    Timer {
+        id: reloadLater
+        interval: 1500
+        onTriggered: Quickshell.reload(false)
     }
 
     PolledProcess {
@@ -198,17 +255,55 @@ Singleton {
         });
     }
 
-    function pull() {
-        jobs.run(["pull", "--ff-only", "-q"], "Pull");
+    // this machine's commits put on top of the others' (a plain move forward when it has none), uncommitted changes set
+    // aside meanwhile. Where both machines changed the same lines, it's undone: nothing is left half-way. `then(ok)` after
+    function pull(then) {
+        // what it's on before, to tell whether anything came in (the counts are only as fresh as the last fetch)
+        let before = "";
+        jobs.run(["rev-parse", "HEAD"], "", true, (ok, said) => before = said[0] ?? "");
+        jobs.run(["pull", "--rebase", "--autostash", "-q"], "Pull", false, (ok, said) => {
+            if (ok) {
+                // "Applying autostash resulted in conflicts", or now "Your local changes are stashed, however applying them"
+                if (said.some(l => /autostash resulted in conflicts|stashed, however applying them/i.test(l))) {
+                    jobs.message = "Pulled, but your uncommitted changes clash with it: fix the conflict marks, then git stash drop";
+                    jobs.messageError = true;
+                }
+                jobs.run(["rev-parse", "HEAD"], "", true, (_, now) => {
+                    if ((now[0] ?? "") !== before)
+                        root.reloadAll();
+                });
+                if (then)
+                    then(true);
+            } else if (said.some(l => /CONFLICT|could not apply|Resolve all conflicts/i.test(l))) {
+                jobs.run(["rebase", "--abort"], "", true, () => {
+                    jobs.message = "Both machines changed the same lines: nothing was pulled. In a terminal: git pull --rebase";
+                    jobs.messageError = true;
+                    if (then)
+                        then(false);
+                });
+            } else if (then) {
+                then(false);
+            }
+        });
     }
 
-    function push() {
-        jobs.run(upstream === "" ? ["push", "-q", "-u", "origin", "HEAD"] : ["push", "-q"], "Push");
+    // turned away because the remote has commits this one hasn't: pull them, then push again (once)
+    function push(retried) {
+        jobs.run(upstream === "" ? ["push", "-q", "-u", "origin", "HEAD"] : ["push", "-q"], "Push", false, (ok, said) => {
+            if (!ok && !retried && said.some(l => /\[rejected\]|fetch first|non-fast-forward/.test(l)))
+                root.pull(pulled => {
+                    if (pulled)
+                        root.push(true);
+                });
+        });
     }
 
     // quiet when the panel fetches on its own: no passphrase prompt, no error
     function fetch(quiet) {
-        jobs.run(["fetch", "-q"], "Fetch", quiet ?? false);
+        jobs.run(["fetch", "-q"], "Fetch", quiet ?? false, ok => {
+            if (ok)
+                root.fetched = true;
+        });
     }
 
     // ---------- diff ----------

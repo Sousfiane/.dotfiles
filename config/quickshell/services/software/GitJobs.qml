@@ -20,7 +20,8 @@ Scope {
 
     // git commands run one after the other, so quick key presses never race each other.
     // Each job: { args, label, quiet, done }. `label` names it in the panel while it runs and in
-    // the message after; quiet jobs only speak up when they fail, and not even then a fetch (no network). `done(ok)` runs after it.
+    // the message after; quiet jobs only speak up when they fail, and not even then a fetch (no network). `done(ok, lines)` runs
+    // after it, with what git said
     property var queue: []
 
     function run(args, label, quiet, done) {
@@ -125,7 +126,7 @@ Scope {
         job.current = null;
         job.environment = {};
         if (j.done)
-            j.done(ok);
+            j.done(ok, said);
         if (queue.length === 0)
             idle();
         next();
