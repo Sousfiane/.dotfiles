@@ -5,7 +5,7 @@ import QtQuick
 
 // Every process, those using the GPU, each list in the order asked (busiest first unless told), and ending one: for the hub's System tab
 // (modules/hub/system/ProcessList.qml). Read by scripts/procs.py (from /proc) and scripts/gpuprocs.py (from the
-// NVIDIA driver), each only while a view uses it: use(gpu) when it appears, release(gpu) when it goes.
+// GPU's driver), each only while a view uses it: use(gpu) when it appears, release(gpu) when it goes.
 Singleton {
     id: root
 

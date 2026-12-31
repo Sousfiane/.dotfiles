@@ -63,7 +63,7 @@ ColumnLayout {
         }
 
         SystemBox {
-            title: "VRAM"
+            title: Gpu.integrated ? "GPU memory" : "VRAM"
             value: SysMon.gib(Gpu.vramUsed)
             detail: "of " + SysMon.gib(Gpu.vramTotal)
 

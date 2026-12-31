@@ -5,7 +5,7 @@ import qs.services.system
 import qs.components.ui
 
 // The settings' System page, in two tabs: the overview, btop-like (SystemOverview.qml), and the GPU, nvtop-like
-// (SystemGpu.qml), there only with an NVIDIA GPU. Each has its process list. Created only while the page shows,
+// (SystemGpu.qml), there only with an NVIDIA or AMD GPU. Each has its process list. Created only while the page shows,
 // and SysMon reads only while it exists: for both, so the graphs carry on from one tab to the other.
 //
 // Keys (HubView passes them on): h l / left right the tabs, the rest to the process list (ProcessList.qml).
@@ -37,7 +37,7 @@ ColumnLayout {
         title: "System"
     }
 
-    // as the mixer's tabs, there only with an NVIDIA GPU
+    // as the mixer's tabs, there only with an NVIDIA or AMD GPU
     TabRow {
         visible: Gpu.present
         labels: ["Overview", "GPU"]

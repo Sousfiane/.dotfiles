@@ -14,6 +14,8 @@ ColumnLayout {
     id: overview
     spacing: 10
 
+    // the processor's own figure, else the whole chip's, which its graphics' driver has
+    readonly property real watts: SysMon.cpuWatts >= 0 ? SysMon.cpuWatts : Gpu.chipWatts
     readonly property bool withGpu: Gpu.present && SysMon.cpuWithGpu
 
     function handleKey(event) {
@@ -39,7 +41,7 @@ ColumnLayout {
             switchable: Gpu.present
             onSwitched: SysMon.cpuWithGpu = !SysMon.cpuWithGpu
             value: SysMon.pct(SysMon.cpu)
-            detail: [SysMon.deg(SysMon.cpuTemp), SysMon.cpuGhz > 0 ? SysMon.cpuGhz.toFixed(1) + " GHz" : "", SysMon.cpuWatts >= 0 ? Math.round(SysMon.cpuWatts) + " W" : ""].filter(s => s).join("  ·  ")
+            detail: [SysMon.deg(SysMon.cpuTemp), SysMon.cpuGhz > 0 ? SysMon.cpuGhz.toFixed(1) + " GHz" : "", overview.watts >= 0 ? Math.round(overview.watts) + " W" : ""].filter(s => s).join("  ·  ")
 
             Graph {
                 Layout.fillWidth: true
@@ -120,7 +122,7 @@ ColumnLayout {
 
             SystemBar {
                 visible: overview.withGpu
-                name: "VRAM"
+                name: Gpu.integrated ? "GPU RAM" : "VRAM"
                 fraction: Gpu.vramTotal > 0 ? Gpu.vramUsed / Gpu.vramTotal : 0
                 text: SysMon.gib(Gpu.vramUsed) + " / " + SysMon.gib(Gpu.vramTotal)
             }
