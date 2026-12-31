@@ -2,6 +2,7 @@ pragma Singleton
 import Quickshell
 import Quickshell.Io
 import QtQuick
+import qs.services.hardware
 import qs.config
 import qs.services.util
 
@@ -92,6 +93,7 @@ Singleton {
     PolledProcess {
         id: proc
         interval: 15 * 60 * 1000            // every 15 minutes
+        paused: !Net.online
         command: ["python3", "-I", Quickshell.shellDir + "/scripts/calendar.py", root.isoDate(root.winStart), root.isoDate(root.winEnd)]
 
         stdout: StdioCollector {
@@ -115,6 +117,15 @@ Singleton {
                 root.loaded = true;
                 proc.fetchedAt = Date.now();
             }
+        }
+    }
+
+    // the network is back (a login before the Wi-Fi, a wake)
+    Connections {
+        target: Net
+        function onOnlineChanged() {
+            if (Net.online)
+                proc.refreshIfStale(15);
         }
     }
 

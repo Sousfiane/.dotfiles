@@ -2,6 +2,7 @@ pragma Singleton
 import Quickshell
 import Quickshell.Io
 import QtQuick
+import qs.services.hardware
 import qs.services.shell
 import qs.services.util
 
@@ -160,15 +161,20 @@ Singleton {
             export CHECKUPDATES_DB="$1" LC_ALL=C
             repo=$(timeout 120 checkupdates); status=$?
             aur=$(timeout 60 yay -Qua 2>/dev/null)
+            case $status in 0 | 2) ;; *) exit $status ;; esac
             printf '%s\\n@@aur\\n%s\\n@@info\\n' "$repo" "$aur"
             printf '%s\\n' "$repo" | awk 'NF { print $1 }' | xargs -r pacman -Si -b "$1" -- 2>/dev/null
             printf '%s\\n' "$aur" | awk 'NF { print $1 }' | xargs -r pacman -Qi -- 2>/dev/null
             exit $status`, "sh", root.db]
-        running: true                               // check once at startup
-        interval: 30 * 60 * 1000                    // then every 30 minutes
+        // every 30 minutes, 2 hours on battery: each may download the databases again
+        interval: (Battery.onBattery ? 120 : 30) * 60 * 1000
+        paused: !Net.online
 
         stdout: StdioCollector {
             onStreamFinished: {
+                if (text === "")                    // couldn't check: what was known stays
+                    return;
+                proc.fetchedAt = Date.now();
                 const [list, info] = text.split("@@info\n");
                 const [repo, aur] = list.split("@@aur\n");
                 const known = root.parseInfo(info ?? "");
@@ -177,7 +183,22 @@ Singleton {
         }
 
         onExited: (code, status) => {
-            root.failed = code !== 0 && code !== 2;
+            // offline isn't a failure: it's checked again once online
+            root.failed = code !== 0 && code !== 2 && Net.online;
         }
+    }
+
+    // at startup, and when the network is back (a login before the Wi-Fi, a wake) if the last check is old. In a moment:
+    // the connection has just come up
+    readonly property bool online: Net.online
+    onOnlineChanged: if (online)
+        settle.restart()
+    Component.onCompleted: if (online)
+        settle.restart()
+    Timer {
+        id: settle
+        interval: 3000
+        onTriggered: if (root.online)
+            proc.refreshIfStale(root.failed ? 0 : 30)
     }
 }

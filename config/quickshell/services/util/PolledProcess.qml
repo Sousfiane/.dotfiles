@@ -3,11 +3,12 @@ import Quickshell.Io
 
 // A Process for a periodic check (updates, weather, calendar, git status). It runs every
 // `interval` ms; refresh() while it is running makes it run once more right after, so no request
-// is lost. The owner sets `fetchedAt` when a run gave a good result, for refreshIfStale().
+// is lost. Nothing runs by itself while `paused` (offline). The owner sets `fetchedAt` when a run gave a good result, for refreshIfStale().
 Process {
     id: root
 
     property int interval: 0                // ms between runs, 0 = only when asked
+    property bool paused: false
     property real fetchedAt: 0              // ms since epoch of the last good result
 
     property bool again: false
@@ -32,7 +33,7 @@ Process {
 
     property Timer timer: Timer {
         interval: root.interval
-        running: root.interval > 0
+        running: root.interval > 0 && !root.paused
         repeat: true
         onTriggered: root.refresh()
     }
