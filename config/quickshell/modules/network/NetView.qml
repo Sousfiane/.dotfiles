@@ -1,3 +1,4 @@
+import Quickshell
 import QtQuick
 import QtQuick.Layouts
 import qs.config
@@ -23,8 +24,8 @@ ColumnLayout {
     Connections {
         target: Net
 
-        function onPromptNetChanged() {
-            if (Net.promptNet === null)
+        function onPromptKeyChanged() {
+            if (Net.promptKey === "")
                 menu.forceActiveFocus();
         }
     }
@@ -57,7 +58,7 @@ ColumnLayout {
             break;
         case Qt.Key_F:
             if (selRow && selRow.type === "wifi")
-                Net.forget(selRow.net);
+                Net.forget(selRow.key);
             break;
         default:
             return;
@@ -192,7 +193,11 @@ ColumnLayout {
         id: list
         fill: true
         visible: Net.rows.length > 0
-        model: Net.rows
+        // diffed by key: a network that appears or changes group leaves the other rows alone
+        model: ScriptModel {
+            values: Net.rows
+            objectProp: "key"
+        }
 
         delegate: NetRow {
             required property var modelData
@@ -201,11 +206,13 @@ ColumnLayout {
             width: ListView.view.rowWidth
             row: modelData
             selected: nav.index === index
-            header: (index === 0 || Net.rows[index - 1].group !== modelData.group) ? modelData.group : ""
+            // from the list, not modelData: a row that moves keeps the one it had
+            readonly property string group: Net.rows[index]?.group ?? ""
+            header: index === 0 || Net.rows[index - 1]?.group !== group ? group : ""
 
             onSelectRequested: nav.select(index)
             onActivated: Net.request(modelData)
-            onForgetRequested: Net.forget(modelData.net)
+            onForgetRequested: Net.forget(modelData.key)
         }
     }
 

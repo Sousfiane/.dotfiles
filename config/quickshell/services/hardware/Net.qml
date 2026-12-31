@@ -125,11 +125,25 @@ Singleton {
     property bool wifiExpanded: false
     readonly property bool showWifi: wifiOn && wifiDevice !== null && (kind !== "wired" || wifiExpanded)
 
+    // The devices and networks by the key of their row ("wifi:name"), null for one that's gone. The rows themselves hold
+    // only text: a view keeps plain pointers to the objects of its model, and NetworkManager's networks come and go
+    // (all of them when the computer wakes): building a row for one already deleted crashed the shell
+    readonly property var objects: {
+        const out = {};
+        for (const d of wiredDevices)
+            out["wired:" + d.name] = d;
+        for (const n of wifiDevice?.networks.values ?? [])
+            if (n.name !== "")
+                out["wifi:" + n.name] = n;
+        return out;
+    }
+
+    // [{ key, type ("wired" | "wifi"), name, group }]
     property var rows: []
     property string rowsSig: ""
 
-    // the network whose password prompt is open
-    property var promptNet: null
+    // the row whose password prompt is open, by its key: it stays open when the network goes and comes back
+    property string promptKey: ""
 
     function compareNets(a, b) {
         const ca = a.state === ConnectionState.Connected ? 0 : 1;
@@ -148,26 +162,28 @@ Singleton {
     // rebuilt on a timer and replaced only when the structure changes, so a changing signal
     // strength never rebuilds the list under the user (or under a password field)
     function rebuild() {
-        if (promptNet)
+        if (promptKey !== "")
             return;
 
         const wired = wiredDevices.map(d => ({
+                    key: "wired:" + d.name,
                     type: "wired",
-                    dev: d,
+                    name: d.name,
                     group: "Wired"
                 }));
 
         let wifi = [];
         if (showWifi) {
             wifi = wifiDevice.networks.values.filter(n => n.name !== "").sort(compareNets).map(n => ({
+                        key: "wifi:" + n.name,
                         type: "wifi",
-                        net: n,
+                        name: n.name,
                         group: n.state === ConnectionState.Connected ? "Connected" : n.known ? "Saved networks" : "Available"
                     }));
         }
 
         const out = kind === "wired" ? wired.concat(wifi) : wifi.concat(wired);
-        const sig = out.map(r => r.type + ":" + (r.dev ? r.dev.name : r.net.name) + ":" + r.group).join("|");
+        const sig = out.map(r => r.key + ":" + r.group).join("|");
         if (sig === rowsSig)
             return;
 
@@ -178,7 +194,12 @@ Singleton {
     onKindChanged: rebuild()
     onWifiOnChanged: rebuild()
     onWifiExpandedChanged: rebuild()
-    onWifiDeviceChanged: rebuild()
+    onWifiDeviceChanged: {
+        // one that comes while the panel is open (plugged in, NetworkManager restarted) scans too
+        if (open && wifiDevice)
+            wifiDevice.scannerEnabled = true;
+        rebuild();
+    }
     Component.onCompleted: rebuild()
 
     Timer {
@@ -190,7 +211,7 @@ Singleton {
 
     // scan while the panel is open
     onOpenChanged: {
-        promptNet = null;
+        promptKey = "";
         if (wifiDevice)
             wifiDevice.scannerEnabled = open;
         if (open) {
@@ -213,7 +234,7 @@ Singleton {
     }
 
     function isSecured(net) {
-        return net.security !== WifiSecurityType.Open;
+        return !!net && net.security !== WifiSecurityType.Open;
     }
 
     function needsPassword(net) {
@@ -222,21 +243,21 @@ Singleton {
 
     // a click or Enter on a row: asks for a password first when the network needs one
     function request(row) {
-        if (row.type === "wifi" && row.net.state !== ConnectionState.Connected && needsPassword(row.net)) {
-            promptNet = row.net;
+        const o = objects[row.key];
+        if (!o)
+            return;
+        if (row.type === "wifi" && o.state !== ConnectionState.Connected && needsPassword(o)) {
+            promptKey = row.key;
             return;
         }
-        promptNet = null;
-        activate(row);
+        promptKey = "";
+        if (row.type === "wired")
+            Quickshell.execDetached(["nmcli", "device", o.connected ? "disconnect" : "connect", o.name]);
+        else
+            toggleNetwork(o);
     }
 
-    function activate(row) {
-        if (row.type === "wired") {
-            Quickshell.execDetached(["nmcli", "device", row.dev.connected ? "disconnect" : "connect", row.dev.name]);
-            return;
-        }
-
-        const n = row.net;
+    function toggleNetwork(n) {
         if (n.stateChanging)
             return;
         if (n.state === ConnectionState.Connected)
@@ -246,12 +267,13 @@ Singleton {
     }
 
     // through NetworkManager's D-Bus API, so the password never shows on a command line
-    function connectWithPassword(net, psk) {
-        net.connectWithPsk(psk);
+    function connectWithPassword(key, psk) {
+        objects[key]?.connectWithPsk(psk);
     }
 
-    function forget(net) {
-        if (net && net.known)
+    function forget(key) {
+        const net = objects[key];
+        if (net?.known)
             net.forget();
     }
 

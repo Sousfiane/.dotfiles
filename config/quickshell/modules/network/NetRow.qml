@@ -12,18 +12,19 @@ DeviceRow {
     required property var row
 
     readonly property bool isWired: row.type === "wired"
-    readonly property var obj: isWired ? row.dev : row.net
-    readonly property bool connected: obj.state === ConnectionState.Connected
+    readonly property var obj: Net.objects[row.key] ?? null       // null once it's gone
+    readonly property real strength: isWired ? 0 : obj?.signalStrength ?? 0
+    readonly property bool connected: obj?.state === ConnectionState.Connected
     readonly property bool secured: !isWired && Net.isSecured(obj)
-    readonly property bool known: !isWired && obj.known
-    readonly property bool prompting: !isWired && Net.promptNet === obj
+    readonly property bool known: !isWired && (obj?.known ?? false)
+    readonly property bool prompting: Net.promptKey === row.key
 
     function submit() {
         if (pass.text.length === 0)
             return;
-        Net.connectWithPassword(obj, pass.text);
+        Net.connectWithPassword(row.key, pass.text);
         pass.text = "";
-        Net.promptNet = null;
+        Net.promptKey = "";
     }
 
     // give the password field the keyboard as soon as it appears
@@ -33,12 +34,12 @@ DeviceRow {
     // device kind: cable, or signal strength
     icon: Txt {
         anchors.centerIn: parent
-        text: root.isWired ? Icons.ethernet : Net.wifiIcon(root.obj.signalStrength)
+        text: root.isWired ? Icons.ethernet : Net.wifiIcon(root.strength)
         color: root.connected ? Theme.accent : Theme.fg
         font.pixelSize: Theme.fontSize + 6
     }
 
-    title: isWired ? "Ethernet  (" + obj.name + ")" : obj.name
+    title: isWired ? "Ethernet  (" + row.name + ")" : row.name
     titleBold: connected
     titleExtras: Txt {
         visible: root.secured
@@ -46,10 +47,10 @@ DeviceRow {
         text: Icons.lock
     }
 
-    busy: obj.state === ConnectionState.Connecting || obj.state === ConnectionState.Disconnecting
-    status: busy || isWired || connected ? Net.stateText(obj.state) : known ? "Saved" : secured ? "Secured" : "Open"
+    busy: obj?.state === ConnectionState.Connecting || obj?.state === ConnectionState.Disconnecting
+    status: !obj ? "" : busy || isWired || connected ? Net.stateText(obj.state) : known ? "Saved" : secured ? "Secured" : "Open"
     statusColor: connected ? Theme.accent : Theme.dim
-    detail: isWired ? "" : Math.round(obj.signalStrength * 100) + "%"
+    detail: isWired ? "" : Math.round(strength * 100) + "%"
 
     actionText: connected ? "Disconnect" : "Connect"
     primary: !connected
@@ -71,7 +72,7 @@ DeviceRow {
             placeholder: "Password"
 
             onAccepted: root.submit()
-            onCancelled: Net.promptNet = null
+            onCancelled: Net.promptKey = ""
         }
 
         Pill {
