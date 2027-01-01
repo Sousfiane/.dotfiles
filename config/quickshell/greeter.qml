@@ -7,7 +7,7 @@ import qs.modules.greeter
 // The login screen: greetd runs it as the `greeter` user, in a small Hyprland (config/hypr/greeter.lua). What
 // it shows is the lock screen's own LockFace, so the two always match; restart and shut down are added in the
 // corner. Enter logs in to the same session as before, uwsm's Hyprland. The parts are in modules/greeter:
-// the theme (GreeterTheme), logging in (GreeterLogin), the buttons (PowerButtons).
+// the theme (GreeterTheme), logging in (GreeterLogin); the buttons are the lock screen's (PowerButtons).
 //
 // It reads everything where it is, in the user's home: the greeter user may cross the home (an ACL that
 // install/steps/greeter.sh sets: `x` only, it can't list it), and what's under it is readable. The theme is
@@ -96,7 +96,11 @@ ShellRoot {
                         bottom: parent.bottom
                         margins: 32
                     }
-                    theme: greeterTheme
+                    colors: greeterTheme.colors
+                    font: greeterTheme.font
+                    fontSize: greeterTheme.fontSize
+                    panelAlpha: greeterTheme.panelAlpha
+                    controlAlpha: greeterTheme.controlAlpha
                     testing: login.testing
                 }
             }

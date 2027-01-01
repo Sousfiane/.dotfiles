@@ -9,6 +9,7 @@ import qs.services.appearance
 import qs.services.hardware
 import qs.services.info
 import qs.services.session
+import qs.services.software
 import qs.modules.weather
 
 // Session lock: LockFace (the wallpaper blurred, the clock, the password field: the same as the login
@@ -189,6 +190,22 @@ Scope {
                     descSize: Theme.fontSize + 2
                     smallSize: Theme.fontSize
                     descWidth: 260
+                }
+
+                // ---------- restart and shut down, bottom right like on the login screen ----------
+                PowerButtons {
+                    anchors {
+                        right: parent.right
+                        bottom: parent.bottom
+                        margins: 32
+                    }
+                    enabled: !Updates.updating          // not in the middle of an update
+                    confirm: true
+                    colors: Theme.colors
+                    font: Theme.font
+                    fontSize: Theme.fontSize
+                    panelAlpha: Theme.alpha
+                    controlAlpha: Theme.surfaceAlpha
                 }
             }
         }
