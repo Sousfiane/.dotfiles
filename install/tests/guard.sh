@@ -25,7 +25,14 @@ else
 fi
 SH
 printf '#!/bin/sh\necho lock.sh >>"%s/calls"\n' "$work" >"$work/home/.config/quickshell/scripts/lock.sh"
-printf '#!/bin/sh\necho "qs $*" >>"%s/calls"\n' "$work" >"$work/bin/qs"
+cat >"$work/bin/qs" <<SH
+#!/bin/sh
+if [ "\$*" = "ipc call lock isShown" ]; then
+    [ -e "$work/drawn" ] && echo true || echo false
+else
+    echo "qs \$*" >>"$work/calls"
+fi
+SH
 chmod +x "$work/bin/hyprctl" "$work/bin/qs" "$work/home/.config/quickshell/scripts/lock.sh"
 
 # its system bus is the private one too

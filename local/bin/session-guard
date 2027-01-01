@@ -2,7 +2,7 @@
 # What the session needs from D-Bus, and Quickshell can't do (or mustn't: it can be the part that's stuck):
 #
 #   - before sleep, what's playing is paused, so it doesn't go on by itself after it, and logind waits (5 s at most)
-#     until the session is locked; after it, the screens come back on and the clocks are set right
+#     until the session is locked and the lock screen drawn; after it, the screens come back on and the clocks are set right
 #   - loginctl lock-session locks
 #   - apps that ask for no idling (a video playing): org.freedesktop.ScreenSaver's Inhibit, and logind's own
 #     (systemd-inhibit --what=idle). While there's one, $XDG_RUNTIME_DIR/idle-inhibited has a line per reason, and
@@ -31,6 +31,7 @@ PLAYER = "org.mpris.MediaPlayer2"
 LOCK = os.path.expanduser("~/.config/quickshell/scripts/lock.sh")
 STATE = os.path.join(os.environ["XDG_RUNTIME_DIR"], "idle-inhibited")
 LOCK_WAIT = 4.8  # seconds; logind's own limit is 5
+DRAW_WAIT = 2  # seconds, of those, for the lock screen to be drawn once the session is locked
 
 
 def log(text):
@@ -56,6 +57,18 @@ def reap(process):
 def locked():
     try:
         out = subprocess.run(["hyprctl", "locked"], check=False, capture_output=True, text=True, timeout=0.5)
+    except (OSError, subprocess.TimeoutExpired):
+        return False
+    return out.stdout.strip() == "true"
+
+
+# the lock screen has faded in: Hyprland says locked before anything is drawn, and asleep by then, the computer would
+# wake up on the desktop's picture
+def drawn():
+    try:
+        out = subprocess.run(
+            ["qs", "ipc", "call", "lock", "isShown"], check=False, capture_output=True, text=True, timeout=0.5
+        )
     except (OSError, subprocess.TimeoutExpired):
         return False
     return out.stdout.strip() == "true"
@@ -170,16 +183,27 @@ class Sleep:
         pause_players(self.session)
         reap(start([LOCK]))
         self.waiting = True
-        deadline = time.monotonic() + LOCK_WAIT
+        began = time.monotonic()
+        deadline = began + LOCK_WAIT
+        since = None  # when it was first seen locked
 
         def check():
+            nonlocal since
             if not self.waiting:
                 return False  # awake again
             done = locked()
-            if not done and time.monotonic() < deadline:
+            now = time.monotonic()
+            if done:
+                since = since or now
+            seen = done and drawn()
+            if not seen and now < (min(deadline, since + DRAW_WAIT) if done else deadline):
                 return True
             if not done:
                 log("going to sleep NOT locked: it took too long")
+            elif not seen:
+                log("going to sleep locked, the lock screen maybe not drawn")
+            else:
+                log(f"locked and drawn in {time.monotonic() - began:.1f} s")
             self.waiting = False
             self.release()
             return False

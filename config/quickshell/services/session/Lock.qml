@@ -21,6 +21,17 @@ Singleton {
     property bool locked: false
     property bool capturing: false
 
+    // the lockscreen is on every screen, its fade over: only then may the computer sleep, or it would wake up on the
+    // desktop's screenshot, still fading (local/bin/session-guard). By screen name, told by modules/lock
+    property var drawn: ({})
+    readonly property bool shown: locked && Screens.real.every(s => drawn[s.name] === true)
+
+    function setDrawn(screenName, is) {
+        drawn = Object.assign({}, drawn, {
+            [screenName]: is
+        });
+    }
+
     function lock() {
         if (locked || capturing)
             return;
@@ -89,6 +100,9 @@ Singleton {
         }
         function isLocked(): bool {
             return root.locked;
+        }
+        function isShown(): bool {
+            return root.shown;
         }
         // the computer woke up (local/bin/session-guard)
         function awake(): void {

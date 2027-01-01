@@ -88,11 +88,31 @@ Scope {
     }
 
     WlSessionLock {
+        id: sessionLock
         locked: Lock.locked
 
         WlSessionLockSurface {
             id: surface
             color: Theme.base
+
+            // faded in, and a few frames for it to be on the screen (Lock.shown)
+            readonly property string screenName: screen?.name ?? ""
+            readonly property bool covered: sessionLock.secure && content.opacity === 1 && screenName !== ""
+            onCoveredChanged: {
+                if (covered)
+                    settle.restart();
+                else {
+                    settle.stop();
+                    Lock.setDrawn(screenName, false);
+                }
+            }
+            Component.onDestruction: Lock?.setDrawn(screenName, false)
+
+            Timer {
+                id: settle
+                interval: 100
+                onTriggered: Lock.setDrawn(surface.screenName, true)
+            }
 
             // the desktop as it was when locking: what the lockscreen fades in from and back out to
             Image {

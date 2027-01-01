@@ -18,6 +18,7 @@ PROPERTIES = "org.freedesktop.DBus.Properties"
 SESSION_PATH = "/org/freedesktop/login1/session/_31"
 state = os.path.join(work, "run", "idle-inhibited")
 lock_file = os.path.join(work, "locked")
+drawn_file = os.path.join(work, "drawn")
 
 dbus.mainloop.glib.DBusGMainLoop(set_as_default=True)
 bus = dbus.SessionBus()
@@ -124,11 +125,15 @@ def calls():
         return ""
 
 
+def mark(path, there):
+    if there:
+        open(path, "w").close()
+    elif os.path.exists(path):
+        os.unlink(path)
+
+
 def lock(is_locked):
-    if is_locked:
-        open(lock_file, "w").close()
-    elif os.path.exists(lock_file):
-        os.unlink(lock_file)
+    mark(lock_file, is_locked)
 
 
 def block(what):
@@ -193,7 +198,12 @@ def tests():
             failed.append("sleep waits for the lock")
             print("  wrong: sleep waits for the lock")
         lock(True)
-        expect("sleep goes on once locked", lambda: not logind.delaying())
+        time.sleep(0.6)
+        if not logind.delaying():
+            failed.append("sleep waits for the lock screen to be drawn")
+            print("  wrong: sleep waits for the lock screen to be drawn")
+        mark(drawn_file, True)
+        expect("sleep goes on once locked and drawn", lambda: not logind.delaying(), 1)
         call(lambda: logind.PrepareForSleep(False))
         if player.paused != 1:
             failed.append("nothing is paused after sleep")
@@ -201,6 +211,12 @@ def tests():
         expect("the delay is back after sleep", logind.delaying)
         expect("and the screens", lambda: "hyprctl dispatch" in calls() and "dpms" in calls())
         expect("and the clocks are set right", lambda: "qs ipc call lock awake\n" in calls())
+
+        mark(drawn_file, False)
+        call(lambda: logind.PrepareForSleep(True))
+        expect("a lock screen that's never drawn doesn't keep it awake", lambda: not logind.delaying(), 4)
+        call(lambda: logind.PrepareForSleep(False))
+        expect("the delay is back again", logind.delaying)
 
         lock(False)
         call(lambda: logind.PrepareForSleep(True))
