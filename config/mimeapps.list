@@ -20,6 +20,9 @@ application/json=org.neovim.nvim.desktop
 application/xml=org.neovim.nvim.desktop
 text/x-rust=org.neovim.nvim.desktop
 application/x-zerosize=org.neovim.nvim.desktop
+x-scheme-handler/native-access=io.github.dguedry.vstenv.url-native-access.desktop
+x-scheme-handler/net-steinberg-sda=io.github.dguedry.vstenv.url-net-steinberg-sda.desktop
+x-scheme-handler/net-steinberg-activation-manager=io.github.dguedry.vstenv.url-net-steinberg-activation-manager.desktop
 
 [Added Associations]
 x-scheme-handler/http=zen.desktop;
