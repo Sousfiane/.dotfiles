@@ -65,6 +65,7 @@ ShellRoot {
                 panelAlpha: greeterTheme.panelAlpha
 
                 wallpaper: greeterTheme.wallpaper
+                wallpaperPending: greeterTheme.wallpaperPending
                 interactive: win.main
                 user: login.user
                 password: login.password

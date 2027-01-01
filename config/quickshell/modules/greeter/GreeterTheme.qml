@@ -38,6 +38,7 @@ Scope {
     // the shell's current wallpaper: its state file (services/appearance/Wallpapers.qml), the newest if there are several;
     // until one is picked, Config.wallpaperDefault, from the user's home
     property string wallpaper: ""
+    property bool wallpaperPending: true        // being looked for: the screen waits for it, or it would come up twice
     Process {
         running: true
         command: ["sh", "-c", 'f=$(ls -t "$1"/.local/state/quickshell/by-shell/*/wallpaper 2>/dev/null | head -n 1); [ -n "$f" ] && head -n 1 "$f" || echo "$1/.wallpapers/Mountain.jpg"', "sh", root.home]
@@ -46,7 +47,15 @@ Scope {
                 const path = text.trim();
                 if (path !== "")
                     root.wallpaper = Images.fileUrl(path);
+                root.wallpaperPending = false;
             }
         }
+    }
+
+    // whatever happens to that, the login comes up
+    Timer {
+        running: root.wallpaperPending
+        interval: 1500
+        onTriggered: root.wallpaperPending = false
     }
 }

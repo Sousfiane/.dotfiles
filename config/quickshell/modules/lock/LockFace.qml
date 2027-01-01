@@ -24,6 +24,7 @@ Item {
 
     // ---------- what it shows ----------
     property url wallpaper
+    property bool wallpaperPending: false   // not known yet: nothing is shown before it is
     property string user: ""                // the name and its initial over the field; none, no row
     property string password: ""
     property bool busy: false               // being checked: the field turns gold and takes no keys
@@ -45,7 +46,7 @@ Item {
     }
 
     // shown once the wallpaper is in, so the fade never starts on an empty background
-    readonly property bool wallReady: wall.status !== Image.Loading
+    readonly property bool wallReady: !wallpaperPending && wall.status !== Image.Loading
     readonly property bool shown: wallReady && !leaving
 
     opacity: shown ? 1 : 0
