@@ -121,7 +121,7 @@ QtObject {
         cache: false
     }
 
-    // the saver isn't ready as the shell starts: for 2 s
+    // the saver isn't ready as the shell starts, or just renewed: for 2 s
     readonly property Timer retry: Timer {
         interval: 100
         onTriggered: notif.saveImage()
@@ -129,8 +129,12 @@ QtObject {
 
     function saveImage() {
         const path = `${Notifs.imageDir}/${time}-${id}-${saves}.png`;
-        const saved = picture.status === Image.Ready && Notifs.imageSaver.save(picture, path);
+        const saved = picture.status === Image.Ready && (Notifs.imageSaver?.save(picture, path) ?? false);
         if (!saved && picture.status === Image.Ready && ++tries < 20) {
+            // still nothing drawn after 1 s: the saver's window has stopped drawing (it can, over a long session), a
+            // new one will
+            if (tries === 10)
+                Notifs.renewImageSaver();
             retry.restart();
             return;
         }
