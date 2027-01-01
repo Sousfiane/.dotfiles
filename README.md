@@ -24,7 +24,7 @@ It clones this repo to `~/.dotfiles` and runs `install/install.sh`, which goes t
 | `yay` | builds the AUR helper |
 | `packages` | installs `packages/desktop.txt`, `packages/apps.txt` and the driver for each GPU found (`packages/gpu/nvidia.txt`, `amd.txt`, `intel.txt`; both on a laptop with two), removes `packages/remove.txt` (what archinstall adds that the desktop replaces). A package that can't be installed is named and left out, unless the desktop needs it |
 | `services` | enables NetworkManager, Bluetooth, the power profiles and the session's user services (Quickshell, the session guard, the background daemons), turns on the panel's power saving on a laptop with an AMD GPU, and installs sddm when there's no login screen yet |
-| `system` | the apps' theme, zsh as the login shell, and on the IdeaPad Slim 3 14AMN8 a kernel option that keeps the CPU's boost after a sleep on battery (`thermal.psv=-1`, from the next boot) |
+| `system` | the apps' theme, zsh as the login shell, swap set for zram where it's the only one, and on the IdeaPad Slim 3 14AMN8 two kernel options, from the next boot: one keeps the CPU's boost after a sleep on battery (`thermal.psv=-1`), one saves memory (`transparent_hugepage=madvise`) |
 
 **The repo must live at `~/.dotfiles`:** configs and scripts refer to it there (`$DOTFILES`, set in `home/zprofile`), and `install.sh` refuses to run from anywhere else.
 
