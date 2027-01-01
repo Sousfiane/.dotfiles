@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# the user's side of the system: the apps' theme, zsh as the shell, GameMode's group; and a laptop's kernel option
+# the user's side of the system: the apps' theme, zsh as the shell, the groups apps need; and a laptop's kernel option
 
 source "$(dirname "${BASH_SOURCE[0]}")/../lib.sh"
 
@@ -22,19 +22,23 @@ else
     success "zsh is the login shell (from the next login)"
 fi
 
-# ---------- GameMode's group ----------
+# ---------- the groups apps need ----------
 
-# GameMode's system changes (the CPU's performance governor, split_lock_mitigate off) go through polkit, which refuses
-# them to everyone but the gamemode group (the package's gamemode.rules); without it, only the game's priority applies
-if ! getent group gamemode >/dev/null; then
-    warn "No gamemode group (gamemode isn't installed: run the packages step first)"
-elif grep -qw gamemode <<<"$(id -nG "$USER")"; then
-    success "Already in the gamemode group"
-else
-    info "Adding $USER to the gamemode group"
-    sudo usermod -aG gamemode "$USER"
-    success "In the gamemode group (from the next login)"
-fi
+# gamemode: GameMode's system changes (the CPU's performance governor, split_lock_mitigate off) go through polkit, which
+# refuses them to everyone but this group (the package's gamemode.rules); without it, only the game's priority applies.
+# realtime: real-time priority and locked memory for audio (realtime-privileges' limits), for REAPER and Wine's audio
+# threads at low latency
+for group in gamemode realtime; do
+    if ! getent group "$group" >/dev/null; then
+        warn "No $group group (its package isn't installed: run the packages step first)"
+    elif grep -qw "$group" <<<"$(id -nG "$USER")"; then
+        success "Already in the $group group"
+    else
+        info "Adding $USER to the $group group"
+        sudo usermod -aG "$group" "$USER"
+        success "In the $group group (from the next login)"
+    fi
+done
 
 # ---------- the IdeaPad's CPU boost ----------
 

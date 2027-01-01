@@ -75,6 +75,11 @@ winetricks
 nvibrant-bin
 protonhax                    # the er-* aliases (aliases.zsh)
 
+# ---------- music ----------
+reaper
+realtime-privileges          # real-time priority for audio (the realtime group: steps/system.sh), so no dropouts at low latency
+python-olefile               # vstenv (Windows plugins in REAPER, run from its source in ~/.local/share/vstenv-src)
+
 # ---------- system ----------
 lact                         # GPU clocks and fans (lactd.service: steps/services.sh)
 smartmontools

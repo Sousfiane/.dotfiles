@@ -20,7 +20,7 @@ STEPS=(links pacman yay packages services system)
 OPTIONAL=(calendar spicetify plugins greeter zen secureboot)
 
 # the steps sudo is asked for up front. links only writes in the home, system uses sudo just to change the login
-# shell and add the gamemode group, and the optional ones ask when they get there
+# shell and add the groups apps need, and the optional ones ask when they get there
 SUDO_STEPS=(pacman yay packages services)
 
 LOG="${XDG_STATE_HOME:-$HOME/.local/state}/dotfiles/install.log"
