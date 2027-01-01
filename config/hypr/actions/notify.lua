@@ -7,6 +7,10 @@ local EVERY = 100
 
 local URGENT = { [0] = true, [3] = true } -- their icons: warning, error (hyprctl notify)
 
+-- a plugin saying at each login that it loaded (the CS2 fix: "[csgo-vulkan-fix] Initialized successfully! (Anything
+-- version)"): dropped, its failures aren't
+local LOADED = "^%[[^%]]+%] Initialized successfully"
+
 local function quote(text)
 	return "'" .. text:gsub("'", "'\\''") .. "'"
 end
@@ -27,7 +31,10 @@ local timer
 timer = hl.timer(function()
 	for _, n in ipairs(hl.notification.get()) do
 		if n:is_alive() then
-			send(n:get_text(), URGENT[n:get_icon()] == true)
+			local text = n:get_text()
+			if not text:match(LOADED) then
+				send(text, URGENT[n:get_icon()] == true)
+			end
 			n:dismiss()
 		end
 	end
