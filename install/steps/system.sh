@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# the user's side of the system: the apps' theme, zsh as the shell, the groups apps need; and a laptop's kernel option
+# the user's side of the system: the apps' theme, zsh as the shell, the groups apps need; swap in compressed
+# memory; and a laptop's kernel option
 
 source "$(dirname "${BASH_SOURCE[0]}")/../lib.sh"
 
@@ -39,6 +40,27 @@ for group in gamemode realtime; do
         success "In the $group group (from the next login)"
     fi
 done
+
+# ---------- swap in compressed memory ----------
+
+# The kernel's defaults are for swapping to a disk. With zram alone (zram-generator, packages/system.txt), swapping costs
+# little next to reading a file again: swappiness 180 swaps idle memory out before dropping the files kept in cache, and
+# page-cluster 0 reads back only the page asked for, where the default takes 8 at once to spare a disk's seeks. Left
+# alone where there's a swap on a disk.
+sysctl_conf=/etc/sysctl.d/99-zram.conf
+settings=$'vm.swappiness = 180\nvm.page-cluster = 0'
+if awk 'NR > 1 && $1 !~ /^\/dev\/zram/ { disk = 1 } END { exit !disk }' /proc/swaps; then
+    info "There's a swap on a disk: the swap settings stay as they are"
+elif ! pacman -Qq zram-generator &>/dev/null; then
+    warn "zram-generator isn't installed (it's in packages/system.txt: run the packages step first)"
+elif [[ $(cat "$sysctl_conf" 2>/dev/null) == "$settings" ]]; then
+    success "Swap already set for zram"
+else
+    info "Setting swap for zram"
+    sudo tee "$sysctl_conf" <<<"$settings" >/dev/null
+    sudo sysctl -q -p "$sysctl_conf"
+    success "Swap set for zram"
+fi
 
 # ---------- the IdeaPad's CPU boost ----------
 
